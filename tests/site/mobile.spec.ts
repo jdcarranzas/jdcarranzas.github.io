@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test';
+import { routes } from './routes';
+
+for (const route of routes) {
+  test(`${route} fits, can be tapped and can be read`, async ({ page, viewport }) => {
+    await page.goto(route);
+
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect.soft(width, 'page width (no sideways scroll)').toBeLessThanOrEqual(viewport!.width);
+
+    const smallTargets = await page
+      .locator('a[href], button, input, select, textarea, summary, [role="button"], [tabindex="0"]')
+      .evaluateAll((elements) =>
+        elements
+          .filter((e) => e.checkVisibility())
+          // Exception: links inside running text.
+          .filter((e) => {
+            const paragraph = e.matches('a') ? e.closest('p') : null;
+            return !paragraph || paragraph.textContent.trim() === e.textContent.trim();
+          })
+          .filter((e) => {
+            const { width, height } = e.getBoundingClientRect();
+            return width < 44 || height < 44;
+          })
+          .map((e) => e.outerHTML.slice(0, 120)),
+      );
+    expect.soft(smallTargets, 'touch targets under 44 × 44 px').toEqual([]);
+
+    // shortcut: SVG text is measured before viewBox scaling, extend when a page draws text in SVG
+    const smallTexts = await page.evaluate(() => {
+      const found: string[] = [];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const parent = walker.currentNode.parentElement!;
+        const text = walker.currentNode.textContent!.trim();
+        if (text && parent.checkVisibility() && parseFloat(getComputedStyle(parent).fontSize) < 11)
+          found.push(text.slice(0, 80));
+      }
+      return found;
+    });
+    expect.soft(smallTexts, 'texts under 11 px').toEqual([]);
+  });
+}

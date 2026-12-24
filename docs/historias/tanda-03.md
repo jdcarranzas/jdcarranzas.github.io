@@ -1,0 +1,179 @@
+# Tanda 03 · Pestañas, Home vivo y lanzamiento
+
+**Estado:** definida (2026-12-24). Se ejecuta al cerrar la tanda 02.
+
+**Objetivo de la tanda:** al cerrarla, el sitio está completo, los buscadores lo encuentran y Juan lo puede compartir.
+
+Orden: WEB-11, WEB-12, WEB-13, WEB-14 y WEB-15 no dependen entre sí. WEB-16 va al final.
+
+Aplican los [criterios móviles](README.md#criterios-móviles-de-toda-página) y, de los [comunes de la tanda 02](tanda-02.md#criterios-comunes-a-las-seis-historias), los de datos, notas de límites,
+pausa, lectura sin JavaScript y captura móvil aprobada. Cada página entra al menú al fusionar su historia.
+
+---
+
+## WEB-11 · Research
+
+**Como** curioso sin formación en estadística, **quiero** mover mi creencia inicial y ver qué hacen los datos con ella, **para** entender la idea
+detrás de la tesis.
+
+**Ruta:** `/research` · **Tablero:** `Research`
+
+**Criterios de aceptación**
+
+*Beta-binomial*
+- [ ] Cuatro sliders comunes: creencia (5 a 95 %, de 5 en 5), seguridad (2 a 60), visitas (0 a 100) y registros (0 hasta las visitas).
+- [ ] Bajar las visitas arrastra los registros: nunca hay más registros que visitas, tampoco a mitad del arrastre.
+- [ ] Las curvas siguen la posición exacta; los textos usan el valor válido.
+- [ ] Un test compara con la fórmula exacta. Con los valores iniciales (20 %, 10, 20 visitas, 9 registros): media 37 %, intervalo del 95 % de
+      21 a 54 %, y la creencia pesa 33 %.
+- [ ] Con 0 visitas no hay división por cero y el texto lo explica.
+- [ ] La gráfica tiene un texto alternativo que cambia con los valores.
+
+*Lo demás*
+- [ ] Semanas hasta estabilizarse (10, 4 y 7), marcadas como aproximadas.
+- [ ] 100 intervalos. Los que contienen el valor, según la tabla 1 del paper: 35, 92 y 94 en el corto plazo; 90, 98 y 98 en el largo, con 30, 100
+      y 300 semanas. Dice que la posición y el largo de cada línea son ilustrativos.
+- [ ] Enlaza el DOI, arXiv y la ficha de la tesis.
+
+*Móvil*
+- [ ] La curva y el resultado quedan visibles mientras se mueve cualquiera de los cuatro sliders.
+- [ ] Los 100 intervalos caben a 360 px y se distinguen los que fallan, también sin depender del color.
+
+**Fuera de alcance:** Poisson-gamma. **Depende de:** WEB-05.
+
+---
+
+## WEB-12 · How I work with AI
+
+**Como** posible empleador, **quiero** ver dónde se detiene un cambio malo, **para** confiar en código escrito con agentes.
+
+**Ruta:** `/how-i-work-with-ai` · **Tablero:** `HowIWork`
+
+**Criterios de aceptación**
+- [ ] El infinito en 3D, con sus trazos copiados del tablero. No se recalculan ni se usa WebGL.
+- [ ] Un test comprueba dónde se detiene cada caso:
+
+      | Caso | Se detiene en |
+      |---|---|
+      | Tests que no pueden fallar · `planted` | reviewer |
+      | Un plazo que nadie pidió cambiar · `planted` | harness |
+      | Un import prohibido · `planted` | pipeline |
+      | Una mejora que no lo era | me |
+      | Un buen parche | se fusiona |
+
+- [ ] *Play* y *pause*. Se puede tocar cualquier estación: si el cambio no llegó a ella, el texto explica por qué.
+- [ ] Cada estación dice qué hace y qué se le escapa.
+- [ ] Al cambiar de texto no salta el resto de la página, y los textos ocultos no los lee un lector de pantalla.
+- [ ] "Still on paper" se mantiene separado de lo que ya existe.
+- [ ] Las seis prácticas enlazan a la ficha que las demuestra.
+
+*Móvil*
+- [ ] El infinito (900 px en el lienzo) se vuelve una línea vertical de seis estaciones, con el mismo recorrido, los mismos cinco casos y el
+      regreso cuando un cambio se rechaza.
+- [ ] El texto de la estación se abre junto a ella, no al final.
+
+**Depende de:** WEB-10, por los enlaces a las fichas.
+
+---
+
+## WEB-13 · Now y About
+
+**Como** curioso, **quiero** saber en qué anda Juan y cómo es, **para** conocer a la persona detrás de los proyectos.
+
+**Rutas:** `/now` y `/about` · **Tableros:** `Now` y `About`
+
+**Criterios de aceptación**
+
+*Now*
+- [ ] El contenido vive en un solo archivo Markdown, con su fecha. Actualizarlo cada mes no exige tocar una plantilla.
+- [ ] La fecha visible sale de ese archivo, no del build.
+
+*About*
+- [ ] Historia, datos, contacto y enlace al timeline. CV y LinkedIn aparecen solo si existen.
+- [ ] Grafo de 8 gustos, 6 proyectos y 23 enlaces. Al elegir un nodo se resaltan sus vecinos y aparece su texto con enlaces a las fichas.
+- [ ] El grafo se recorre con teclado y tiene una versión en lista para lectores de pantalla y sin JavaScript.
+
+*Spotify, en las dos*
+- [ ] Hasta pulsar el botón hay 0 peticiones a Spotify, y una prueba lo comprueba. Al pulsarlo se abre el reproductor; al cerrarlo se quita.
+
+*Móvil*
+- [ ] El grafo (680 px en el lienzo, con hover) responde al toque y cabe a 360 px con nodos de 44 px. Si no se lee, se usa la lista: elegir un gusto
+      muestra sus proyectos.
+- [ ] El correo y los enlaces se tocan sin acercar la pantalla.
+
+**Depende de:** WEB-10, por los enlaces a las fichas.
+
+---
+
+## WEB-14 · El logo de puntos en el Home
+
+**Como** visitante, **quiero** que el Home responda cuando lo toco, **para** quedarme a mirar.
+
+**Ruta:** `/` · **Tablero:** `Main`
+
+**Criterios de aceptación**
+- [ ] El logo 05 hecho de puntos que se apartan del puntero y vuelven a su lugar. La `J` y la `C` en el color del texto del panel; el punto, en
+      acento.
+- [ ] En reposo no gasta: sin puntero cerca no hay cuadros de animación.
+- [ ] Con `prefers-reduced-motion`, o sin JavaScript, queda el logo quieto de WEB-03.
+- [ ] Al cargar no hay salto: el logo quieto ocupa el mismo lugar y tamaño.
+- [ ] Cambia bien de modo y al redimensionar.
+- [ ] Lighthouse sigue en 95 o más con el perfil móvil.
+
+*Móvil*
+- [ ] Los puntos se apartan del dedo, y la página se desplaza normal aunque el gesto empiece sobre el logo.
+- [ ] La cantidad de puntos baja con el tamaño del panel. Fluido en el teléfono de Juan; si no, menos puntos.
+
+**Depende de:** WEB-03.
+
+---
+
+## WEB-15 · El timeline interactivo
+
+**Como** reclutador, **quiero** recorrer la trayectoria año por año, **para** entender cómo pasó de la economía a la ingeniería de IA.
+
+**Ruta:** `/` · **Tablero:** `Main`
+
+**Criterios de aceptación**
+- [ ] De 2015 a diciembre de 2026, con 7 hitos y 11 estudios y cursos, leídos del mismo archivo que la lista de WEB-03.
+- [ ] Si hay un empleo activo, va en el panel principal y el estudio queda en *Studying at the same time*. Un test lo comprueba en 2019, 2020, 2021,
+      2024 y 2026.
+- [ ] Flechas para avanzar un trimestre, Inicio y Fin. Elegir un hito de la lista lleva a su fecha.
+- [ ] El panel de detalle tiene alto fijo: recorrerlo no mueve la página.
+- [ ] Ocho logos que toman el color del tema, cada uno con el nombre de la institución en texto. El de Banco de la República baja de 180 KB a 20 KB
+      o menos.
+- [ ] Un curso sin fecha de inicio conocida dice cuándo se completó, como en el tablero.
+
+*Móvil*
+- [ ] Se recorre deslizando en horizontal o tocando un hito, y el desplazamiento vertical sigue funcionando.
+- [ ] El gráfico y el detalle del hito caben juntos en una pantalla. Las etiquetas de los años no se enciman: se muestran menos.
+- [ ] La indicación dice cómo usarlo con el dedo, no `hover to travel`.
+
+**Depende de:** WEB-03.
+
+---
+
+## WEB-16 · Lanzamiento
+
+**Como** Juan, **quiero** una revisión completa antes de anunciar el sitio, **para** compartirlo sin disculpas.
+
+**Criterios de aceptación**
+
+*Que lo encuentren*
+- [ ] Título y descripción propios por página, y una imagen para redes de 1200 × 630 que se lee en miniatura.
+- [ ] `sitemap`, `robots.txt`, `llms.txt` y datos estructurados de persona, proyectos y artículo.
+- [ ] Se quita `noindex`, en el último PR, y SEO entra al gate de Lighthouse con 95 o más.
+
+*Que funcione*
+- [ ] Repaso en un iPhone y un Android reales, en vertical y horizontal, en oscuro y en claro. Los hallazgos se corrigen o quedan escritos.
+- [ ] Todas las páginas recorridas solo con teclado, y las seis fichas con un lector de pantalla.
+- [ ] Un chequeo automático de accesibilidad sin fallas en ninguna ruta.
+- [ ] Un workflow semanal revisa los enlaces externos y avisa; no frena los PRs, porque un sitio ajeno caído no es un error propio.
+- [ ] La impresión del Home y de una ficha sale en claro y legible.
+
+*Que sea cierto*
+- [ ] Cada cifra visible se compara con su fuente, y la fecha de medición sigue siendo correcta.
+- [ ] 0 textos pendientes, 0 enlaces vacíos, 0 proyectos en `draft`.
+- [ ] Los repos enlazados abren sin iniciar sesión.
+
+**Depende de:** todas las anteriores, y de Juan: CV y LinkedIn, o la decisión de lanzar sin ellos.

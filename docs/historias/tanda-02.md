@@ -1,0 +1,263 @@
+# Tanda 02 · Las otras cinco fichas
+
+**Estado:** definida (2026-12-24). Se ejecuta al cerrar la tanda 01.
+
+**Objetivo de la tanda:** al cerrarla, los seis proyectos tienen su ficha publicada y las cards del Home enlazan todas.
+
+Orden: WEB-05 → WEB-06 → WEB-07 → WEB-08 → WEB-09 → WEB-10. Las piezas compartidas nacen en WEB-05 y WEB-06; de ahí en adelante se reutilizan.
+
+## Criterios comunes a las seis historias
+
+Se suman a los [criterios móviles](README.md#criterios-móviles-de-toda-página).
+
+- [ ] Usa la plantilla de WEB-04 sin copiarla. Si la ficha necesita algo distinto, la plantilla gana una opción.
+- [ ] Los datos están en `src/data/<slug>.json`, con repo, commit y fecha de medición. Los textos salen del tablero, sin reescribirlos.
+- [ ] Las notas de límites del tablero se conservan: qué es ilustrativo, qué se grabó una sola vez, qué se tradujo.
+- [ ] Lo que se mueve solo tiene un botón de pausa, se detiene fuera de la pantalla y no corre a la vez que otro juguete de la página.
+- [ ] Sin JavaScript se lee completa, con el estado final de cada juguete.
+- [ ] Al fusionar, el proyecto sale de `draft`: su card enlaza y entra al sorteo de "Keep looking around".
+- [ ] Juan aprueba la captura móvil del juguete antes de fusionar, porque el lienzo no la dibuja.
+
+## Decisiones
+
+| # | Decisión | Estado |
+|---|---|---|
+| D12 | **Enlace al repo:** lo llevan Keycloak, Siembra Futuro, Journey Analytics y AI News Agent, que son públicos. IncidentOps no todavía: su `main` sigue en la versión de la entrega del curso. La tesis tampoco: su repo no tiene README | se aplica salvo que Juan diga otra cosa |
+| D13 | **Teclado de los sliders:** manda la regla de `../CLAUDE.md`, una flecha es un valor válido. En el tablero de Siembra Futuro la flecha avanza 15 días; en el sitio, uno, y Re Pág y Av Pág avanzan un año | propuesta técnica |
+
+---
+
+## WEB-05 · Keycloak, y las piezas que comparten las fichas
+
+**Como** colega técnico, **quiero** reproducir una falla real y ver cómo reaccionó el sistema, **para** creer en sus alertas.
+
+**Ruta:** `/projects/keycloak-e2e` · **Tablero:** `KeycloakE2E`
+
+**Criterios de aceptación**
+
+*Slider común del sitio*
+- [ ] Un solo componente, con la regla de `../CLAUDE.md`: al arrastrar sigue al dedo sin saltos y al soltar se acomoda en el valor válido más
+      cercano en 180 ms, con salida cúbica. Los botones que cambian el valor usan la misma transición.
+- [ ] Teclado: flechas, Re Pág, Av Pág, Inicio y Fin. `aria-valuetext` dice el valor válido, no el decimal.
+- [ ] Con `prefers-reduced-motion` salta directo al valor.
+- [ ] Tests del acomodo, del teclado y de los límites, sin navegador.
+- [ ] En el teléfono, arrastrar el slider no desplaza la página y desplazar la página no mueve el slider.
+
+*Mosaicos comunes*
+- [ ] Pipeline, distribución de duraciones, stack, gates y contrato, como componentes que solo reciben datos. La tesis no los usa, así que
+      nacen aquí.
+- [ ] Las barras del pipeline dicen que incluyen la espera del runner. Un valor atípico que no se dibuja se menciona (aquí, 37:46).
+
+*Juguete "Break it"*
+- [ ] Tres corridas grabadas: réplica, base de datos y saturación, a 30×. La de réplica va a 4× durante los primeros 8 segundos de la falla.
+- [ ] `recover` salta al momento en que se quitó la falla. El slider recorre la grabación en pasos de 15 s.
+- [ ] Un test compara estas cifras con los datos:
+
+      | Corrida | Primera alerta | Se quita la falla | Recuperado |
+      |---|---|---|---|
+      | Réplica | 94 s | 180 s | 187 s |
+      | Base de datos | 92 s | 300 s | 307 s |
+      | Saturación | 190 s | 360 s | 362 s |
+
+- [ ] En réplica, la gráfica muestra cada login en escala logarítmica: exactamente 6 pasan de 250 ms y ninguno falla.
+- [ ] En saturación, la línea "vista por Keycloak" se queda en 0. Es la idea central y el texto la explica.
+- [ ] La página dice que es una reproducción, una corrida por falla y en una sola máquina, y que los puntos en movimiento son ilustrativos.
+
+*Móvil*
+- [ ] Orden: botones de falla, relato, curvas, slider, lecturas y topología. Las curvas y el slider caben juntos en una pantalla de 844 px.
+- [ ] Las tablas de fallas y de liveness frente a readiness pasan a bloques, uno por fila.
+
+**Fuera de alcance:** datos nuevos de Grafana. **Depende de:** WEB-04 y la lectura de Juan de §02 y §06.
+**Aviso:** los tiempos por login vienen dentro del tablero, pero su `logins.csv` no está versionado en `keycloak-e2e`. Conviene subirlo allá para
+que la cifra se pueda rastrear; no frena esta historia.
+
+---
+
+## WEB-06 · Siembra Futuro: el mapa del sistema
+
+**Como** curioso, **quiero** mandar una petición por el sistema y dañar una pieza, **para** entender por qué está construido así.
+
+**Ruta:** `/projects/siembra-futuro` · **Tablero:** `SiembraFuturo` (todo menos evals y reglas por edad)
+
+**Criterios de aceptación**
+
+*Mapa, componente de tres fichas*
+- [ ] Recibe piezas, recorridos, fallas y razones como datos. No contiene nada propio de Siembra Futuro.
+- [ ] Un punto recorre las piezas en el orden del código, a velocidad constante. Al entrar en una, esa pieza se enciende.
+- [ ] Mientras nadie lo toca, rota por los recorridos y solo en pantalla. Al tocarlo se queda en lo elegido.
+- [ ] Cada pieza es un botón que muestra su razón: por qué existe, *instead of*, *the price* y el documento de donde sale.
+- [ ] Con `prefers-reduced-motion` no hay punto: se marca la ruta completa.
+- [ ] Un test verifica que todo recorrido usa piezas que existen y que toda pieza tiene su razón y su fuente.
+
+*Contenido de esta ficha*
+- [ ] Tres peticiones (*timeline*, *schools*, *explain a procedure*), cuatro casos de la IA y la base de datos arriba o abajo.
+- [ ] *Timeline* nunca pasa por la IA. Sin clave, *explain* no llama a Gemini y aun así responde. Con la base de datos abajo, toda petición
+      termina en error. Los tres se prueban.
+- [ ] El resto de la ficha: métricas, verdes que probaban poco, qué datos cubre, pipeline y narrativa.
+- [ ] El kappa de 0 del juez se muestra con su explicación, y la falta de circuit breaker y de límite de peticiones se dice.
+- [ ] No nombra a los compañeros ni enlaza el repo original.
+
+*Móvil*
+- [ ] El mapa se vuelve un recorrido vertical con las mismas piezas, peticiones y fallas. No se quita ninguna.
+- [ ] Al tocar una pieza, su razón se abre ahí mismo, debajo de ella.
+- [ ] Al mandar una petición se ve moverse el punto sin tener que buscarlo. Si el recorrido no cabe en pantalla, no se desplaza la página sola.
+
+**Fuera de alcance:** evals y reglas por edad (WEB-07). **Depende de:** WEB-05.
+
+---
+
+## WEB-07 · Siembra Futuro: las evals y una vida en ocho reglas
+
+**Como** colega técnico, **quiero** calificar los parches antes de ver las respuestas, **para** comprobar por mi cuenta cuánto confiar en cada
+revisor.
+
+**Ruta:** la misma de WEB-06.
+
+**Criterios de aceptación**
+
+*Evals de 26 parches*
+- [ ] Al principio los totales dicen `?`. Solo se revelan al pulsar *show the planted 6*.
+- [ ] Al revelar: script 4 de 6; juez 6 de 6 con una falsa alarma; persona 1 de 6 con una falsa alarma. Un test los calcula de los datos.
+- [ ] La persona calificó 12 parches a ciegas; los demás se marcan como no calificados, no como aprobados.
+- [ ] Cada parche se puede abrir y muestra su tarea, los puntajes del juez y qué pasó.
+
+*Una vida, ocho reglas*
+- [ ] El slider común recorre de 0 a 20 años, con *play* y seis paradas. El control se mueve en cada cuadro sin pasar por el estado.
+- [ ] Un test comprueba las paradas, con sexo registrado masculino:
+
+      | Edad | Por vencer | Vencidas | Por venir |
+      |---|---|---|---|
+      | 27 días | 3 | 0 | 5 |
+      | 32 días | 2 | 1 | 5 |
+      | 7 años | 1 | 3 | 4 |
+      | 14 años | 1 | 4 | 3 |
+      | 16 años | 1 | 5 | 2 |
+      | 18 años | 2 | 6 | 0 |
+
+- [ ] Con sexo femenino, la situación militar no aparece, a cualquier edad.
+- [ ] Dice que `overdue` significa que pasó la edad, no que no se hizo, y que no es asesoría legal.
+
+*Móvil*
+- [ ] Los parches (920 px en el lienzo) pasan a una cuadrícula que se toca. Cada celda mide 44 px y el detalle se abre debajo de su fila.
+- [ ] Cada regla ocupa su propia fila, con nombre, estado y barra. El slider y la edad quedan a la vista mientras se recorren las ocho.
+
+**Fuera de alcance:** cambiar las reglas o el catálogo. **Depende de:** WEB-06.
+
+---
+
+## WEB-08 · Journey Analytics
+
+**Como** colega técnico, **quiero** ver qué se escondió en los datos y qué encontró el motor, **para** juzgar si el método funciona.
+
+**Ruta:** `/projects/journey-analytics` · **Tablero:** `JourneyAnalytics`
+
+**Criterios de aceptación**
+
+*Mapa del motor*
+- [ ] Usa el componente de WEB-06 sin cambiarlo por dentro: tres recorridos y tres fallas.
+
+*Red del journey (canvas)*
+- [ ] Diez páginas. Las sesiones entran y viajan con las probabilidades observadas; las que llegan a registro se encienden en acento.
+- [ ] *Pause* y *reset*. El contador compara lo simulado con lo observado: 4.5 %, IC 95 % [4.1, 5.0], 7,892 sesiones.
+- [ ] Un test simula muchas sesiones sin dibujar y obtiene una tasa cercana a la observada. La tolerancia se fija antes de correrlo.
+- [ ] Ningún cuadro actualiza el estado de la página: eso la rompió en el lienzo.
+
+*Verdad plantada*
+- [ ] Cuatro journeys con 15 problemas de datos cada uno, más 8, 6, 6 y 8 comportamientos: 88 en total, y un test los cuenta.
+- [ ] Cada casilla muestra qué se escondió y qué dijo el motor.
+
+*Honestidad*
+- [ ] Dice "association, not causation", que los datos son sintéticos y que los nombres de páginas están traducidos.
+- [ ] El crédito por página muestra su intervalo del 95 %.
+
+*Móvil*
+- [ ] La red se dibuja a lo alto, con las diez etiquetas legibles (11 px o más; el lienzo usa 10) y sin encimarse.
+- [ ] La verdad plantada (820 px en el lienzo) muestra un journey a la vez, con sus casillas de 44 px.
+
+**Fuera de alcance:** correr el motor en el navegador. **Depende de:** WEB-06.
+
+---
+
+## WEB-09 · IncidentOps
+
+**Como** colega técnico, **quiero** comparar al agente con las reglas sobre los mismos reportes, **para** ver dónde ayuda cada uno.
+
+**Ruta:** `/projects/incidentops` · **Tablero:** `IncidentOps`
+
+**Criterios de aceptación**
+
+*Bandeja de triaje*
+- [ ] Diez reportes que cambian de carril al pasar de *agent* a *rules*. El que cae donde no es lleva borde punteado y dice cuál era.
+- [ ] Un test calcula los puntajes desde los datos:
+
+      | | Severidad | P0 detectados | Equipo |
+      |---|---|---|---|
+      | Agente | 10 / 10 | 4 / 4 | 8 / 10 |
+      | Reglas | 6 / 10 | 1 / 4 | 7 / 10 |
+
+- [ ] Dice que lo del agente es una corrida manual y lo de las reglas, el servicio sin modelo.
+
+*Escudo contra inyección*
+- [ ] Seis casos: dos inyecciones directas, dos por historial envenenado y dos de control. Se ve el texto que intenta engañar y la severidad final.
+- [ ] El texto de los ataques se muestra como dato: se escapa siempre y nunca se interpreta como HTML.
+
+*Honestidad*
+- [ ] El κ de 0.21 entre el juez y las personas se muestra como "not trusted yet".
+- [ ] Los puntajes dicen que salen de 10 y 8 casos.
+
+*Móvil*
+- [ ] Los cuatro carriles (720 px en el lienzo) se apilan de P0 a P3. Al cambiar de motor se nota qué tarjetas se movieron sin desplazarse:
+      los tres puntajes quedan a la vista.
+- [ ] En el escudo, elegir un caso no empuja el resultado fuera de la pantalla.
+
+**Fuera de alcance:** corregir el hallazgo del clasificador sin clave, que es del repo de IncidentOps. **Depende de:** WEB-05.
+
+---
+
+## WEB-10 · AI News Agent
+
+**Como** curioso, **quiero** mover el corte del filtro y ver qué noticias se pierden, **para** entender qué mide F1.
+
+**Ruta:** `/projects/ai-news-agent` · **Tablero:** `Proyecto`
+
+**Criterios de aceptación**
+
+*Mapa*
+- [ ] Usa el componente de WEB-06: tres recorridos y cuatro fallas. Con el modelo abajo la corrida se detiene; con una fuente o el archivo abajo,
+      sigue.
+
+*El corte del filtro*
+- [ ] 30 titulares, 16 relevantes. Al arrastrar, la línea de corte sigue al dedo y las cifras usan el valor entero más cercano.
+- [ ] Un test calcula, desde los 30 casos:
+
+      | Corte | F1 | Buenas que se pierden | Malas que entran |
+      |---|---|---|---|
+      | 1 a 7 | 0.968 | 1 | 0 |
+      | 8 | 0.897 | 3 | 0 |
+      | 9 | 0.316 | 13 | 0 |
+      | 10 | 0.118 | 15 | 0 |
+
+- [ ] Explica por qué bajar de 6 no cambia nada: el modelo también debe decir "relevant".
+- [ ] Tocar un titular muestra su puntaje y, en los casos trampa, la explicación.
+
+*Lo demás*
+- [ ] "Survival" se rotula como ilustración y queda en su estado final sin animarse solo.
+- [ ] Los runs que repiten un commit van atenuados y se explica por qué. El aviso de `scan` por LiteLLM se muestra, no se esconde.
+- [ ] §06 no existe en el tablero. Si Juan no ha dado el texto, la sección y su enlace no se muestran.
+- [ ] Conserva el crédito al currículo de BLEND360.
+
+*Móvil*
+- [ ] Mientras se mueve el corte, F1, precisión y exhaustividad siguen a la vista.
+- [ ] Los titulares se tocan sin acertarle a un punto pequeño: la zona táctil mide 44 px aunque la marca sea menor.
+
+**Depende de:** WEB-06.
+
+---
+
+## Lo que falta de Juan en esta tanda
+
+| Qué | Para | Si no llega |
+|---|---|---|
+| Leer §02 y §06 de Keycloak | WEB-05 | La ficha queda en `draft` |
+| Aprobar la captura móvil de cada juguete | todas | El PR espera |
+| Texto de §06 de AI News Agent | WEB-10 | Se publica sin esa sección |

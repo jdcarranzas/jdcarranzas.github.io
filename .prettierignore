@@ -1,0 +1,4 @@
+# Internal documentation keeps its own line breaks
+docs/
+CLAUDE.md
+pnpm-lock.yaml

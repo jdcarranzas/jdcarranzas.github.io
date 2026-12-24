@@ -1,0 +1,9 @@
+.git
+.privado
+.diseno
+.env*
+node_modules
+dist
+.astro
+reports
+.lighthouseci

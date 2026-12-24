@@ -1,0 +1,25 @@
+# Never versioned: private lists and real environment files
+.privado/
+
+# Local copy of the design canvas (CLAUDE.md)
+.diseno/
+.env
+.env.*
+!.env.example
+
+# Node and Astro
+node_modules/
+dist/
+.astro/
+
+# Reports and caches
+reports/
+coverage/
+.cache/
+.lighthouseci/
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
