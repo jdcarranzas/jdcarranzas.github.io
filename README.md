@@ -14,7 +14,8 @@ To show each project with its evidence: what was measured, how, and within which
 You need `bash`, `git`, `docker` and [`just`](https://just.systems). On Windows, use Git Bash.
 
 ```bash
-just serve   # http://localhost:8080
+just serve          # http://localhost:8080
+just serve drafts   # also with the finished pages of draft projects
 ```
 
 ## How it's tested
@@ -35,4 +36,4 @@ A change reaches the site only if every gate passes on `main`.
 
 ## Project status
 
-In progress. The home and the project list are ready, and the project pages come next. The site asks search engines not to index it until launch.
+In progress. The home, the project list and the first project page are ready. The site asks search engines not to index it until launch.

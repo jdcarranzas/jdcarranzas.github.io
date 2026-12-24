@@ -1,0 +1,94 @@
+<svg
+  class="graph mono"
+  viewBox="0 0 320 210"
+  role="img"
+  aria-label="Directed acyclic graph of the model: hyperparameters feed tau and nu; nu scales the short-run coefficients b and the long-run coefficients b-beta-star; tau shapes the cointegration space; Sigma, b and b-beta-star generate the data."
+>
+  <defs>
+    <marker
+      id="arrow"
+      viewBox="0 0 8 8"
+      refX="7"
+      refY="4"
+      markerWidth="6"
+      markerHeight="6"
+      orient="auto"
+    >
+      <path d="M0 0 L8 4 L0 8 z"></path>
+    </marker>
+  </defs>
+  <g class="edges" marker-end="url(#arrow)">
+    <line x1="125" y1="30" x2="140" y2="56"></line>
+    <line x1="165" y1="30" x2="150" y2="56"></line>
+    <line x1="215" y1="30" x2="230" y2="56"></line>
+    <line x1="255" y1="30" x2="240" y2="56"></line>
+    <line x1="152" y1="82" x2="180" y2="113"></line>
+    <line x1="226" y1="82" x2="200" y2="113"></line>
+    <line x1="244" y1="82" x2="275" y2="113"></line>
+    <line x1="48" y1="82" x2="77" y2="113"></line>
+    <line x1="94" y1="137" x2="130" y2="168"></line>
+    <line x1="181" y1="137" x2="150" y2="168"></line>
+    <line x1="273" y1="132" x2="155" y2="176"></line>
+    <line x1="270" y1="125" x2="206" y2="125" stroke-dasharray="3 3"></line>
+    <line x1="176" y1="118" x2="54" y2="76" stroke-dasharray="3 3"></line>
+  </g>
+  {[
+    ['μτ', 125],
+    ['ντ', 165],
+    ['μν', 215],
+    ['νν', 255],
+  ].map(([name, x]) => (
+    <g>
+      <rect x={Number(x) - 12} y="10" width="24" height="20"></rect>
+      <text {x} y="24">
+        {name}
+      </text>
+    </g>
+  ))}
+  {(
+    [
+      ['τ', 145, 70, 14],
+      ['ν', 235, 70, 14],
+      ['ε', 40, 70, 14],
+      ['Σ', 85, 125, 14],
+      ['bβ*', 190, 125, 16],
+      ['b', 285, 125, 14],
+      ['X', 140, 182, 15],
+    ] as const
+  ).map(([name, x, y, r]) => (
+    <g class:list={{ key: name === 'bβ*' }}>
+      <circle cx={x} cy={y} {r}></circle>
+      <text {x} y={y + 4}>
+        {name}
+      </text>
+    </g>
+  ))}
+</svg>
+
+<style>
+  .graph {
+    display: block;
+    width: 100%;
+    font-size: 13px;
+    text-anchor: middle;
+  }
+  .graph path,
+  .graph text {
+    fill: var(--ink);
+  }
+  .edges {
+    stroke: var(--ink);
+  }
+  rect,
+  circle {
+    fill: var(--card);
+    stroke: var(--ink);
+  }
+  .key circle {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .graph .key text {
+    fill: var(--accent);
+  }
+</style>

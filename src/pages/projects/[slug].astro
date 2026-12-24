@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getSheets } from '../../lib/content';
+
+type SheetComponent = (props: { project: CollectionEntry<'projects'> }) => unknown;
+
+export async function getStaticPaths() {
+  return (await getSheets()).map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+const { project } = Astro.props;
+const sheets = import.meta.glob<SheetComponent>('../../sheets/*.astro', {
+  eager: true,
+  import: 'default',
+});
+const Sheet = sheets[`../../sheets/${project.id}.astro`];
+if (!Sheet)
+  throw new Error(
+    `${project.id} is not a draft, but src/sheets/${project.id}.astro does not exist`,
+  );
+---
+
+<Sheet {project} />

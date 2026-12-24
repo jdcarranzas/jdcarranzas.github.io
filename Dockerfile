@@ -14,6 +14,8 @@ RUN apk add --no-cache bash git python3
 COPY --from=gitleaks /usr/bin/gitleaks /usr/local/bin/gitleaks
 
 FROM source AS build
+# Not empty: also builds the finished pages of draft projects, to test and preview them
+ARG DRAFTS=
 RUN pnpm build
 
 # The version matches @playwright/test in package.json.
@@ -26,6 +28,8 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
 COPY --from=build /app/dist ./dist
+ARG DRAFTS=
+ENV DRAFTS=$DRAFTS
 
 FROM nginxinc/nginx-unprivileged:mainline-alpine-slim@sha256:a8cb0f33d51fa107c96fd2bd3a71aaf564ec131e9d2bdf8700944f0ed8b170d7
 # deploy publishes this folder: nginx's own sample pages must not be in it

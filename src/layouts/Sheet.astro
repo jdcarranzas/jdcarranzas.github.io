@@ -1,0 +1,246 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import MoreProjects from '../components/MoreProjects.astro';
+import Tile from '../components/Tile.astro';
+import { PILLARS } from '../lib/projects';
+import Base from './Base.astro';
+
+/** Page of a project. Slots: `lead`, `note`, `bento` (tiles), and `s01` to `s06`, the sections. */
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { id, data } = Astro.props.project;
+const TITLES = [
+  'The problem',
+  'My role',
+  'Architecture',
+  'Technical decision',
+  'Results',
+  'What I’d do differently',
+];
+const sections = await Promise.all(
+  TITLES.map((title, i) => ({ id: `s0${i + 1}`, number: `0${i + 1}`, title }))
+    .filter((section) => Astro.slots.has(section.id))
+    .map(async (section) => ({ ...section, html: await Astro.slots.render(section.id) })),
+);
+---
+
+<Base title={`${data.title} · Juan David Carranza-Sánchez`} description={data.description}>
+  <div class="bento">
+    <Tile
+      label={`${PILLARS[data.pillar].toUpperCase()} · PROFILE: ${data.profile?.toUpperCase()} · ${data.year}`}
+      span={3}
+      tall
+    >
+      <h1 class="title project">{data.title}</h1>
+      <p class="lead">
+        <slot name="lead" />
+      </p>
+      <span class="mono note">
+        <slot name="note" />
+      </span>
+    </Tile>
+    <slot name="bento" />
+  </div>
+
+  <div class="story">
+    <details class="mono narrow">
+      <summary>On this page</summary>
+      <nav aria-label="On this page">
+        {sections.map(({ id, number, title }) => (
+          <a href={`#${id}`}>
+            {number} {title}
+          </a>
+        ))}
+      </nav>
+    </details>
+    <aside class="mono wide">
+      <a class="strong" href="/">
+        ← Back to home
+      </a>
+      <a href="#top">↑ Top of page</a>
+      <span class="strong">On this page</span>
+      <nav aria-label="On this page">
+        {sections.map(({ id, number, title }) => (
+          <a href={`#${id}`}>
+            {number} {title}
+          </a>
+        ))}
+      </nav>
+    </aside>
+    <article>
+      {sections.map(({ id, number, title, html }) => (
+        <section {id}>
+          <span class="mono number">{number}</span>
+          <h2 class="serif">{title}</h2>
+          <Fragment set:html={html} />
+        </section>
+      ))}
+    </article>
+  </div>
+  <MoreProjects current={id} />
+</Base>
+
+<script>
+  const details = document.querySelector<HTMLDetailsElement>('.story details')!;
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.story nav a')];
+  const sections = [...document.querySelectorAll<HTMLElement>('.story section')];
+
+  // Closed before the browser jumps, so that the jump lands in the right place.
+  details.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a')) details.open = false;
+  });
+
+  /** The last section that reached the upper part of the screen, or the last one at the end of the page. */
+  function mark() {
+    const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const current = end
+      ? sections.at(-1)
+      : sections.findLast((section) => section.getBoundingClientRect().top <= innerHeight * 0.35);
+    for (const link of links)
+      if (link.hash === `#${current?.id}`) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+  }
+  addEventListener('scroll', mark, { passive: true });
+  addEventListener('resize', mark);
+  mark();
+</script>
+
+<style>
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .lead {
+    margin: 0;
+    color: var(--muted);
+  }
+  .note {
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .story {
+    display: grid;
+    gap: 36px;
+    margin-top: 48px;
+  }
+  .story a {
+    text-decoration: none;
+  }
+  .story nav a[aria-current] {
+    color: var(--accent);
+  }
+  details {
+    border: 1px solid var(--line);
+    font-size: 13px;
+  }
+  summary,
+  details a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    cursor: pointer;
+  }
+  summary::after {
+    content: '+';
+    margin-left: auto;
+  }
+  [open] summary::after {
+    content: '−';
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details nav {
+    padding-bottom: 8px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+  }
+  aside {
+    display: none;
+  }
+  article {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    min-width: 0;
+    max-width: 720px;
+    font-size: 17px;
+  }
+  section {
+    scroll-margin-top: 110px;
+  }
+  .number {
+    color: var(--accent);
+    font-size: 12px;
+  }
+  h2 {
+    margin: 4px 0 10px;
+    font-size: 34px;
+    line-height: 1.2;
+  }
+  article :global(p) {
+    margin: 0;
+  }
+  article :global(* + p) {
+    margin-top: 20px;
+  }
+  article :global(h2 + p) {
+    margin-top: 0;
+  }
+  article :global(blockquote) {
+    margin: 20px 0 0;
+    padding-left: 20px;
+    border-left: 2px solid var(--ink);
+    font: italic 24px/1.3 var(--serif);
+  }
+
+  @media (min-width: 960px) {
+    .bento {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .bento > :global(:first-child) {
+      padding: 28px;
+    }
+    .story {
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 56px;
+      margin-top: 80px;
+    }
+    .narrow {
+      display: none;
+    }
+    aside {
+      display: flex;
+      position: sticky;
+      top: 110px;
+      flex-direction: column;
+      gap: 10px;
+      align-self: start;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    aside nav {
+      display: contents;
+    }
+    .strong {
+      color: var(--ink);
+    }
+    span.strong {
+      margin-top: 10px;
+    }
+  }
+  @media (hover: hover) {
+    .story a:hover {
+      color: var(--accent);
+    }
+  }
+  @media print {
+    .story :is(aside, details) {
+      display: none;
+    }
+  }
+</style>

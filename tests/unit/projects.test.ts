@@ -1,6 +1,7 @@
 import { globSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { expect, test } from 'vitest';
+import thesisData from '../../src/data/bayesian-cointegrated-panels.json';
 import { projectHref, projectSchema, skillSlug } from '../../src/lib/projects';
 
 const files = globSync('content/projects/*.json').map((file) => ({
@@ -58,4 +59,16 @@ test('skills are readable in the address', () => {
     'mutation-testing',
     'r',
   ]);
+});
+
+test('a project page declares where its data come from, and repeats the figure of its card', () => {
+  const thesis = projects.find(({ id }) => id === 'bayesian-cointegrated-panels')!;
+  expect(thesis.figure!.value).toBe(thesisData.coverage.find(({ weeks }) => weeks === 100)!.long);
+  for (const file of globSync('src/sheets/*.astro')) {
+    const data = JSON.parse(
+      readFileSync(`src/data/${basename(file, '.astro')}.json`, 'utf8'),
+    ) as typeof thesisData;
+    expect(data.source.url, file).toMatch(/^https:/);
+    expect(data.source.measured, file).toMatch(/^\d{4}/);
+  }
 });

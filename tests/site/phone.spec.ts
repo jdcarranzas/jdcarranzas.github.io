@@ -129,6 +129,15 @@ test('the home opens with its title, its introduction and a button, and the logo
   expect(logo.y).toBeGreaterThan(button.y + button.height);
 });
 
+test('the timeline starts with the latest', async ({ page }) => {
+  await page.goto('/');
+  const lists = page.locator('.timeline ol');
+  await expect(lists.nth(0).locator('h3').first()).toHaveText('Senior Data Scientist');
+  await expect(lists.nth(0).locator('h3').last()).toHaveText('B.Sc. Economics');
+  await expect(lists.nth(1).locator('li').first()).toContainText('2026-2');
+  await expect(lists.nth(1).locator('li').last()).toContainText('Jun 2020');
+});
+
 test('the filters leave the list in view', async ({ page }) => {
   await page.goto('/projects/');
   await page.evaluate(() => document.fonts.ready);

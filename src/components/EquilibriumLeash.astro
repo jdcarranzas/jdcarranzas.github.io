@@ -1,0 +1,275 @@
+---
+import { CHANNELS, Leash, drawSeries, drawShares, seriesAlt, sharesAlt } from '../lib/leash';
+import Tile from './Tile.astro';
+
+// Drawn here too: without JavaScript the tile shows channel 1, already settled.
+---
+
+<Tile label="THE EQUILIBRIUM LEASH · SHOCK SPEND, WATCH THE SYSTEM CATCH UP" span={6} live>
+  <div class="controls" slot="aside">
+    {CHANNELS.map((channel) => (
+      <button
+        type="button"
+        class="mono"
+        data-channel={channel}
+        aria-pressed={channel === 1 ? 'true' : 'false'}
+      >
+        channel {channel}
+      </button>
+    ))}
+    <button type="button" class="mono shock" id="shock">
+      shock spend
+    </button>
+    <button type="button" class="mono" id="play">
+      pause
+    </button>
+  </div>
+  <div class="toy">
+    <div>
+      <span class="mono">four metrics, one shared trend · weekly</span>
+      <div
+        class="plot series"
+        id="series"
+        role="img"
+        aria-label={seriesAlt(1)}
+        set:html={drawSeries(new Leash(1))}
+      />
+    </div>
+    <div>
+      <span class="mono">
+        what explains the forecast error of sessions · <span id="channel">channel 1</span>
+      </span>
+      <div
+        class="plot shares"
+        id="shares"
+        role="img"
+        aria-label={sharesAlt(1)}
+        set:html={drawShares(1)}
+      />
+    </div>
+  </div>
+  <div class="notes mono">
+    <span>simulation: illustrative, of a cointegrated system, not client data</span>
+    <span>
+      forecast error: read off Figs. 3–5 of the paper (approx.) · Granger-causal: predictive
+      precedence, not a controlled experiment
+    </span>
+  </div>
+</Tile>
+
+<script>
+  import { Leash, drawSeries, drawShares, seriesAlt, sharesAlt } from '../lib/leash';
+
+  const get = (id: string) => document.getElementById(id)!;
+  const series = get('series');
+  const shares = get('shares');
+  const play = get('play');
+  const buttons = [...document.querySelectorAll<HTMLElement>('[data-channel]')];
+  let leash = new Leash(1);
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let onScreen = false;
+
+  const draw = () => (series.innerHTML = drawSeries(leash));
+  const label = () => (play.textContent = playing ? 'pause' : 'play');
+
+  function choose(channel: number) {
+    leash = new Leash(channel);
+    draw();
+    series.ariaLabel = seriesAlt(channel);
+    shares.innerHTML = drawShares(channel);
+    shares.ariaLabel = sharesAlt(channel);
+    get('channel').textContent = `channel ${channel}`;
+    for (const button of buttons)
+      button.ariaPressed = String(button.dataset['channel'] === String(channel));
+  }
+
+  for (const button of buttons)
+    button.addEventListener('click', () => choose(Number(button.dataset['channel'])));
+  get('shock').addEventListener('click', () => {
+    leash.shock();
+    // Paused: straight to the settled state.
+    for (let week = 0; week < (playing ? 1 : 40); week++) leash.step();
+    draw();
+  });
+  play.addEventListener('click', () => {
+    playing = !playing;
+    label();
+  });
+  label();
+
+  new IntersectionObserver((entries) => (onScreen = entries.at(-1)!.isIntersecting)).observe(
+    series,
+  );
+  setInterval(() => {
+    if (!playing || !onScreen || document.hidden) return;
+    leash.step();
+    draw();
+  }, 200);
+</script>
+
+<style>
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  button {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  [aria-pressed='false'] {
+    color: var(--muted);
+  }
+  [aria-pressed='true'] {
+    border-color: var(--ink);
+  }
+  .shock,
+  button:active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  #play {
+    min-width: 72px;
+  }
+  @media (hover: hover) {
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  }
+  @media (scripting: none) {
+    .controls {
+      display: none;
+    }
+  }
+
+  .toy {
+    display: grid;
+    gap: 24px;
+  }
+  .toy > div {
+    min-width: 0;
+  }
+  .toy .mono,
+  .notes {
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .notes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 960px) {
+    .toy {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+  }
+
+  /* The drawing fills the box between --left and --right, the room of the labels. */
+  .plot {
+    --left: 0px;
+    --right: 92px;
+    --width: calc(100% - var(--left) - var(--right));
+    position: relative;
+    height: 270px;
+    margin-top: 6px;
+    overflow: hidden;
+    font: 11px/14px var(--mono);
+  }
+  .shares {
+    --left: 28px;
+    --right: 116px;
+  }
+  .plot :global(svg) {
+    position: absolute;
+    left: var(--left);
+    width: var(--width);
+    height: 270px;
+  }
+  .plot :global(path) {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .plot :global(.axis) {
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+  .plot :global(.mark) {
+    stroke: var(--accent);
+    stroke-width: 1;
+  }
+  .plot :global(.dashed) {
+    stroke-dasharray: 3 3;
+  }
+  .series :global(path.impressions) {
+    stroke-opacity: 0.6;
+  }
+  .series :global(path.clicks) {
+    stroke-opacity: 0.35;
+  }
+  .series :global(path.sessions) {
+    stroke: var(--accent);
+    stroke-width: 2.2;
+  }
+  .shares :global(path:not(.mark)) {
+    fill: var(--ink);
+    stroke: none;
+  }
+  .shares :global(path.sessions) {
+    fill: var(--accent);
+    fill-opacity: 0.9;
+  }
+  .shares :global(path.spend) {
+    fill-opacity: 0.42;
+  }
+  .shares :global(path.impressions) {
+    fill-opacity: 0.24;
+  }
+  .shares :global(path.clicks) {
+    fill-opacity: 0.1;
+  }
+
+  .plot :global(span) {
+    --at: calc(var(--left) + var(--width) * var(--x));
+    position: absolute;
+    left: var(--at);
+    transform: translateY(-50%);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .plot :global(:is(.shock, .settled, .settles, span.sessions)) {
+    color: var(--accent);
+  }
+  .plot :global(.name) {
+    margin-left: 8px;
+  }
+  .plot :global(:is(.shock, .tick-x)) {
+    transform: translate(-50%, -50%);
+  }
+  .plot :global(.shock) {
+    left: max(17px, var(--at));
+  }
+  .plot :global(.settled) {
+    left: min(var(--at) + 6px, 100% - 100px);
+  }
+  .plot :global(.settles) {
+    left: min(var(--at) - 4px, 100% - 100px);
+  }
+  .plot :global(.tick-y) {
+    left: auto;
+    right: calc(100% - var(--left) + 6px);
+  }
+</style>

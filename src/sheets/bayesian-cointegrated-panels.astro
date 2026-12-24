@@ -1,0 +1,375 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import EquilibriumLeash from '../components/EquilibriumLeash.astro';
+import ModelGraph from '../components/ModelGraph.astro';
+import Tile from '../components/Tile.astro';
+import data from '../data/bayesian-cointegrated-panels.json';
+import Sheet from '../layouts/Sheet.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const at = (weeks: number) => data.coverage.find((row) => row.weeks === weeks)!;
+const doi = data.source.url.replace('https://doi.org/', '');
+const gibbs = [
+  ['Σ', 'Inverse-Wishart', 'error covariance across channels'],
+  ['b', 'Normal', 'short-run coefficients α, Γ, Φ'],
+  ['A, c → x̂', 'deterministic', 'rewrite the likelihood for the long run'],
+  ['bβ*', 'Normal', 'long-run relations, one set per channel'],
+  ['β, κ, α', 'deterministic', 'split β* back into β and α'],
+  ['ν', 'Gamma', 'shrinkage on every coefficient'],
+  ['τ', 'Inverse-Gamma', 'weight between H and its complement'],
+];
+const stack = [
+  'R',
+  'RStudio',
+  'Gibbs sampler, own code',
+  'Normal · Inverse-Wishart · Gamma',
+  'Johansen rank test',
+  'DIC · WAIC',
+  'ESS · MCSE',
+  'EViews (benchmark)',
+];
+---
+
+<Sheet project={Astro.props.project}>
+  <Fragment slot="lead">
+    A Bayesian panel error-correction model for campaign metrics. Each channel keeps its own
+    long-run equilibrium, so you can see how spend, impressions, clicks and sessions move together,
+    and how long each channel takes to settle after a change in investment.
+  </Fragment>
+  <Fragment slot="note">
+    M.Sc. thesis, Universidad Nacional de Colombia · published in Model Assisted Statistics and
+    Applications (2025)
+  </Fragment>
+
+  <Fragment slot="bento">
+    <Tile label="PANEL" span={1} tall>
+      <span class="mono big">{data.weeks}</span>
+      <span class="mono note">
+        weeks of real campaign data · 3 channels × 4 metrics · scaled 1–100
+      </span>
+    </Tile>
+    <Tile label="POSTERIOR PREDICTIVE p" span={1} half>
+      <span class="mono big">{data.predictiveP}</span>
+      <span class="mono note">replicated data look like the observed</span>
+    </Tile>
+    <Tile label="VS. FREQUENTIST VEC" span={1} half tone="surface">
+      <span class="mono big">{data.rmse}</span>
+      <span class="mono note">RMSE, posterior means vs. EViews</span>
+    </Tile>
+    <Tile label="95% INTERVAL COVERAGE · SIMULATION" span={2} tone="accent">
+      <table class="mono coverage">
+        <thead>
+          <tr>
+            <th scope="col">weeks</th>
+            <th scope="col">short run Γ</th>
+            <th scope="col">long run Π</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.coverage.map((row) => (
+            <tr>
+              <th scope="row">T = {row.weeks}</th>
+              <td>{row.short}</td>
+              <td>{row.long}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <span class="mono note">
+        target 95% · below 100 weeks, short-run intervals can't be trusted
+      </span>
+    </Tile>
+
+    <EquilibriumLeash />
+
+    <Tile label="GIBBS SAMPLER · ONE ITERATION" span={4}>
+      <span slot="aside">own code, base R</span>
+      <ol class="gibbs">
+        {gibbs.map(([parameter, distribution, role], i) => (
+          <li class:list={{ key: parameter === 'bβ*' }}>
+            <span class="mono muted">{i + 1}</span>
+            <span class="mono parameter">{parameter}</span>
+            <span class="mono muted">{distribution}</span>
+            <span class="role">{role}</span>
+          </li>
+        ))}
+      </ol>
+      <span class="mono note foot">
+        1,000 warm-up + 10,000 draws · no thinning needed · ESS · MCSE checked
+      </span>
+    </Tile>
+
+    <Tile label="HOW MANY LAGS · LOWER IS BETTER" span={2}>
+      <table class="mono lags">
+        <thead>
+          <tr>
+            <th scope="col">lags</th>
+            {[1, 2, 3, 4].map((lag) => (
+              <th scope="col">{lag}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {data.lags.map(({ name, values }) => (
+            <tr>
+              <th scope="row">{name}</th>
+              {values.map((value) => (
+                <td class:list={{ best: value === Math.min(...values) }}>
+                  {(value / 1000).toFixed(2)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <span class="mono note foot">
+        DIC, WAIC and AIC pick 4 lags; BIC picks 1 · values in thousands
+      </span>
+    </Tile>
+
+    <Tile label="THE MODEL AS A GRAPH" span={2}>
+      <ModelGraph />
+      <span class="mono note foot">redrawn from Fig. 1 · dashed: derived, not sampled</span>
+    </Tile>
+
+    <Tile label="STACK" span={2}>
+      <ul class="mono stack">
+        {stack.map((name) => (
+          <li>{name}</li>
+        ))}
+      </ul>
+      <span class="mono note foot">rank 3 per channel · Johansen and log-likelihood agree</span>
+    </Tile>
+
+    <Tile label="PAPER · PEER REVIEWED" span={2}>
+      <p class="serif paper">
+        Carranza-Sánchez, J. D. & Sosa, J. (2025).{' '}
+        <em>Bayesian Cointegrated Panels in Digital Marketing.</em> Model Assisted Statistics and
+        Applications, 20(2), 93–109.
+      </p>
+      <div class="access">
+        <a class="btn mono" href={data.source.url}>
+          Read the paper ↗
+        </a>
+        <span class="mono note">doi {doi} · publisher access</span>
+      </div>
+    </Tile>
+  </Fragment>
+
+  <Fragment slot="s01">
+    <p>
+      Marketing teams usually judge a campaign by its short-term return: spend in, clicks out, a
+      regression on the levels. But spend, impressions, clicks and sessions all drift over time, and
+      least squares on drifting series finds relationships that aren't there. The long run, how the
+      four metrics hold together, gets left out. The question here is different: when investment
+      changes, how does the whole system react, and how long does each channel take to settle?
+    </p>
+  </Fragment>
+  <Fragment slot="s02">
+    <p>
+      First author, with Juan Sosa (Department of Statistics, Universidad Nacional de Colombia); the
+      work started as my M.Sc. thesis in Statistics. I derived the full conditional distributions,
+      wrote the Gibbs sampler and its matrix functions from scratch in R, and ran both the
+      simulation study and the application. The data come from a Latin American food brand: three
+      investment campaigns over the same territory, scaled from 1 to 100 to protect the client.
+    </p>
+  </Fragment>
+  <Fragment slot="s03">
+    <p>
+      A panel vector error-correction model. Each channel gets its own short-run matrices and its
+      own long-run matrix, and the errors of different channels may move together in the same week.
+      Once the cointegration space is fixed the model is linear, so the sampler switches between two
+      ways of writing the likelihood: one that frees the short-run coefficients and one that frees
+      the long-run ones.
+    </p>
+    <div class="mono equation">
+      <span>Δy(i,t) =</span>
+      <span class="term">
+        α(i) β(i)ᵀ y(i,t−1) <small>long run: Π(i)</small>
+      </span>
+      <span class="term">
+        + Σₕ Γ(i,h) Δy(i,t−h) <small>short run</small>
+      </span>
+      <span>+ Φ(i) d(i,t) + ε(i,t)</span>
+    </div>
+  </Fragment>
+  <Fragment slot="s04">
+    <p>
+      Hierarchical priors on the variances instead of hand-picked ones. A shrinkage parameter ν sets
+      how much the data can move the coefficients, and a weight τ moves the long-run relations
+      between a chosen cointegration space and its orthogonal complement. That lets the model run
+      without outside information, which is the normal situation with client data. The price is that
+      ν mixes slowly, and that the model pins down the long-run matrix as a whole rather than its
+      two factors.
+    </p>
+    <blockquote>The model estimates Π well. α and β on their own, it cannot.</blockquote>
+    <p>
+      The other decision was to build everything in base R, with the Gibbs sampler written by hand
+      and no packages underneath. Every draw is a line I can read and trace back to its full
+      conditional. The price is speed, and having to prove the code right myself, which is why the
+      results are compared with EViews.
+    </p>
+  </Fragment>
+  <Fragment slot="s05">
+    <p>
+      Clicks and impressions explain most of the forecast error of sessions in all three channels.
+      Channel 2 settles in about four weeks, channel 3 in about seven and channel 1 in about ten,
+      close to the 10–12 week adstock window used in weekly media models. Posterior means match a
+      frequentist VEC fitted in EViews (RMSE {data.rmse}), and the Bayesian fit adds an interval to
+      every quantity. In simulation, 95% intervals for the long-run matrix covered the true value{' '}
+      {at(100).long} of the time with 100 or more weeks.
+    </p>
+  </Fragment>
+  <Fragment slot="s06">
+    <p>
+      Ask for more data before starting. Seventy weeks were enough to read the variance
+      decompositions but not to report impulse responses, and short-run coverage falls to{' '}
+      {at(30).short} at 30 weeks; I'd now ask for at least 120. I'd also sample ν differently, since
+      it is the slowest parameter to mix (Monte Carlo error {data.nuMonteCarloError}). For speed,
+      I'd try variational inference, and also run the model directly on a GPU sampler, so that
+      longer panels and more simulations stop being a question of patience.
+    </p>
+  </Fragment>
+</Sheet>
+
+<style>
+  .big {
+    font-size: 36px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .note,
+  .muted {
+    color: var(--muted);
+  }
+  .note {
+    font-size: 11px;
+  }
+  .foot {
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+
+  table {
+    border-spacing: 0;
+    width: 100%;
+    font-size: 12px;
+  }
+  th {
+    padding: 0;
+    font-weight: 400;
+    text-align: left;
+  }
+  td {
+    padding: 3px 0;
+  }
+  .coverage {
+    font-size: 13px;
+  }
+  .coverage thead {
+    font-size: 11px;
+  }
+  .coverage td {
+    font-size: 20px;
+    letter-spacing: -0.02em;
+  }
+  .lags th {
+    color: var(--muted);
+  }
+  .best {
+    color: var(--accent);
+  }
+
+  ol,
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gibbs {
+    display: grid;
+    gap: 12px;
+    font-size: 12px;
+  }
+  .gibbs li {
+    display: grid;
+    grid-template-columns: 24px 92px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 2px 10px;
+  }
+  .role {
+    grid-column: 2 / -1;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .key .parameter {
+    color: var(--accent);
+  }
+  .key .role {
+    color: var(--ink);
+  }
+
+  .lags,
+  .stack {
+    margin-bottom: auto;
+  }
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .stack li {
+    padding: 4px 8px;
+    border: 1px solid var(--line);
+  }
+  .paper {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.3;
+  }
+  .access {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+  }
+
+  .equation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 1ch;
+    margin-top: 18px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-size: 13px;
+  }
+  .term {
+    display: grid;
+  }
+  small {
+    margin-top: 4px;
+    border-top: 1px solid var(--muted);
+    color: var(--muted);
+    font-size: 11px;
+    text-align: center;
+  }
+
+  @media (min-width: 960px) {
+    .big {
+      font-size: 44px;
+    }
+    .gibbs {
+      gap: 8px;
+    }
+    .gibbs li {
+      grid-template-columns: 24px 92px 132px minmax(0, 1fr);
+    }
+    .role {
+      grid-column: auto;
+      font-size: 14px;
+    }
+  }
+</style>

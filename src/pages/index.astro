@@ -1,9 +1,9 @@
 ---
-import { getCollection } from 'astro:content';
 import Logo from '../components/Logo.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import timeline from '../data/timeline.json';
 import Base from '../layouts/Base.astro';
+import { getProjects } from '../lib/content';
 import { PROFILE } from '../lib/profile';
 import { PILLARS } from '../lib/projects';
 
@@ -26,13 +26,12 @@ const pillars = [
     text: 'Bayesian cointegrated panels, Markov journeys and the early ML work.',
   },
 ];
-const featured = (await getCollection('projects', ({ data }) => data.card !== null)).sort(
-  (a, b) => a.data.order - b.data.order,
-);
-// Both degrees are already milestones.
-const courses = timeline.studies.filter(
-  ({ title }) => !timeline.milestones.some((milestone) => milestone.title === title),
-);
+const featured = (await getProjects()).filter(({ data }) => data.card);
+// The file is chronological; the page starts with the latest. Both degrees are already milestones.
+const milestones = timeline.milestones.toReversed();
+const courses = timeline.studies
+  .filter(({ title }) => !milestones.some((milestone) => milestone.title === title))
+  .toReversed();
 ---
 
 <Base title="Juan David Carranza-Sánchez" description={description}>
@@ -101,7 +100,7 @@ const courses = timeline.studies.filter(
     </div>
     <div class="timeline">
       <ol>
-        {timeline.milestones.map(({ when, title, place, description }) => (
+        {milestones.map(({ when, title, place, description }) => (
           <li>
             <span class="mono when">{when}</span>
             <div>

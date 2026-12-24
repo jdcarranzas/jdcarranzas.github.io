@@ -31,16 +31,23 @@ types: (_image "tools")
 test: (_image "tools")
     docker run --rm -v '{{ root }}/reports:/app/reports' {{ image }}-tools pnpm test
 
+# Twice: the site as published, and with the finished drafts, which so pass the gates before they go live.
+# Lighthouse measures the second one, which has every page.
+regression: (_site "") (_site "-drafts") (_on "" "pnpm test:site") (_on "-drafts" "pnpm test:site && pnpm lighthouse")
+
+_site suffix:
+    docker build --quiet --build-arg DRAFTS={{ suffix }} --tag {{ image }}{{ suffix }} . > /dev/null
+    docker build --quiet --build-arg DRAFTS={{ suffix }} --target browsers --tag {{ image }}-browsers{{ suffix }} . > /dev/null
+
 # The browsers share the server's network: Lighthouse only accepts plain HTTP on localhost
-regression: (_image "browsers")
-    docker build --quiet --tag {{ image }} . > /dev/null
-    server=$(docker run --rm -d {{ image }}); trap 'docker stop "$server" > /dev/null' EXIT; \
-    docker run --rm --ipc=host --network "container:$server" {{ image }}-browsers sh -c 'pnpm test:site && pnpm lighthouse'
+_on suffix command:
+    server=$(docker run --rm -d {{ image }}{{ suffix }}); trap 'docker stop "$server" > /dev/null' EXIT; \
+    docker run --rm --ipc=host --network "container:$server" {{ image }}-browsers{{ suffix }} sh -c '{{ command }}'
 
 private-names:
     bash scripts/private-names.sh
 
-# Local preview at http://localhost:8080
-serve:
-    docker build --tag {{ image }} .
-    docker run --rm -p 8080:8080 {{ image }}
+# Local preview at http://localhost:8080. `just serve drafts` includes the finished drafts
+serve drafts="":
+    docker build --build-arg DRAFTS={{ drafts }} --tag {{ image }}-serve .
+    docker run --rm -p 8080:8080 {{ image }}-serve
