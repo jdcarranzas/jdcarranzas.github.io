@@ -3,7 +3,7 @@
     "work": "Carranza-Sánchez, J. D. & Sosa, J. (2025). Bayesian Cointegrated Panels in Digital Marketing. Model Assisted Statistics and Applications, 20(2), 93–109.",
     "url": "https://doi.org/10.1177/15741699251336026",
     "measured": "2025",
-    "notes": "Published results, taken from the canvas of 2026-12-24. fevd is read off Figs. 3-5 (approx.). leash.speeds are invented for the illustrative simulation, so that it settles in the weeks of leash.settle."
+    "notes": "Published results, taken from the canvas of 2026-12-24. fevd was read off Figs. 3-5 on 2026-12-18 (approx.). leash.speeds are invented for the illustrative simulation, so that it settles in the weeks of leash.settle."
   },
   "weeks": 70,
   "predictiveP": "0.50",

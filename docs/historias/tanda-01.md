@@ -191,7 +191,7 @@ todos.
 **Notas (2026-12-24):**
 
 - El cierre ("Keep looking around") llegó en WEB-04, con el mismo `ProjectCard`.
-- Los seis proyectos están en `draft`, así que ninguna card enlaza todavía. Al pasar uno a `draft: false` sin su página, la prueba de enlaces falla.
+- Los seis proyectos nacen en `draft`; el de la tesis se publicó con WEB-04. Al pasar uno a `draft: false` sin su página, la prueba de enlaces falla.
 - Cada proyecto guarda dos textos, los de los tableros `Main` (card) y `Projects` (lista), porque no son iguales. La cifra es una sola.
 - Lo que un proyecto no tiene se escribe `null`; omitirlo rompe el build. Los dos anteriores no llevan cifra ni perfil.
 - `hover a card` y `hover to travel` no salen en ninguna pantalla: aún no hay nada que reaccione. Vuelven, solo con puntero, en WEB-04 y WEB-15.
@@ -218,7 +218,7 @@ Va primero la tesis porque su juguete tiene los problemas de canvas ya conocidos
 - [x] "Keep looking around" muestra tres proyectos al azar, nunca el actual ni repetidos, sin salto visible. Sin JavaScript quedan tres fijos.
       Mientras haya menos de tres fichas publicadas, muestra las que haya.
 - [x] Los datos de la ficha están en `src/data/<slug>.json`, con su origen y fecha de medición; las siguientes fichas siguen ese formato.
-- [ ] La card de la tesis en el Home ya enlaza.
+- [x] La card de la tesis en el Home ya enlaza.
 
 *Juguete "la correa del equilibrio"*
 - [x] Un test comprueba que, tras un *shock spend*, sessions llega al 90 % en **10, 4 y 7 semanas** (canales 1, 2 y 3).
@@ -238,7 +238,7 @@ Va primero la tesis porque su juguete tiene los problemas de canvas ya conocidos
 
 **Notas (2026-12-24):**
 
-- **Casilla abierta:** la card enlazará cuando Juan apruebe §02, §04 y §06 y el proyecto pase a `draft: false`. Es el único cambio que falta.
+- Juan aprobó §02, §04 y §06 (2026-12-24) y la ficha pasó a `draft: false`.
 - **Fichas en `draft`:** el sitio publicado no las tiene. `just serve drafts` las muestra en local, y `just regression` prueba las dos versiones,
   así que una ficha pasa todos los gates antes de publicarse.
 - **SVG en vez de canvas.** Los colores salen del CSS: el cambio de modo, el tamaño, la impresión y la vuelta a la pestaña no piden repintar. Las
@@ -247,7 +247,7 @@ Va primero la tesis porque su juguete tiene los problemas de canvas ya conocidos
   `src/layouts/Sheet.astro`.
 - Hoy no hay otra ficha publicada, así que "Keep looking around" no se muestra. Se probó con cuatro fichas de mentira.
 - Las notas del juguete dicen `simulation` y `forecast error` donde el tablero dice `left` y `right`, porque en el teléfono van una sobre otra.
-- La fecha de medición es el año del artículo: no consta cuándo se leyó el FEVD de las figuras.
+- La fecha de medición es el año del artículo. Los porcentajes del FEVD se leyeron de las figuras el 2026-12-18.
 
 **Fuera de alcance:** reemplazar el FEVD aproximado por las salidas de R. **Depende de:** WEB-03 y la lectura de Juan de §02, §04 y §06.
 
@@ -261,4 +261,3 @@ Va primero la tesis porque su juguete tiene los problemas de canvas ya conocidos
 | Pages en *GitHub Actions* y el secret | WEB-01 | No se publica |
 | CV en PDF | WEB-03 | Se publica sin él |
 | Abrir el sitio en su teléfono | Cierre de la tanda | La tanda queda abierta |
-| Leer §02, §04 y §06 de la tesis | WEB-04 | La ficha queda en `draft` |

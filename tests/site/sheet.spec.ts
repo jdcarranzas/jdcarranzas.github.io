@@ -1,9 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { routes } from './routes';
 
 const THESIS = '/projects/bayesian-cointegrated-panels/';
-// Only the build with drafts has this page while the project is a draft.
-test.skip(!routes.includes(THESIS), 'the thesis is a draft');
 
 const drawing = (page: Page) => page.locator('#series').evaluate((e) => e.innerHTML);
 const color = (page: Page, selector: string, property: string) =>
