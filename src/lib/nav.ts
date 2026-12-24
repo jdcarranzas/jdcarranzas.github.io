@@ -1,7 +1,7 @@
-const MENU = [
+export const MENU = [
   { href: '/projects/', label: 'Projects' },
   { href: '/research/', label: 'Research' },
-  { href: '/how-i-work/', label: 'How I work with AI' },
+  { href: '/how-i-work-with-ai/', label: 'How I work with AI' },
   { href: '/now/', label: 'Now' },
   { href: '/about/', label: 'About' },
 ];

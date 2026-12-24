@@ -1,4 +1,4 @@
-/* The only file that writes a color. light-dark(light, dark) follows color-scheme, so each value is written once. */
+/* The only file that writes a color. No light-dark(): browsers without it would paint these registered tokens transparent. */
 @property --bg {
   syntax: '<color>';
   inherits: true;
@@ -51,24 +51,37 @@
 }
 
 :root {
-  color-scheme: dark;
-  --bg: light-dark(#ece9e3, #141414);
-  --ink: light-dark(#1a1a1a, #ece9e3);
-  --muted: light-dark(#55594f, #a3a69c);
-  --surface: light-dark(#5c6456, #3b3b46);
-  --on: light-dark(#f2f0ea, #ece9e3);
-  --accent: light-dark(#2f2bff, #8b88ff);
-  --line: light-dark(#d6d2c9, #2e2e2c);
-  --card: light-dark(#f6f4ef, #1c1c1b);
-  --shadow: light-dark(#1a1a1a, #8b88ff);
-  --onacc: light-dark(#ffffff, #141414);
+  color-scheme: light;
+  --bg: #ece9e3;
+  --ink: #1a1a1a;
+  --muted: #55594f;
+  --surface: #5c6456;
+  --on: #f2f0ea;
+  --accent: #2f2bff;
+  --line: #d6d2c9;
+  --card: #f6f4ef;
+  --shadow: #1a1a1a;
+  --onacc: #ffffff;
   transition-property:
     --bg, --ink, --muted, --surface, --on, --accent, --line, --card, --shadow, --onacc;
   transition-duration: 0.45s;
 }
 
-:root[data-theme='light'] {
-  color-scheme: light;
+/* Dark is the default on screen; print keeps the light values above. */
+@media screen {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #141414;
+    --ink: #ece9e3;
+    --muted: #a3a69c;
+    --surface: #3b3b46;
+    --on: #ece9e3;
+    --accent: #8b88ff;
+    --line: #2e2e2c;
+    --card: #1c1c1b;
+    --shadow: #8b88ff;
+    --onacc: #141414;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -79,7 +92,6 @@
 
 @media print {
   :root {
-    color-scheme: light;
     transition: none;
   }
 }

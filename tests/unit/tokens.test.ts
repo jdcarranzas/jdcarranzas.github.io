@@ -19,7 +19,10 @@ test('the ten colors of the canvas are registered', () => {
     'onacc',
   ];
   expect(Object.keys(tokens)).toEqual(names);
-  for (const name of names) expect(css).toContain(`@property --${name} {`);
+  for (const name of names) {
+    expect(css).toContain(`@property --${name} {`);
+    expect(tokens[name]!.dark, `${name} in dark`).toMatch(/^#/);
+  }
 });
 
 test('no other file writes a color', () => {

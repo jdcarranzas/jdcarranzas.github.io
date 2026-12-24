@@ -141,6 +141,9 @@ el contenido.
 - El menú pasa a botón por debajo de 960 px: con las cinco páginas, el nombre de una ficha y el interruptor no caben en menos.
 - Card y mosaico aún no se usan en ninguna página: las pruebas los insertan en la 404 con los estilos reales.
 - La imagen de nginx pasó a `mainline-alpine-slim`: la estable seguía con las 5 vulnerabilidades críticas y esta tiene 0.
+- Los colores van con valores directos por tema, sin `light-dark()`: donde no existe (iOS anterior a 17.5, Chrome anterior a 123), los tokens
+  registrados caían a `transparent`. Una prueba falla si el CSS publicado lo usa.
+- Las rutas del menú se comparan con las de las historias en una prueba.
 
 **Fuera de alcance:** las otras tres paletas del lienzo, el logo de puntos. **Depende de:** WEB-01, D2.
 
