@@ -1,0 +1,149 @@
+---
+import Logo from './Logo.astro';
+
+// The still logo stays without JavaScript, with reduced motion and on paper. The dots take its place and size.
+---
+
+<div class="mark">
+  <Logo label="JC monogram" />
+  <canvas aria-hidden="true"></canvas>
+</div>
+
+<script>
+  import { scatter, step, type Dots } from '../lib/dots';
+
+  const mark = document.querySelector<HTMLElement>('.mark')!;
+  const canvas = mark.querySelector('canvas')!;
+  const context = canvas.getContext('2d')!;
+  const letters = [...mark.querySelectorAll('path')].map(
+    (path) => new Path2D(path.getAttribute('d')!),
+  );
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const FRAME = 1000 / 60;
+
+  let dots: Dots;
+  let width = 0;
+  let density = 1;
+  let pointer: { x: number; y: number } | null = null;
+  let frame = 0;
+  let last = 0;
+  let pending = 0;
+  let fadeEnd = 0;
+
+  function hit(x: number, y: number) {
+    if (letters.some((letter) => context.isPointInStroke(letter, x, y))) return 0;
+    return x >= 88 && y >= 38 ? 1 : null;
+  }
+
+  function setup() {
+    const height = canvas.offsetHeight;
+    width = canvas.offsetWidth;
+    if (!width || !height) return;
+    density = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * density);
+    canvas.height = Math.round(height * density);
+    context.lineWidth = 14;
+    dots = scatter(width, height, hit);
+    draw();
+    mark.classList.add('ready');
+  }
+
+  function draw() {
+    const style = getComputedStyle(canvas);
+    const colors = [style.color, style.getPropertyValue('--accent')];
+    const size = 1.5 * density;
+    context.globalAlpha = 1;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    colors.forEach((color, part) => {
+      context.fillStyle = color;
+      for (let i = 0; i < dots.count; i++) {
+        if (dots.accent[i] !== part) continue;
+        context.globalAlpha = dots.alpha[i]!;
+        context.fillRect(
+          dots.x[i]! * density - size / 2,
+          dots.y[i]! * density - size / 2,
+          size,
+          size,
+        );
+      }
+    });
+  }
+
+  function tick(now: number) {
+    frame = 0;
+    // The spring runs at 60 steps per second on every screen.
+    pending += Math.min(50, last ? now - last : FRAME);
+    last = now;
+    let moving = true;
+    for (; pending > FRAME - 1; pending -= FRAME)
+      moving = step(dots, pointer, Math.max(48, width * 0.14));
+    draw();
+    if (moving || now < fadeEnd) wake();
+    else last = pending = 0;
+  }
+  /** Asks for a frame. Nothing runs between the last movement and the next pointer or theme change. */
+  function wake() {
+    if (dots) frame ||= requestAnimationFrame(tick);
+  }
+
+  function follow(event: PointerEvent) {
+    if (reduced.matches) return;
+    const box = canvas.getBoundingClientRect();
+    pointer = { x: event.clientX - box.left, y: event.clientY - box.top };
+    wake();
+  }
+  function release() {
+    pointer = null;
+    wake();
+  }
+  canvas.addEventListener('pointerdown', follow);
+  canvas.addEventListener('pointermove', follow);
+  canvas.addEventListener('pointerleave', release);
+  canvas.addEventListener('pointercancel', release);
+
+  // The colors fade for 0.45 s, also when the theme changed in another tab.
+  function repaint() {
+    fadeEnd = performance.now() + 600;
+    wake();
+  }
+  new MutationObserver(repaint).observe(document.documentElement, {
+    attributeFilter: ['data-theme'],
+  });
+  document.addEventListener('visibilitychange', repaint);
+
+  new ResizeObserver(() => {
+    if (Math.abs(canvas.offsetWidth - width) > 1) setup();
+  }).observe(canvas);
+</script>
+
+<style>
+  .mark {
+    display: flex;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+  }
+  .mark :global(svg) {
+    width: 72%;
+  }
+  canvas {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    /* A vertical gesture scrolls the page; a horizontal one moves the dots. */
+    touch-action: pan-y pinch-zoom;
+  }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    canvas {
+      display: block;
+    }
+    /* Still there for screen readers. */
+    .ready :global(svg) {
+      opacity: 0;
+    }
+  }
+</style>
