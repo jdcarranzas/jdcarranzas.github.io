@@ -1,0 +1,44 @@
+/* The drawing fills the box between --left and --right, the room of the labels. */
+.plot {
+  --left: 0px;
+  --right: 0px;
+  --width: calc(100% - var(--left) - var(--right));
+  position: relative;
+  overflow: hidden;
+  font: 11px/14px var(--mono);
+}
+.plot svg {
+  position: absolute;
+  left: var(--left);
+  width: var(--width);
+  height: 100%;
+}
+.plot path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.plot .axis {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.plot .dashed {
+  stroke-dasharray: 3 3;
+}
+.plot span {
+  --at: calc(var(--left) + var(--width) * var(--x));
+  position: absolute;
+  left: var(--at);
+  transform: translateY(-50%);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.plot .tick-x {
+  transform: translate(-50%, -50%);
+}
+.plot .tick-y {
+  left: auto;
+  right: calc(100% - var(--left) + 6px);
+}

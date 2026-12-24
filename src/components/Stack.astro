@@ -1,0 +1,32 @@
+---
+import Tile from './Tile.astro';
+
+interface Props {
+  names: string[];
+}
+---
+
+<Tile label="STACK" span={2}>
+  <ul class="mono">
+    {Astro.props.names.map((name) => (
+      <li>{name}</li>
+    ))}
+  </ul>
+  <slot />
+</Tile>
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 auto;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+  }
+  li {
+    padding: 4px 8px;
+    border: 1px solid var(--line);
+  }
+</style>

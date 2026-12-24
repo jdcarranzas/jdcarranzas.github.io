@@ -1,6 +1,6 @@
 # Tanda 02 · Las otras cinco fichas
 
-**Estado:** definida (2026-12-24). Se ejecuta al cerrar la tanda 01.
+**Estado:** en curso. WEB-05 terminada (2026-12-24).
 
 **Objetivo de la tanda:** al cerrarla, los seis proyectos tienen su ficha publicada y las cards del Home enlazan todas.
 
@@ -36,25 +36,38 @@ Se suman a los [criterios móviles](README.md#criterios-móviles-de-toda-página
 **Criterios de aceptación**
 
 *Slider común del sitio*
-- [ ] Un solo componente, con la regla de `../CLAUDE.md`: al arrastrar sigue al dedo sin saltos y al soltar se acomoda en el valor válido más
+- [x] Un solo componente, con la regla de `../CLAUDE.md`: al arrastrar sigue al dedo sin saltos y al soltar se acomoda en el valor válido más
       cercano en 180 ms, con salida cúbica. Los botones que cambian el valor usan la misma transición.
-- [ ] Teclado: flechas, Re Pág, Av Pág, Inicio y Fin. `aria-valuetext` dice el valor válido, no el decimal.
-- [ ] Con `prefers-reduced-motion` salta directo al valor.
-- [ ] Tests del acomodo, del teclado y de los límites, sin navegador.
-- [ ] En el teléfono, arrastrar el slider no desplaza la página y desplazar la página no mueve el slider.
+- [x] Teclado: flechas, Re Pág, Av Pág, Inicio y Fin. `aria-valuetext` dice el valor válido, no el decimal.
+- [x] Con `prefers-reduced-motion` salta directo al valor.
+- [x] Tests del acomodo, del teclado y de los límites, sin navegador.
+- [x] En el teléfono, arrastrar el slider no desplaza la página y desplazar la página no mueve el slider.
 
 *Mosaicos comunes*
-- [ ] Pipeline, distribución de duraciones, stack, gates y contrato, como componentes que solo reciben datos. La tesis no los usa, así que
+- [x] Pipeline, distribución de duraciones, stack, gates y contrato, como componentes que solo reciben datos. La tesis no los usa, así que
       nacen aquí.
-- [ ] Las barras del pipeline dicen que incluyen la espera del runner. Un valor atípico que no se dibuja se menciona (aquí, 37:46).
+- [x] Las barras del pipeline dicen que incluyen la espera del runner. Un valor atípico que no se dibuja se menciona (aquí, 37:46).
 
 *Juguete "Break it"*
-- [ ] Tres corridas grabadas: réplica, base de datos y saturación, a 30×. La de réplica va a 4× durante los primeros 8 segundos de la falla.
-- [ ] `recover` salta al momento en que se quitó la falla. El slider recorre la grabación en pasos de 15 s.
-- [ ] Un test compara estas cifras con los datos:
+- [x] Tres corridas grabadas: réplica, base de datos y saturación, a 30×. La de réplica va a 4× durante los primeros 8 segundos de la falla.
+- [x] `recover` salta al momento en que se quitó la falla. El slider recorre la grabación en pasos de 15 s.
+- [x] Un test compara estas cifras con los datos:
 
       | Corrida | Primera alerta | Se quita la falla | Recuperado |
-      |---|---|---|---|
+      |
+
+**Notas (2026-12-24):**
+
+- **Publicada:** Juan aprobó §02 y §06; la ficha va con `draft: false`. Falta que apruebe la captura móvil del juguete en el PR.
+- **Lienzo:** versión `1798091361-7def`; al empezar se comprobó que era la vigente.
+- **Slider:** el control mide 28 px de alto, como pide la regla, y su zona táctil 44 px. `lib/slider.ts` tiene el comportamiento y `Slider.astro`,
+  el aspecto. *recover*, *replay* y el cambio de falla usan la misma transición antes de reproducir.
+- **Dedo:** arrastrar y desplazar se probaron con gestos reales en Chromium. En WebKit solo se comprobó la regla de CSS.
+- **Dibujo:** es SVG y HTML, no canvas, para que se vea sin JavaScript. En angosto, los rótulos de las curvas ocupan dos filas.
+- **Piezas para las fichas siguientes:** `Controls`, `Slider`, `Pipeline`, `Durations`, `Stack`, `Gates`, `Contract` y `Table`. La tesis ya usa
+  `Controls` y `Stack`.
+
+---|---|---|---|
       | Réplica | 94 s | 180 s | 187 s |
       | Base de datos | 92 s | 300 s | 307 s |
       | Saturación | 190 s | 360 s | 362 s |

@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import EquilibriumLeash from '../components/EquilibriumLeash.astro';
 import ModelGraph from '../components/ModelGraph.astro';
+import Stack from '../components/Stack.astro';
 import Tile from '../components/Tile.astro';
 import data from '../data/bayesian-cointegrated-panels.json';
 import Sheet from '../layouts/Sheet.astro';
@@ -134,14 +135,9 @@ const stack = [
       <span class="mono note foot">redrawn from Fig. 1 · dashed: derived, not sampled</span>
     </Tile>
 
-    <Tile label="STACK" span={2}>
-      <ul class="mono stack">
-        {stack.map((name) => (
-          <li>{name}</li>
-        ))}
-      </ul>
+    <Stack names={stack}>
       <span class="mono note foot">rank 3 per channel · Johansen and log-likelihood agree</span>
-    </Tile>
+    </Stack>
 
     <Tile label="PAPER · PEER REVIEWED" span={2}>
       <p class="serif paper">
@@ -235,16 +231,8 @@ const stack = [
 </Sheet>
 
 <style>
-  .note,
   .muted {
     color: var(--muted);
-  }
-  .note {
-    font-size: 11px;
-  }
-  .foot {
-    padding-top: 8px;
-    border-top: 1px solid var(--line);
   }
 
   table {
@@ -277,8 +265,7 @@ const stack = [
     color: var(--accent);
   }
 
-  ol,
-  ul {
+  ol {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -306,19 +293,8 @@ const stack = [
     color: var(--ink);
   }
 
-  .lags,
-  .stack {
+  .lags {
     margin-bottom: auto;
-  }
-  .stack {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    font-size: 12px;
-  }
-  .stack li {
-    padding: 4px 8px;
-    border: 1px solid var(--line);
   }
   .paper {
     margin: 0;

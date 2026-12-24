@@ -1,0 +1,209 @@
+/* Drawings of lib/drills.ts: curves over time, and the topology. */
+.curves {
+  --left: 38px;
+  --right: 10px;
+  --head: calc(var(--left) + var(--width) * var(--p));
+  container-type: inline-size;
+  height: 350px;
+}
+.curves[data-shown='replica'] {
+  --left: 46px;
+}
+.curves .played {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--head)) 0 0);
+}
+.curves .ghost {
+  opacity: 0.3;
+}
+.curves .acc {
+  stroke: var(--accent);
+}
+.curves .played .ink {
+  stroke-width: 1.8;
+}
+.curves .played .acc {
+  stroke-width: 2.2;
+}
+.curves .ghost path {
+  stroke-width: 1;
+}
+.curves .area {
+  fill: var(--accent);
+  fill-opacity: 0.18;
+  stroke: none;
+}
+.curves .ghost .area {
+  fill: none;
+}
+.curves path.login {
+  stroke: var(--accent);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+.curves path.slow {
+  stroke-width: 6.8;
+}
+.curves .fault {
+  fill: var(--ink);
+  fill-opacity: 0.05;
+  stroke: none;
+}
+.curves :is(.event, .limit) {
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.curves .limit {
+  stroke: var(--muted);
+  stroke-dasharray: 2 4;
+}
+.curves .limit.ink {
+  stroke: var(--ink);
+}
+
+.curves span.event {
+  top: 34px;
+  transform: translate(-50%, -50%);
+  color: var(--ink);
+}
+.curves span.alert {
+  top: 21px;
+  color: var(--accent);
+}
+.curves .burn {
+  top: 174px;
+}
+.curves .legend {
+  top: 188px;
+  left: 0;
+  color: var(--ink);
+}
+.curves .legend b {
+  font-weight: 400;
+}
+.curves .legend b + b {
+  margin-left: 18px;
+}
+.curves .legend .acc,
+.curves .waited {
+  color: var(--accent);
+}
+.curves :is(.waited, .threshold) {
+  margin-left: 9px;
+}
+.curves .objective {
+  transform: translate(-100%, -50%);
+  color: var(--ink);
+}
+@container (max-width: 439px) {
+  .curves .caption {
+    left: 0;
+  }
+  /* Clear of the scale at its left. */
+  .curves span.event {
+    left: max(var(--at), 66px);
+  }
+}
+@container (min-width: 440px) {
+  .curves :is(span.event, span.alert) {
+    top: 28px;
+  }
+}
+@container (min-width: 600px) {
+  .curves .burn {
+    top: 182px;
+  }
+  .curves .legend {
+    top: 182px;
+    right: var(--right);
+    left: auto;
+  }
+}
+.curves i {
+  position: absolute;
+  left: var(--head);
+}
+.curves .head {
+  width: 1px;
+  background: var(--ink);
+}
+.curves .point {
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.curves .point.acc {
+  background: var(--accent);
+}
+
+.topology {
+  --half: min(68px, 18%);
+  position: relative;
+  height: 350px;
+  overflow: hidden;
+  font: 11px/16px var(--mono);
+  text-align: center;
+}
+.topology svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.topology path {
+  stroke: var(--ink);
+  stroke-opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+.topology .off {
+  stroke-dasharray: 3 4;
+  stroke-opacity: 0.35;
+}
+.topology .users {
+  position: absolute;
+  top: 2px;
+  width: 100%;
+  color: var(--muted);
+}
+.topology .node {
+  display: grid;
+  position: absolute;
+  z-index: 1;
+  align-content: center;
+  box-sizing: border-box;
+  width: calc(2 * var(--half));
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--ink);
+  background: var(--card);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.topology .node b {
+  color: var(--ink);
+  font-weight: 400;
+}
+.topology .warn {
+  border-width: 2px;
+  color: var(--ink);
+}
+.topology .down {
+  border-style: dashed;
+  color: var(--ink);
+}
+.topology .down b {
+  color: var(--muted);
+}
+.requests * {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.requests i {
+  width: 6.4px;
+  height: 6.4px;
+  border-radius: 50%;
+  background: var(--accent);
+}

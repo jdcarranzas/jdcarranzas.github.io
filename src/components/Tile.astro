@@ -33,6 +33,14 @@ const { label, span, tall, half, tone, live } = Astro.props;
     line-height: 1;
     letter-spacing: -0.03em;
   }
+  .tile :global(.note) {
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .tile :global(.foot) {
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
   .half {
     grid-column: span 1;
   }

@@ -2,6 +2,7 @@ import { globSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { expect, test } from 'vitest';
 import thesisData from '../../src/data/bayesian-cointegrated-panels.json';
+import keycloakData from '../../src/data/keycloak-e2e.json';
 import { projectHref, projectSchema, skillSlug } from '../../src/lib/projects';
 
 const files = globSync('content/projects/*.json').map((file) => ({
@@ -64,6 +65,9 @@ test('skills are readable in the address', () => {
 test('a project page declares where its data come from, and repeats the figure of its card', () => {
   const thesis = projects.find(({ id }) => id === 'bayesian-cointegrated-panels')!;
   expect(thesis.figure!.value).toBe(thesisData.coverage.find(({ weeks }) => weeks === 100)!.long);
+  const keycloak = projects.find(({ id }) => id === 'keycloak-e2e')!;
+  const { failed, logins } = keycloakData.drills.replica;
+  expect(keycloak.figure!.value).toBe(`${failed}/${logins}`);
   for (const file of globSync('src/sheets/*.astro')) {
     const data = JSON.parse(
       readFileSync(`src/data/${basename(file, '.astro')}.json`, 'utf8'),

@@ -1,0 +1,49 @@
+---
+// Buttons of a toy. `act` changes what happens, and `play` keeps its width between pause and play. Without JavaScript there are none.
+---
+
+<div class="controls">
+  <slot />
+</div>
+
+<style>
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .controls :global(button) {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .controls :global([aria-pressed='false']) {
+    color: var(--muted);
+  }
+  .controls :global([aria-pressed='true']) {
+    border-color: var(--ink);
+  }
+  .controls :global(:is(.act, button:active)) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .controls :global(.play) {
+    min-width: 72px;
+  }
+  @media (hover: hover) {
+    .controls :global(button:hover) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  }
+  @media (scripting: none) {
+    .controls {
+      display: none;
+    }
+  }
+</style>

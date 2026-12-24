@@ -1,4 +1,5 @@
 import data from '../data/bayesian-cointegrated-panels.json';
+import { label, line, svg } from './plot';
 
 export const METRICS = ['spend', 'impressions', 'clicks', 'sessions'];
 export const CHANNELS = [1, 2, 3];
@@ -95,17 +96,9 @@ export function spread(positions: number[], gap: number, bottom: number): number
   return result;
 }
 
-// Both plots are 270 px tall. The width is free: the SVG stretches and the labels are HTML, so text never shrinks.
+// Both plots are 270 px tall.
 const TOP = 22;
 const BOTTOM = 248;
-const round = (value: number) => Math.round(value * 100) / 100;
-const line = (points: number[][]) =>
-  'M' + points.map((point) => point.map(round).join(' ')).join('L');
-const svg = (width: number, content: string) =>
-  `<svg viewBox="0 0 ${width} 270" preserveAspectRatio="none">${content}</svg>`;
-/** `x` goes from 0 to 1 over the drawing. */
-const label = (kind: string, x: number, y: number, text: string) =>
-  `<span class="${kind}" style="--x:${round(x * 100) / 100};top:${round(y)}px">${text}</span>`;
 
 export function drawSeries({ channel, history, shocks, low, high }: Leash): string {
   const last = WEEKS - 1;
@@ -134,7 +127,7 @@ export function drawSeries({ channel, history, shocks, low, high }: Leash): stri
   });
   const ends = spread(history.at(-1)!.map(offset).map(y), 14, BOTTOM);
   METRICS.forEach((name, k) => (labels += label(`name ${name}`, 1, ends[k]!, name)));
-  return svg(last, shapes) + labels;
+  return svg(last, 270, shapes) + labels;
 }
 
 /** Shares of the forecast error of sessions, stacked from the bottom, 1 to 16 weeks ahead. */
@@ -167,7 +160,7 @@ export function drawShares(channel: number): string {
   for (const value of [0, 0.5, 1])
     labels += label('tick-y', 0, y(value), String(value).replace('0.', '.'));
   for (const week of [4, 8, 12, 16]) labels += label('tick-x', (week - 1) / 15, 260, String(week));
-  return svg(15, shapes) + labels;
+  return svg(15, 270, shapes) + labels;
 }
 
 export const seriesAlt = (channel: number) =>

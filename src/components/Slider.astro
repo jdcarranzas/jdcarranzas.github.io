@@ -1,0 +1,66 @@
+---
+/** The one slider of the site. Its behavior is the class `Slider` of lib/slider.ts. */
+interface Props {
+  id: string;
+  label: string;
+  min: number;
+  max: number;
+  /** Distance between valid values. */
+  step: number;
+  /** Distance that Page Up and Page Down cover. */
+  page: number;
+  value: number;
+  /** The value, in words. */
+  text: string;
+}
+const { id, label, min, max, step, page, value, text } = Astro.props;
+---
+
+<div class="slider">
+  <label for={id} class="mono">
+    {label}
+  </label>
+  <input
+    {id}
+    type="range"
+    {min}
+    {max}
+    {value}
+    step="0.01"
+    data-step={step}
+    data-page={page}
+    aria-valuetext={text}
+    autocomplete="off"
+  />
+</div>
+
+<style>
+  .slider {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 12px;
+  }
+  label {
+    color: var(--muted);
+    font-size: 11px;
+  }
+  /* The control is 28 px tall; its padding makes it 44 px for the finger. */
+  input {
+    flex: 1 1 240px;
+    box-sizing: content-box;
+    min-width: 0;
+    height: 28px;
+    margin: 0;
+    padding: 8px 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+    /* A vertical gesture scrolls the page; a horizontal one moves the thumb. */
+    touch-action: pan-y;
+  }
+  @media (scripting: none) {
+    .slider {
+      display: none;
+    }
+  }
+</style>
