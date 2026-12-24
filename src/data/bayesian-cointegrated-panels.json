@@ -1,0 +1,48 @@
+{
+  "source": {
+    "work": "Carranza-Sánchez, J. D. & Sosa, J. (2025). Bayesian Cointegrated Panels in Digital Marketing. Model Assisted Statistics and Applications, 20(2), 93–109.",
+    "url": "https://doi.org/10.1177/15741699251336026",
+    "measured": "2025",
+    "notes": "Published results, taken from the canvas of 2026-12-24. fevd is read off Figs. 3-5 (approx.). leash.speeds are invented for the illustrative simulation, so that it settles in the weeks of leash.settle."
+  },
+  "weeks": 70,
+  "predictiveP": "0.50",
+  "rmse": "0.009",
+  "nuMonteCarloError": "3.12",
+  "coverage": [
+    { "weeks": 30, "short": "35%", "long": "90%" },
+    { "weeks": 100, "short": "92%", "long": "98%" },
+    { "weeks": 300, "short": "94%", "long": "98%" }
+  ],
+  "lags": [
+    { "name": "DIC", "values": [13968.98, 13904.54, 13924.19, 13903.3] },
+    { "name": "WAIC", "values": [12553.57, 12337.99, 12163.61, 11908.18] },
+    { "name": "BIC", "values": [13210.6, 13314.67, 13458.47, 13519.73] },
+    { "name": "AIC", "values": [12749.57, 12629.99, 12551.61, 12392.18] }
+  ],
+  "leash": {
+    "speeds": [
+      [0.44, 0.39, 0.35],
+      [0.76, 0.67, 0.61],
+      [0.56, 0.5, 0.45]
+    ],
+    "settle": [10, 4, 7]
+  },
+  "fevd": [
+    {
+      "sessions": [0.45, 0.3, 0.27, 0.22, 0.21, 0.19, 0.19, 0.18, 0.18, 0.175, 0.17],
+      "spend": [0.6, 0.53, 0.49, 0.45, 0.42, 0.4, 0.38, 0.37, 0.37, 0.365, 0.36],
+      "impressions": [0.75, 0.72, 0.71, 0.7, 0.7, 0.69, 0.69, 0.68, 0.68]
+    },
+    {
+      "sessions": [0.5, 0.26, 0.2, 0.17, 0.17, 0.16],
+      "spend": [0.62, 0.42, 0.41, 0.39, 0.39, 0.38],
+      "impressions": [0.83, 0.67, 0.67, 0.65, 0.66, 0.66]
+    },
+    {
+      "sessions": [0.35, 0.18, 0.12, 0.1, 0.09, 0.08, 0.075, 0.07],
+      "spend": [0.5, 0.32, 0.27, 0.24, 0.23, 0.22],
+      "impressions": [0.72, 0.56, 0.52, 0.5, 0.49, 0.49, 0.48]
+    }
+  ]
+}

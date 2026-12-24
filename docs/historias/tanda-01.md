@@ -159,7 +159,7 @@ todos.
 *Una sola fuente*
 - [x] Un archivo por proyecto en `content/projects/`, con esquema validado: título, pilar, perfil, año, descripción, cifra, etiqueta de la
       cifra, repo, orden y `draft`. Un campo faltante rompe el build y nombra el archivo.
-- [ ] Home, `/projects` y el cierre leen de ahí. Un test falla si una cifra de card aparece escrita en una plantilla.
+- [x] Home, `/projects` y el cierre leen de ahí. Un test falla si una cifra de card aparece escrita en una plantilla.
 - [x] Cifras (D4):
 
       | Proyecto | Hoy en el Home | Queda |
@@ -190,14 +190,13 @@ todos.
 
 **Notas (2026-12-24):**
 
-- **Casilla abierta:** Home y `/projects` leen de `content/projects/`, y el test de las cifras existe. Falta el cierre, que nace en WEB-04 con las
-  fichas; usará el mismo `ProjectCard`.
+- El cierre ("Keep looking around") llegó en WEB-04, con el mismo `ProjectCard`.
 - Los seis proyectos están en `draft`, así que ninguna card enlaza todavía. Al pasar uno a `draft: false` sin su página, la prueba de enlaces falla.
 - Cada proyecto guarda dos textos, los de los tableros `Main` (card) y `Projects` (lista), porque no son iguales. La cifra es una sola.
 - Lo que un proyecto no tiene se escribe `null`; omitirlo rompe el build. Los dos anteriores no llevan cifra ni perfil.
 - `hover a card` y `hover to travel` no salen en ninguna pantalla: aún no hay nada que reaccione. Vuelven, solo con puntero, en WEB-04 y WEB-15.
 - El timeline muestra 7 hitos y 9 cursos. Los dos títulos universitarios ya son hitos y no se repiten; el archivo guarda los 11 estudios.
-- CV, LinkedIn y `[STATUS]` no salen porque faltan. Se agregan en `src/lib/profile.ts`.
+- El CV no sale porque falta; se agrega en `src/lib/profile.ts`. LinkedIn y el estado entraron con WEB-04.
 
 **Fuera de alcance:** logo de puntos y timeline interactivo. **Depende de:** WEB-02, D4.
 
@@ -212,30 +211,43 @@ Va primero la tesis porque su juguete tiene los problemas de canvas ya conocidos
 **Criterios de aceptación**
 
 *Plantilla*
-- [ ] `/projects/bayesian-cointegrated-panels` con bento, índice lateral fijo, seis secciones y cierre. La plantilla no contiene nada propio de
+- [x] `/projects/bayesian-cointegrated-panels` con bento, índice lateral fijo, seis secciones y cierre. La plantilla no contiene nada propio de
       la tesis.
-- [ ] El índice marca la sección visible. En el teléfono es una lista plegada sobre la narrativa, no una columna fija.
-- [ ] En el teléfono el bento va en una columna; las métricas cortas, de a dos. El orden de lectura es el mismo que en escritorio.
-- [ ] "Keep looking around" muestra tres proyectos al azar, nunca el actual ni repetidos, sin salto visible. Sin JavaScript quedan tres fijos.
+- [x] El índice marca la sección visible. En el teléfono es una lista plegada sobre la narrativa, no una columna fija.
+- [x] En el teléfono el bento va en una columna; las métricas cortas, de a dos. El orden de lectura es el mismo que en escritorio.
+- [x] "Keep looking around" muestra tres proyectos al azar, nunca el actual ni repetidos, sin salto visible. Sin JavaScript quedan tres fijos.
       Mientras haya menos de tres fichas publicadas, muestra las que haya.
-- [ ] Los datos de la ficha están en `src/data/<slug>.json`, con su origen y fecha de medición; las siguientes fichas siguen ese formato.
+- [x] Los datos de la ficha están en `src/data/<slug>.json`, con su origen y fecha de medición; las siguientes fichas siguen ese formato.
 - [ ] La card de la tesis en el Home ya enlaza.
 
 *Juguete "la correa del equilibrio"*
-- [ ] Un test comprueba que, tras un *shock spend*, sessions llega al 90 % en **10, 4 y 7 semanas** (canales 1, 2 y 3).
-- [ ] En el teléfono, los botones van juntos y al alcance del pulgar, la simulación debajo y el FEVD después. Al pulsar *shock spend* se ve la
+- [x] Un test comprueba que, tras un *shock spend*, sessions llega al 90 % en **10, 4 y 7 semanas** (canales 1, 2 y 3).
+- [x] En el teléfono, los botones van juntos y al alcance del pulgar, la simulación debajo y el FEVD después. Al pulsar *shock spend* se ve la
       reacción sin tener que desplazarse.
-- [ ] Las etiquetas de los canvas se leen a 390 px: 11 px o más, sin encimarse.
-- [ ] Cambiar de canal reinicia la simulación y actualiza el FEVD.
-- [ ] Los dos canvas quedan con los colores correctos después de cambiar de modo, redimensionar o volver a la pestaña. En el lienzo fallaba.
-- [ ] Se anima solo en pantalla. Con `prefers-reduced-motion` muestra el estado final. Los botones funcionan con teclado.
-- [ ] Cada canvas tiene un texto alternativo con el dato, no solo con el nombre del gráfico.
+- [x] Las etiquetas de los canvas se leen a 390 px: 11 px o más, sin encimarse.
+- [x] Cambiar de canal reinicia la simulación y actualiza el FEVD.
+- [x] Los dos canvas quedan con los colores correctos después de cambiar de modo, redimensionar o volver a la pestaña. En el lienzo fallaba.
+- [x] Se anima solo en pantalla. Con `prefers-reduced-motion` muestra el estado final. Los botones funcionan con teclado.
+- [x] Cada canvas tiene un texto alternativo con el dato, no solo con el nombre del gráfico.
 
 *Honestidad de los datos*
-- [ ] Se conservan las tres notas: simulación ilustrativa y no datos del cliente; FEVD aproximado, leído de las figuras 3 a 5; y precedencia de
+- [x] Se conservan las tres notas: simulación ilustrativa y no datos del cliente; FEVD aproximado, leído de las figuras 3 a 5; y precedencia de
       Granger, no un experimento controlado.
-- [ ] La fila de la tabla 1 con RMSE menor que MAE no se usa.
-- [ ] El botón al paper abre el DOI y dice que el acceso es del editor.
+- [x] La fila de la tabla 1 con RMSE menor que MAE no se usa.
+- [x] El botón al paper abre el DOI y dice que el acceso es del editor.
+
+**Notas (2026-12-24):**
+
+- **Casilla abierta:** la card enlazará cuando Juan apruebe §02, §04 y §06 y el proyecto pase a `draft: false`. Es el único cambio que falta.
+- **Fichas en `draft`:** el sitio publicado no las tiene. `just serve drafts` las muestra en local, y `just regression` prueba las dos versiones,
+  así que una ficha pasa todos los gates antes de publicarse.
+- **SVG en vez de canvas.** Los colores salen del CSS: el cambio de modo, el tamaño, la impresión y la vuelta a la pestaña no piden repintar. Las
+  etiquetas son texto HTML, no se encogen, y sin JavaScript el juguete se ve ya asentado.
+- **Una ficha nueva** es `src/sheets/<slug>.astro`, con los mosaicos y las secciones, más `src/data/<slug>.json`. La plantilla es
+  `src/layouts/Sheet.astro`.
+- Hoy no hay otra ficha publicada, así que "Keep looking around" no se muestra. Se probó con cuatro fichas de mentira.
+- Las notas del juguete dicen `simulation` y `forecast error` donde el tablero dice `left` y `right`, porque en el teléfono van una sobre otra.
+- La fecha de medición es el año del artículo: no consta cuándo se leyó el FEVD de las figuras.
 
 **Fuera de alcance:** reemplazar el FEVD aproximado por las salidas de R. **Depende de:** WEB-03 y la lectura de Juan de §02, §04 y §06.
 
@@ -247,6 +259,6 @@ Va primero la tesis porque su juguete tiene los problemas de canvas ya conocidos
 |---|---|---|
 | Decir si cambia D2 o D4 | WEB-02, WEB-03 | Se aplican como están |
 | Pages en *GitHub Actions* y el secret | WEB-01 | No se publica |
-| CV en PDF, LinkedIn y el texto de `[STATUS]` | WEB-03 | Se publica sin ellos |
+| CV en PDF | WEB-03 | Se publica sin él |
 | Abrir el sitio en su teléfono | Cierre de la tanda | La tanda queda abierta |
 | Leer §02, §04 y §06 de la tesis | WEB-04 | La ficha queda en `draft` |

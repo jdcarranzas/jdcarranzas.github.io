@@ -1,0 +1,68 @@
+---
+import { getSheets } from '../lib/content';
+import { showThree } from '../lib/pick';
+import ProjectCard from './ProjectCard.astro';
+
+interface Props {
+  current: string;
+}
+const others = (await getSheets()).filter(({ id }) => id !== Astro.props.current);
+---
+
+{others.length > 0 && (
+  <section aria-label="More projects">
+    <div class="head">
+      <h2 class="heading">Keep looking around</h2>
+      {others.length > 3 && (
+        <span class="mono" hidden>
+          three projects, picked at random
+        </span>
+      )}
+    </div>
+    <ul id="more">
+      {others.map((project, i) => (
+        <li hidden={i > 2}>
+          <ProjectCard {project} />
+        </li>
+      ))}
+    </ul>
+    {/* Inline, so that the cards are chosen before they are painted. */}
+    <script
+      is:inline
+      set:html={`(${showThree.toString()})([...document.querySelectorAll('#more > li')]);document.querySelector('#more').previousElementSibling.querySelector('span')?.removeAttribute('hidden')`}
+    />
+  </section>
+)}
+
+<style>
+  section {
+    margin-top: 72px;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+  }
+  .head span {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  ul {
+    display: grid;
+    gap: 24px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  li:not([hidden]) {
+    display: grid;
+    min-width: 0;
+  }
+  @media (min-width: 960px) {
+    ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

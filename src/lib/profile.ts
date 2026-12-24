@@ -9,6 +9,6 @@ interface Profile {
 export const PROFILE: Profile = {
   github: 'https://github.com/jdcarranzas',
   cv: null,
-  linkedin: null,
-  status: null,
+  linkedin: 'https://www.linkedin.com/in/jdcarranzas/',
+  status: 'Senior Data Scientist at Blend360',
 };

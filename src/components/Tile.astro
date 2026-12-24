@@ -1,0 +1,76 @@
+---
+interface Props {
+  label: string;
+  /** Columns of six at desktop width. On phones a tile takes the whole width, or half. */
+  span: 1 | 2 | 3 | 4 | 6;
+  tall?: boolean;
+  half?: boolean;
+  /** At most one accent and one surface per page. */
+  tone?: 'accent' | 'surface';
+  /** Accent dot: the tile can be moved. */
+  live?: boolean;
+}
+const { label, span, tall, half, tone, live } = Astro.props;
+---
+
+<div class:list={['tile', tone, { half, tall, live }]} style={`--span:${span}`}>
+  <div class="top mono">
+    <span class="label">{label}</span>
+    <slot name="aside" />
+  </div>
+  <slot />
+</div>
+
+<style>
+  .tile {
+    grid-column: span 2;
+    justify-content: space-between;
+  }
+  .half {
+    grid-column: span 1;
+  }
+  .surface {
+    --muted: var(--on);
+    border-color: var(--surface);
+    background: var(--surface);
+    color: var(--on);
+  }
+  .accent {
+    --muted: var(--onacc);
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--onacc);
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .label::before {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  .live .label::before {
+    background: var(--accent);
+  }
+  :is(.accent, .surface) .label::before {
+    background: currentColor;
+  }
+  @media (min-width: 960px) {
+    .tile {
+      grid-column: span var(--span);
+    }
+    .tall {
+      grid-row: span 2;
+    }
+  }
+</style>

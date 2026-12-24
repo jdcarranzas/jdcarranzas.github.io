@@ -33,15 +33,16 @@ for (const route of routes) {
       );
     expect.soft(smallTargets, 'touch targets under 44 × 44 px').toEqual([]);
 
-    // shortcut: SVG text is measured before viewBox scaling, extend when a page draws text in SVG
     const smallTexts = await page.evaluate(() => {
       const found: string[] = [];
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       while (walker.nextNode()) {
         const parent = walker.currentNode.parentElement!;
         const text = walker.currentNode.textContent!.trim();
-        if (text && parent.checkVisibility() && parseFloat(getComputedStyle(parent).fontSize) < 11)
-          found.push(text.slice(0, 80));
+        // SVG text shrinks with its drawing.
+        const scale = parent instanceof SVGGraphicsElement ? parent.getScreenCTM()!.a : 1;
+        const size = parseFloat(getComputedStyle(parent).fontSize) * scale;
+        if (text && parent.checkVisibility() && size < 11) found.push(text.slice(0, 80));
       }
       return found;
     });

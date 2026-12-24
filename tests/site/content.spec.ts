@@ -53,6 +53,7 @@ for (const route of routes) {
 }
 
 test('a draft project has no page and its card has no link', async ({ page }) => {
+  test.skip(Boolean(process.env['DRAFTS']), 'this build publishes the finished drafts');
   const files = globSync('content/projects/*.json');
   expect(files.length).toBeGreaterThan(0);
   await page.goto('/');

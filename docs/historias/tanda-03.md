@@ -143,6 +143,8 @@ detrás de la tesis.
 - [ ] Ocho logos que toman el color del tema, cada uno con el nombre de la institución en texto. El de Banco de la República baja de 180 KB a 20 KB
       o menos.
 - [ ] Un curso sin fecha de inicio conocida dice cuándo se completó, como en el tablero.
+- [ ] Kinesso empieza en **noviembre de 2020** (Juan, 2026-12-24), no en octubre como dice el tablero (`2020.75`). Se corrige en el hito, en la
+      lista de empleos y en la barra del gráfico.
 
 *Móvil*
 - [ ] Se recorre deslizando en horizontal o tocando un hito, y el desplazamiento vertical sigue funcionando.
