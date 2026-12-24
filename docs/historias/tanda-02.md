@@ -124,8 +124,9 @@ que la cifra se pueda rastrear; no frena esta historia.
 - **Para WEB-08 y WEB-10:** `SystemMap` recibe `map`, que vive en `src/data/<slug>.json`; el tipo está en `lib/system-map.ts`. `box` es el lugar en el
   dibujo ancho y `cell`, la fila y el lado en el teléfono. Los botones son filas de opciones; el recorrido es el primer `scenario` que
   coincide con lo elegido. El test revisa todos los mapas que haya en `src/data`.
-- **Dos dibujos:** el ancho aparece cuando el mosaico tiene 960 px o más; por debajo, el vertical, sin desplazamiento lateral. Allí el relato va
-  debajo del mapa, para que los botones queden junto a él.
+- **Dos dibujos:** el ancho aparece cuando el mosaico tiene 960 px o más; por debajo, el vertical, sin desplazamiento lateral. Allí toda fila
+  con más de dos opciones es un selector nativo, y el relato va entre los controles y el mapa, con alto fijo: a 390 × 844 se ven a la vez las
+  opciones, el relato y el recorrido (pedido de Juan en el PR #9).
 - **Punto:** en el teléfono espera a que se vea la primera pieza. Si el recorrido no cabe, sale de la pantalla y la página no se mueve.
 - **Cambios frente al tablero:** hay botón de pausa; la base de datos son dos botones, *up* y *down*; tocar una pieza también detiene la rotación.
 - **Diagrama de §03:** el tablero lo dibuja con caracteres; aquí son dos renglones, como en Keycloak, para que quepa en el teléfono.

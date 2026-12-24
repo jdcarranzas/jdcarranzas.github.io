@@ -2,6 +2,12 @@ import { expect, test, type Page } from '@playwright/test';
 
 const SIEMBRA = '/projects/siembra-futuro/';
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+/** What the AI does: a native menu on the narrow drawing, buttons on the wide one. */
+const pickCase = async (page: Page, name: string) => {
+  const menu = page.getByRole('combobox', { name: 'the AI…' });
+  if (await menu.isVisible()) await menu.selectOption(name);
+  else await button(page, name).click();
+};
 const piece = (page: Page, id: string) => page.locator(`#piece-${id}`);
 const dot = (page: Page) => page.locator('.traveller');
 const position = (page: Page) => dot(page).evaluate((e) => (e as HTMLElement).style.transform);
@@ -100,7 +106,7 @@ test('with reduced motion there is no dot: the whole route is marked', async ({ 
   const story = page.locator('.map-stories .on');
   expect(await lit(page)).toEqual([...base, 'explainer', 'gemini', 'rules'].sort());
 
-  await button(page, 'has no key').click();
+  await pickCase(page, 'has no key');
   expect(await lit(page)).toEqual([...base, 'explainer', 'rules'].sort());
   await expect(piece(page, 'gemini')).toContainText('no key');
   await expect(piece(page, 'gemini')).toHaveClass(/broken/);
@@ -115,7 +121,7 @@ test('with reduced motion there is no dot: the whole route is marked', async ({ 
     expect(await lit(page), request).toEqual(base);
     await expect(story).toContainText('every request ends in an error');
   }
-  await button(page, 'changes one word').click();
+  await pickCase(page, 'changes one word');
   await expect(button(page, 'up'), 'the cases of the AI need the database').toHaveAttribute(
     'aria-pressed',
     'true',
@@ -141,7 +147,7 @@ test('every piece opens its reason, with its price and its source', async ({ pag
 test('texts fit in the pieces', async ({ page, isMobile }) => {
   await open(page, 'reduce');
   await page.evaluate(() => document.fonts.ready);
-  await button(page, 'has no key').click();
+  await pickCase(page, 'has no key');
   for (const width of isMobile ? [360, 390, 700] : [1040, 1100, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     const cut = await page
@@ -198,20 +204,93 @@ test('on a phone, the map is a path that opens in place and never scrolls by its
   const start = await position(page);
   await page.waitForTimeout(300);
   expect(await position(page), 'waits').toBe(start);
+});
 
-  // From any button that sends something, it is seen moving.
-  for (const name of ['schools', 'takes over 3 s', 'down']) {
-    await button(page, name).evaluate((e) => {
-      scrollTo(0, e.getBoundingClientRect().top + scrollY - 400);
-    });
-    const scroll = await page.evaluate(() => scrollY);
-    await button(page, name).click();
-    await expect(dot(page), name).toBeInViewport();
-    const from = await position(page);
-    await expect.poll(() => position(page), name).not.toBe(from);
-    await page.waitForTimeout(1500);
+test('at 390 × 844, options, story and route share the screen, and nothing jumps', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile);
+  test.setTimeout(60_000);
+  await open(page);
+  const menu = page.getByRole('combobox', { name: 'the AI…' });
+  await button(page, 'timeline').evaluate((e) => {
+    scrollTo(0, e.getBoundingClientRect().top + scrollY - 80);
+  });
+  const scroll = await page.evaluate(() => scrollY);
+  const mapTop = (await page.locator('#system-map').boundingBox())!.y;
+  const header = (await page.locator('header').first().boundingBox())!;
+
+  const send: [string, () => Promise<unknown>][] = [
+    ['schools', () => button(page, 'schools').click()],
+    ['timeline', () => button(page, 'timeline').click()],
+    ...['changes one word', 'takes over 3 s', 'has no key', 'quotes the law exactly'].map(
+      (name): [string, () => Promise<unknown>] => [name, () => menu.selectOption(name)],
+    ),
+    ['down', () => button(page, 'down').click()],
+  ];
+  for (const [name, choose] of send) {
+    await choose();
+    const shown = [
+      ...['timeline', 'schools', 'explain a procedure', 'up', 'down'].map((option) =>
+        button(page, option),
+      ),
+      menu,
+      page.locator('.map-stories .on'),
+      piece(page, 'browser'),
+      // The last row of the routes.
+      piece(page, 'db'),
+      piece(page, 'gemini'),
+    ];
+    for (const one of shown) {
+      const { y, height } = (await one.boundingBox())!;
+      expect(y, name).toBeGreaterThanOrEqual(header.y + header.height);
+      expect(y + height, name).toBeLessThanOrEqual(844);
+    }
     expect(await page.evaluate(() => scrollY), name).toBe(scroll);
+    expect((await page.locator('#system-map').boundingBox())!.y, name).toBe(mapTop);
   }
+  await expect(page.locator('.map-stories .on')).toContainText('every request ends in an error');
+
+  // The longest route, whole.
+  await menu.selectOption('quotes the law exactly');
+  // Every frame of the trip: the lowest and highest places of the dot.
+  const [high, low] = await page.evaluate(
+    () =>
+      new Promise<[number, number]>((resolve) => {
+        const dot = document.querySelector<HTMLElement>('.traveller')!;
+        let [high, low] = [Infinity, 0];
+        const look = () => {
+          if (dot.hidden) return resolve([high, low]);
+          const { top, bottom } = dot.getBoundingClientRect();
+          [high, low] = [Math.min(high, top), Math.max(low, bottom)];
+          requestAnimationFrame(look);
+        };
+        look();
+      }),
+  );
+  expect(high, 'the dot moved').toBeLessThan(low - 100);
+  expect(low, 'the dot stays on screen').toBeLessThanOrEqual(844);
+  expect(await lit(page)).toEqual([
+    'api',
+    'browser',
+    'db',
+    'explainer',
+    'gemini',
+    'profile',
+    'rules',
+  ]);
+  expect(await page.evaluate(() => scrollY)).toBe(scroll);
+
+  const cut = await menu.evaluate((e) => {
+    const { font, letterSpacing, paddingLeft, paddingRight } = getComputedStyle(e);
+    const text = Object.assign(document.createElement('canvas').getContext('2d')!, { font });
+    const room = e.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+    return [...(e as HTMLSelectElement).options]
+      .map(({ text }) => text)
+      .filter((o) => text.measureText(o).width + o.length * parseFloat(letterSpacing) > room);
+  });
+  expect(cut, 'options that do not fit').toEqual([]);
 });
 
 test.describe('without JavaScript', () => {

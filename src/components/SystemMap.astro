@@ -60,8 +60,22 @@ const forScript = JSON.stringify({
   </Controls>
   <div class="map-rows">
     {others.map((row) => (
-      <div class="map-row" role="group" aria-label={row.label}>
+      <div
+        class:list={['map-row', { many: row.options.length > 2 }]}
+        role="group"
+        aria-label={row.label}
+      >
         <span class="mono note">{row.label}</span>
+        {/* On the narrow drawing it takes the place of the buttons, so that the story and the map fit too. */}
+        {row.options.length > 2 && (
+          <select data-row={row.key} aria-label={row.label}>
+            {row.options.map(({ value, name }) => (
+              <option {value} selected={start[row.key] === value}>
+                {name}
+              </option>
+            ))}
+          </select>
+        )}
         <Controls>
           {row.options.map(({ value, name }) => (
             <button
@@ -159,6 +173,7 @@ const forScript = JSON.stringify({
   const traveller = drawing.querySelector<HTMLElement>('.traveller')!;
   const play = get('map-play');
   const buttons = [...document.querySelectorAll<HTMLElement>('[data-key]')];
+  const selects = [...document.querySelectorAll<HTMLSelectElement>('[data-row]')];
   const stories = [...document.querySelectorAll('.map-stories p')];
   const pieces = new Map(map.pieces.map(({ id }) => [id, get(`piece-${id}`)]));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -203,6 +218,7 @@ const forScript = JSON.stringify({
     stories.forEach((story, i) => story.classList.toggle('on', i === scenario));
     for (const button of buttons)
       button.ariaPressed = String(choice[button.dataset['key']!] === button.dataset['value']);
+    for (const select of selects) select.value = choice[select.dataset['row']!]!;
     for (const { id, detail } of map.pieces) {
       const piece = pieces.get(id)!;
       piece.classList.remove('here', 'lit');
@@ -255,17 +271,21 @@ const forScript = JSON.stringify({
     go();
   }
 
+  function choose(key: string, value: string) {
+    const option = map.rows
+      .find((row) => row.key === key)!
+      .options.find((other) => other.value === value)!;
+    choice = { ...choice, ...option.set, [key]: value };
+    held = true;
+    paused = false;
+    send();
+  }
   for (const button of buttons)
-    button.addEventListener('click', () => {
-      const { key, value } = button.dataset as { key: string; value: string };
-      const option = map.rows
-        .find((row) => row.key === key)!
-        .options.find((other) => other.value === value)!;
-      choice = { ...choice, ...option.set, [key]: value };
-      held = true;
-      paused = false;
-      send();
-    });
+    button.addEventListener('click', () =>
+      choose(button.dataset['key']!, button.dataset['value']!),
+    );
+  for (const select of selects)
+    select.addEventListener('change', () => choose(select.dataset['row']!, select.value));
   play.addEventListener('click', () => {
     if (moves()) paused = true;
     else {
