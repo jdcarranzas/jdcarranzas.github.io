@@ -1,0 +1,81 @@
+---
+import { clock, timeline, type Job } from '../lib/pipeline';
+import Tile from './Tile.astro';
+
+interface Props {
+  profile: string;
+  /** Which run this is. */
+  run: string;
+  sha: string;
+  jobs: Job[];
+  /** Name of the job in the accent color. */
+  accent: string;
+  notes: string[];
+}
+const { profile, run, sha, jobs, accent, notes } = Astro.props;
+const { total, longest, bars } = timeline(jobs);
+const wait = longest ? `, with a ${clock(longest.wait)} wait before ${longest.name}` : '';
+const foot = [`total ${clock(total)}${wait}`, 'bars include runner wait', `sha ${sha}`, ...notes];
+const percent = (seconds: number) => `${((seconds / total) * 100).toFixed(2)}%`;
+---
+
+<Tile label={`PIPELINE · GITHUB ACTIONS · ${run.toUpperCase()}`} span={4}>
+  <span slot="aside">ci-standard · profile {profile}</span>
+  <ol class="mono">
+    {bars.map(({ name, seconds, from, to }) => (
+      <li class:list={{ key: name === accent }}>
+        <span>{name}</span>
+        <span class="track">
+          <span style={`left:${percent(from)};width:${percent(to - from)}`} />
+        </span>
+        <span class="time">{clock(seconds)}</span>
+      </li>
+    ))}
+  </ol>
+  <div class="mono note foot">
+    <span>{foot.join(' · ')}</span>
+    <span>✓ passed</span>
+  </div>
+</Tile>
+
+<style>
+  ol {
+    display: grid;
+    gap: 8px;
+    margin: 6px 0 auto;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 12px;
+  }
+  .track {
+    position: relative;
+    height: 12px;
+    background: var(--line);
+  }
+  .track span {
+    position: absolute;
+    inset-block: 0;
+    background: var(--ink);
+  }
+  .key > :first-child {
+    color: var(--accent);
+  }
+  .key .track span {
+    background: var(--accent);
+  }
+  .time {
+    text-align: right;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+</style>

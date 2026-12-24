@@ -1,12 +1,14 @@
 ---
 import { CHANNELS, Leash, drawSeries, drawShares, seriesAlt, sharesAlt } from '../lib/leash';
+import '../styles/plot.css';
+import Controls from './Controls.astro';
 import Tile from './Tile.astro';
 
 // Drawn here too: without JavaScript the tile shows channel 1, already settled.
 ---
 
 <Tile label="THE EQUILIBRIUM LEASH · SHOCK SPEND, WATCH THE SYSTEM CATCH UP" span={6} live>
-  <div class="controls" slot="aside">
+  <Controls slot="aside">
     {CHANNELS.map((channel) => (
       <button
         type="button"
@@ -17,13 +19,13 @@ import Tile from './Tile.astro';
         channel {channel}
       </button>
     ))}
-    <button type="button" class="mono shock" id="shock">
+    <button type="button" class="mono act" id="shock">
       shock spend
     </button>
-    <button type="button" class="mono" id="play">
+    <button type="button" class="mono play" id="play">
       pause
     </button>
-  </div>
+  </Controls>
   <div class="toy">
     <div>
       <span class="mono">four metrics, one shared trend · weekly</span>
@@ -108,47 +110,6 @@ import Tile from './Tile.astro';
 </script>
 
 <style>
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  button {
-    flex: 1 1 auto;
-    min-height: 44px;
-    padding: 0 12px;
-    border: 1px solid var(--line);
-    background: transparent;
-    color: var(--ink);
-    font-size: 12px;
-    cursor: pointer;
-  }
-  [aria-pressed='false'] {
-    color: var(--muted);
-  }
-  [aria-pressed='true'] {
-    border-color: var(--ink);
-  }
-  .shock,
-  button:active {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-  #play {
-    min-width: 72px;
-  }
-  @media (hover: hover) {
-    button:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-  }
-  @media (scripting: none) {
-    .controls {
-      display: none;
-    }
-  }
-
   .toy {
     display: grid;
     gap: 24px;
@@ -175,44 +136,18 @@ import Tile from './Tile.astro';
     }
   }
 
-  /* The drawing fills the box between --left and --right, the room of the labels. */
   .plot {
-    --left: 0px;
     --right: 92px;
-    --width: calc(100% - var(--left) - var(--right));
-    position: relative;
     height: 270px;
     margin-top: 6px;
-    overflow: hidden;
-    font: 11px/14px var(--mono);
   }
   .shares {
     --left: 28px;
     --right: 116px;
   }
-  .plot :global(svg) {
-    position: absolute;
-    left: var(--left);
-    width: var(--width);
-    height: 270px;
-  }
-  .plot :global(path) {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 1.4;
-    stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
-  }
-  .plot :global(.axis) {
-    stroke: var(--line);
-    stroke-width: 1;
-  }
   .plot :global(.mark) {
     stroke: var(--accent);
     stroke-width: 1;
-  }
-  .plot :global(.dashed) {
-    stroke-dasharray: 3 3;
   }
   .series :global(path.impressions) {
     stroke-opacity: 0.6;
@@ -242,21 +177,13 @@ import Tile from './Tile.astro';
     fill-opacity: 0.1;
   }
 
-  .plot :global(span) {
-    --at: calc(var(--left) + var(--width) * var(--x));
-    position: absolute;
-    left: var(--at);
-    transform: translateY(-50%);
-    color: var(--muted);
-    white-space: nowrap;
-  }
   .plot :global(:is(.shock, .settled, .settles, span.sessions)) {
     color: var(--accent);
   }
   .plot :global(.name) {
     margin-left: 8px;
   }
-  .plot :global(:is(.shock, .tick-x)) {
+  .plot :global(.shock) {
     transform: translate(-50%, -50%);
   }
   .plot :global(.shock) {
@@ -267,9 +194,5 @@ import Tile from './Tile.astro';
   }
   .plot :global(.settles) {
     left: min(var(--at) - 4px, 100% - 100px);
-  }
-  .plot :global(.tick-y) {
-    left: auto;
-    right: calc(100% - var(--left) + 6px);
   }
 </style>

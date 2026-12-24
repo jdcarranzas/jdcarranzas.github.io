@@ -1,0 +1,32 @@
+---
+import Tile from './Tile.astro';
+
+interface Props {
+  profile: string;
+  /** Each one starts with its mark: ✓, or another one for what is missing or only warns. */
+  gates: string[];
+}
+const { profile, gates } = Astro.props;
+---
+
+<Tile label={`QUALITY GATES · PROFILE ${profile.toUpperCase()}`} span={2}>
+  <ul class="mono">
+    {gates.map((gate) => (
+      <li class:list={{ missing: !gate.startsWith('✓') }}>{gate}</li>
+    ))}
+  </ul>
+</Tile>
+
+<style>
+  ul {
+    display: grid;
+    gap: 4px;
+    margin: 0 0 auto;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+  }
+  .missing {
+    color: var(--muted);
+  }
+</style>

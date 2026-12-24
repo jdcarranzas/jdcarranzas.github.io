@@ -1,0 +1,19 @@
+---
+import Tile from './Tile.astro';
+
+interface Props {
+  text: string;
+}
+---
+
+<Tile label="CONTRACT · portfolio-metrics.json" span={2}>
+  <pre class="mono note">{Astro.props.text}</pre>
+</Tile>
+
+<style>
+  pre {
+    margin: 0 0 auto;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+</style>

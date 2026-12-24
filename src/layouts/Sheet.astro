@@ -36,9 +36,16 @@ const sections = await Promise.all(
       <p class="lead">
         <slot name="lead" />
       </p>
-      <span class="mono note">
-        <slot name="note" />
-      </span>
+      <div class="source">
+        {data.repo && (
+          <a class="btn mono" href={data.repo}>
+            View the repo ↗
+          </a>
+        )}
+        <span class="mono note">
+          <slot name="note" />
+        </span>
+      </div>
     </Tile>
     <slot name="bento" />
   </div>
@@ -116,9 +123,11 @@ const sections = await Promise.all(
     margin: 0;
     color: var(--muted);
   }
-  .note {
-    color: var(--muted);
-    font-size: 11px;
+  .source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
   }
 
   .story {

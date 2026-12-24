@@ -1,0 +1,332 @@
+---
+import data from '../data/keycloak-e2e.json';
+import {
+  DRILLS,
+  SAMPLE,
+  START,
+  STORIES,
+  clock,
+  curvesAlt,
+  drawCurves,
+  drawTopology,
+  fault,
+  readings,
+  topologyAlt,
+  type Drill,
+} from '../lib/drills';
+import '../styles/plot.css';
+import '../styles/drills.css';
+import Controls from './Controls.astro';
+import Slider from './Slider.astro';
+import Tile from './Tile.astro';
+
+// Drawn here too: without JavaScript the tile shows the whole recording of the database.
+const first: Drill = 'database';
+const { end } = data.drills[first];
+const labels = {
+  clock: 'clock',
+  failed: 'failed responses',
+  p95: 'p95 at Keycloak',
+  up: 'replicas up',
+  alert: 'first alert',
+};
+const now = readings(first, end);
+---
+
+<Tile label="BREAK IT · REPLAY OF THREE RECORDED DRILLS" span={6} live>
+  <Controls slot="aside">
+    {Object.entries(DRILLS).map(([drill, name]) => (
+      <button
+        type="button"
+        class="mono"
+        data-drill={drill}
+        aria-pressed={drill === first ? 'true' : 'false'}
+      >
+        {name}
+      </button>
+    ))}
+    <button type="button" class="mono act" id="recover">
+      recover
+    </button>
+    <button type="button" class="mono play" id="play">
+      pause
+    </button>
+  </Controls>
+  <div class="stories serif">
+    {Object.entries(STORIES).map(([drill, story]) => (
+      <p data-story={drill} class:list={{ on: drill === first }}>
+        {story}
+      </p>
+    ))}
+  </div>
+  <div class="toy">
+    <div
+      class="plot curves"
+      id="curves"
+      data-shown={first}
+      role="img"
+      aria-label={curvesAlt(first)}
+      style="--p:1"
+      set:html={drawCurves(first, end)}
+    />
+    <div class="time">
+      <Slider
+        id="time"
+        label="time since the fault"
+        min={START}
+        max={end}
+        step={SAMPLE}
+        page={60}
+        value={end}
+        text={clock(end)}
+      />
+    </div>
+    <dl class="mono">
+      {Object.entries(labels).map(([key, name]) => (
+        <div>
+          <dt>{name}</dt>
+          <dd data-reading={key}>{now[key as keyof typeof now]}</dd>
+        </div>
+      ))}
+    </dl>
+    <div class="topology" id="topology" role="img" aria-label={topologyAlt(first)}>
+      <div class="map" set:html={drawTopology(fault(first, end))} />
+      <div class="requests"></div>
+    </div>
+  </div>
+  <div class="mono note foot">
+    <span>
+      curves: recorded on 22 Dec 2026, one run each on one machine, a sample every {SAMPLE} s and a
+      login every second, replayed at 30×, slower right after a replica dies · moving dots are
+      illustrative
+    </span>
+    <span>
+      error rate is a 1-minute average, so it falls after the service is back · alert names
+      translated from Spanish
+    </span>
+  </div>
+</Tile>
+
+<script>
+  import data from '../data/keycloak-e2e.json';
+  import {
+    Requests,
+    SAMPLE,
+    START,
+    clock,
+    curvesAlt,
+    drawCurves,
+    drawTopology,
+    fault,
+    points,
+    position,
+    readings,
+    speed,
+    topologyAlt,
+    type Drill,
+  } from '../lib/drills';
+  import { Slider, nearest } from '../lib/slider';
+
+  const get = (id: string) => document.getElementById(id)!;
+  const curves = get('curves');
+  const topology = get('topology');
+  const map = topology.querySelector('.map')!;
+  const travelling = topology.querySelector('.requests')!;
+  const input = get('time') as HTMLInputElement;
+  const play = get('play');
+  const buttons = [...document.querySelectorAll<HTMLElement>('[data-drill]')];
+  const values = [...document.querySelectorAll<HTMLElement>('[data-reading]')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  /** With reduced motion a recording opens still, in the middle of its fault. */
+  const STILL = 150;
+
+  const requests = new Requests();
+  let drill: Drill = 'database';
+  let t = reduced.matches ? STILL : START;
+  let playing = !reduced.matches;
+  let onScreen = false;
+  let frame = 0;
+  let last = 0;
+  let riders: HTMLElement[] = [];
+  let shownState = '';
+  let shownSample = '';
+
+  const slider = new Slider(input, clock, (value) => {
+    playing = false;
+    requests.clear();
+    t = value;
+    render();
+  });
+
+  function render() {
+    curves.style.setProperty('--p', String(position(drill, t)));
+    points(drill, t).forEach((y, i) => (riders[i]!.style.top = `${y}px`));
+    travelling.innerHTML = requests.draw();
+
+    const state = fault(drill, t);
+    if (state !== shownState) map.innerHTML = drawTopology(state);
+    shownState = state;
+
+    // While it plays, a sample counts once it is reached.
+    const sample = playing ? Math.floor(t / SAMPLE) * SAMPLE : nearest(t, slider.range);
+    if (`${drill} ${sample}` !== shownSample) {
+      const now = readings(drill, sample);
+      for (const value of values)
+        value.textContent = now[value.dataset['reading'] as keyof typeof now];
+      shownSample = `${drill} ${sample}`;
+    }
+    const text = playing ? 'pause' : t >= data.drills[drill].end ? 'replay' : 'play';
+    if (play.textContent !== text) play.textContent = text;
+  }
+
+  function show(next: Drill) {
+    drill = next;
+    const { end } = data.drills[drill];
+    t = Math.min(t, end);
+    input.max = String(end);
+    slider.place(t);
+    curves.dataset['shown'] = drill;
+    curves.innerHTML = drawCurves(drill, t);
+    curves.ariaLabel = curvesAlt(drill);
+    topology.ariaLabel = topologyAlt(drill);
+    riders = [...curves.querySelectorAll<HTMLElement>('.point')];
+    for (const button of buttons) button.ariaPressed = String(button.dataset['drill'] === drill);
+    for (const story of document.querySelectorAll<HTMLElement>('[data-story]'))
+      story.classList.toggle('on', story.dataset['story'] === drill);
+    render();
+  }
+
+  function start() {
+    playing = true;
+    render();
+    loop();
+  }
+  function loop() {
+    if (playing && onScreen) frame ||= requestAnimationFrame(tick);
+  }
+  function tick(now: number) {
+    frame = 0;
+    if (!playing || !onScreen) {
+      last = 0;
+      return;
+    }
+    const seconds = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60);
+    last = now;
+    const { end } = data.drills[drill];
+    t = Math.min(end, t + seconds * speed(drill, t));
+    requests.step(drill, t, seconds);
+    if (t >= end) {
+      playing = false;
+      last = 0;
+      requests.clear();
+    }
+    slider.place(t);
+    render();
+    loop();
+  }
+
+  for (const button of buttons)
+    button.addEventListener('click', () => {
+      show(button.dataset['drill'] as Drill);
+      if (reduced.matches) slider.glide(STILL);
+      else slider.glide(START, start);
+    });
+  get('recover').addEventListener('click', () => {
+    const { heal } = data.drills[drill];
+    if (reduced.matches) slider.glide(heal + 60);
+    else slider.glide(heal, start);
+  });
+  play.addEventListener('click', () => {
+    slider.stop();
+    if (playing) {
+      playing = false;
+      render();
+    } else if (t >= data.drills[drill].end) slider.glide(START, start);
+    else start();
+  });
+
+  show(drill);
+  new IntersectionObserver((entries) => {
+    onScreen = entries.at(-1)!.isIntersecting;
+    loop();
+  }).observe(curves);
+</script>
+
+<style>
+  /* The three stories share one place, so that changing them never moves the page. */
+  .stories {
+    display: grid;
+    max-width: 860px;
+    font-size: 22px;
+    line-height: 1.3;
+  }
+  .stories p {
+    grid-area: 1 / 1;
+    margin: 0;
+    visibility: hidden;
+  }
+  .stories .on {
+    visibility: visible;
+  }
+
+  .toy {
+    display: grid;
+    gap: 14px 28px;
+  }
+  .toy > * {
+    min-width: 0;
+  }
+  @media (min-width: 960px) {
+    .toy {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+    .topology {
+      grid-area: 1 / 2;
+    }
+    .time,
+    dl {
+      grid-column: 1 / -1;
+    }
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  dl > :last-child {
+    grid-column: 1 / -1;
+  }
+  dt {
+    color: var(--muted);
+    font-size: 11px;
+  }
+  dd {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+  }
+  [data-reading='failed'] {
+    color: var(--accent);
+  }
+  @media (min-width: 960px) {
+    dl {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    dl > :last-child {
+      grid-column: auto;
+    }
+    dd {
+      font-size: clamp(16px, 1.6vw, 20px);
+    }
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+</style>

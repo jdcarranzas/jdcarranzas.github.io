@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { touchingLabels } from './labels';
 import { routes } from './routes';
 
 const THESIS = '/projects/bayesian-cointegrated-panels/';
@@ -76,32 +77,7 @@ test('the labels of both drawings do not touch', async ({ page }) => {
     await page.getByRole('button', { name: `channel ${channel}` }).click();
     await page.getByRole('button', { name: 'shock spend' }).click();
     for (const plot of ['#series', '#shares']) {
-      const touching = await page.locator(plot).evaluate((e) => {
-        const box = e.getBoundingClientRect();
-        const labels = [...e.querySelectorAll('span')].map((span) => ({
-          text: span.textContent,
-          at: span.getBoundingClientRect(),
-        }));
-        return [
-          ...labels
-            .filter(
-              ({ at }) => at.left < box.left || at.right > box.right || at.bottom > box.bottom,
-            )
-            .map(({ text }) => `${text} is cut`),
-          ...labels.flatMap(({ text, at }, i) =>
-            labels
-              .slice(i + 1)
-              .filter(
-                ({ at: b }) =>
-                  at.left < b.right &&
-                  b.left < at.right &&
-                  at.top + 1 < b.bottom &&
-                  b.top + 1 < at.bottom,
-              )
-              .map(({ text: other }) => `${text} / ${other}`),
-          ),
-        ];
-      });
+      const touching = await touchingLabels(page.locator(plot));
       expect(touching, `${plot}, channel ${channel}`).toEqual([]);
     }
   }

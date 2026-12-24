@@ -1,0 +1,263 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BreakIt from '../components/BreakIt.astro';
+import Contract from '../components/Contract.astro';
+import Durations from '../components/Durations.astro';
+import Gates from '../components/Gates.astro';
+import Pipeline from '../components/Pipeline.astro';
+import Stack from '../components/Stack.astro';
+import Table from '../components/Table.astro';
+import Tile from '../components/Tile.astro';
+import data from '../data/keycloak-e2e.json';
+import Sheet from '../layouts/Sheet.astro';
+import { slowLogins } from '../lib/drills';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+const profile = project.data.profile!;
+const { replica, database, saturation } = data.drills;
+const tests = Object.entries(data.tests);
+const results = [
+  { fault: `one replica killed, ${replica.heal} s`, ...replica },
+  { fault: `database down, ${database.heal} s`, ...database },
+  { fault: `saturation, ${saturation.heal} s`, ...saturation },
+];
+const stack = [
+  `Keycloak ${data.version}`,
+  'PostgreSQL',
+  'HAProxy',
+  'Docker',
+  'Terraform',
+  'OPA · conftest',
+  'Prometheus',
+  'Loki',
+  'Grafana',
+  'Testcontainers',
+  'JUnit · vitest',
+  'k6',
+];
+const gates = [
+  '✓ hygiene · gitleaks, file size',
+  '✓ format · lint · types',
+  `✓ ${data.policies} policies on every Terraform plan`,
+  '✓ 10 of 10 alerts tested to fire',
+  '✓ image build · scan · publish',
+  '✓ integration smoke on every PR',
+  '○ TLS and cloud deployment',
+];
+const contract = `job "metrics", every run:
+  build → validate against schema
+  → upload artifact
+fed by: test-reports,
+        metrics-extra (alerts,
+        policies, drills, and the
+        graph from the Terraform plan)`;
+---
+
+<Sheet {project}>
+  <Fragment slot="lead">
+    One identity server image, built once, tested at four levels, deployed with Terraform, watched
+    with service-level alerts and then broken on purpose. What is tested is what is deployed.
+  </Fragment>
+  <Fragment slot="note">
+    Keycloak {data.version} · measured on one workstation, December 2026
+  </Fragment>
+
+  <Fragment slot="bento">
+    <Tile label="TESTS PASSING" span={1} tall>
+      <span class="mono big">{tests.reduce((sum, [, count]) => sum + count, 0)}</span>
+      <ul class="mono">
+        {tests.map(([level, count]) => (
+          <li>
+            <span class="muted">{level}</span>
+            <span>{count}</span>
+          </li>
+        ))}
+      </ul>
+      <span class="mono note">
+        +{data.expectedFailures} expected failures, checked too · component runs on the release
+        source
+      </span>
+    </Tile>
+    <Tile label="OUTAGE DETECTED" span={1} half>
+      <span class="mono big">{database.alert} s</span>
+      <span class="mono note">from database down to the first alert</span>
+    </Tile>
+    <Tile label="OPEN DEFECTS" span={1} half tone="surface">
+      <span class="mono big">{data.defects.open}</span>
+      <span class="mono note">
+        {data.defects.keycloak} of them in Keycloak, all in one registry
+      </span>
+    </Tile>
+    <Tile label="FAILED LOGINS · ONE REPLICA KILLED" span={2} tone="accent">
+      <span class="mono big">
+        {replica.failed} / {replica.logins}
+      </span>
+      <span class="mono note">
+        three minutes on a single replica · {slowLogins} logins were slow, none failed
+      </span>
+    </Tile>
+
+    <BreakIt />
+
+    <Tile label="WHAT SHOULD THE LOAD BALANCER ASK?" span={3}>
+      <p class="serif question">“Are you alive?” or “can you reach the database?”</p>
+      <Table
+        columns={['requests that failed', 'liveness ✓', 'readiness']}
+        rows={data.healthCheck}
+        widths={[48, 26, 26]}
+      />
+      <span class="mono note foot">
+        decision rule written before measuring · fault rows are one run each · ADR-0004
+      </span>
+    </Tile>
+    <Tile label="QUALITY SCENARIOS · FAILURES INCLUDED" span={3}>
+      <Table
+        columns={['scenario', 'result', 'verdict']}
+        rows={data.scenarios}
+        widths={[46, 36, 18]}
+      />
+      <span class="mono note foot">
+        compares configurations on one machine · not a capacity promise
+      </span>
+    </Tile>
+
+    <Pipeline {profile} {...data.pipeline} />
+    <Durations {...data.durations} />
+    <Stack names={stack} />
+    <Gates {profile} {gates} />
+    <Contract text={contract} />
+  </Fragment>
+
+  <Fragment slot="s01">
+    <p>
+      This began as two course projects that tested different builds of Keycloak. The platform
+      deployed the official 26.8.0 image; the test suites ran against a snapshot compiled from
+      source. Both were green, and the green suite said little about what was deployed. I joined
+      them so that one file pins every version and one pipeline builds, scans and publishes the
+      image.
+    </p>
+  </Fragment>
+  <Fragment slot="s02">
+    <p>
+      Both course projects were done in teams. I wrote all of the platform and {data.files.mine} of
+      the {data.files.all} verification files, counted by who wrote the first version of each.
+      Teammates did the performance, scalability and password-guessing scenarios. Afterwards I
+      merged the two projects into this repository, moved the suites to the released version and
+      repeated the measurements.
+    </p>
+  </Fragment>
+  <Fragment slot="s03">
+    <p>
+      HAProxy sits in front of two Keycloak replicas that share one PostgreSQL database. Terraform
+      creates all of it, and {data.policies} policies check each plan before it is applied.
+      Prometheus, Loki and Grafana watch the result against two objectives: 99.5% of requests
+      without a server error, and 95% of them fast enough.
+    </p>
+    <div class="mono flow">
+      <span>versions.env → image → component · integration · system · quality</span>
+      <span>→ Terraform → SLO alerts → drills</span>
+    </div>
+  </Fragment>
+  <Fragment slot="s04">
+    <p>
+      Readiness looks like the safer health check, because it includes the database. But both
+      replicas share that database, so when it goes down both leave the load balancer at once and
+      users get a 503 for everything. I wrote the rule before measuring: no failed logins during a
+      deployment, then fewer failures with the database down, and readiness if they tie. Liveness
+      won. Its cost is one failed request just after a replica restarts, and a load balancer that
+      doesn't notice a database outage; other alerts do.
+    </p>
+    <blockquote>
+      With the database down, logins fail either way. Applications can still check the tokens they
+      already have.
+    </blockquote>
+  </Fragment>
+  <Fragment slot="s05">
+    <p>
+      All three drills were detected and recovered. Saturation taught the most: about 54% of
+      responses were errors while Keycloak's own availability metric showed none, because those
+      requests never reached it. The alert measured at the load balancer caught them, and a latency
+      alert followed two seconds later.
+    </p>
+    <div class="results">
+      <Table
+        columns={['fault', 'detected in', 'recovered in', 'failed logins']}
+        rows={results.map(({ fault, alert, recovered, heal, failed, logins }) => [
+          fault,
+          `${alert} s`,
+          `${recovered - heal} s`,
+          `${failed} of ${logins}`,
+        ])}
+        widths={[34, 18, 18, 30]}
+      />
+    </div>
+    <p class="caveat">
+      Recovery counts from the moment the script removes the fault, so it leaves out human
+      diagnosis. Saturation was forced: each replica was cut from 2 CPUs to 0.15 and the load raised
+      from 5 to 60 requests per second.
+    </p>
+  </Fragment>
+  <Fragment slot="s06">
+    <p>
+      Test the deployed image from the first day; most of the work here was undoing that gap. I'd
+      also repeat each drill enough times to report a distribution instead of one number, and run
+      them with 30 days of metrics history: with only minutes of it, error-budget alerts fire sooner
+      than they would in production. TLS and a cloud deployment are still missing.
+    </p>
+  </Fragment>
+</Sheet>
+
+<style>
+  ul {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+  }
+  li {
+    display: flex;
+    justify-content: space-between;
+  }
+  .muted,
+  .caveat {
+    color: var(--muted);
+  }
+  .question {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.25;
+  }
+  .foot {
+    margin-top: auto;
+  }
+  .flow {
+    display: grid;
+    gap: 4px;
+    margin-top: 18px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .results {
+    margin-top: 18px;
+  }
+  .caveat {
+    font-size: 16px;
+  }
+  @media (min-width: 760px) {
+    /* Under "image", where the second branch starts. */
+    .flow :last-child {
+      margin-left: 21ch;
+    }
+    .caveat {
+      font-size: 14px;
+    }
+  }
+</style>
