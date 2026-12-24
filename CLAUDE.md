@@ -2,7 +2,7 @@
 
 Sitio estático en Astro, publicado en GitHub Pages. Concepto: "cuaderno de laboratorio", sobrio y con datos medibles de cada proyecto.
 
-**Estado:** WEB-02 terminada: sistema visual, encabezado, pie y 404. Sigue WEB-03 (`docs/historias/tanda-01.md`). Cómo se trabaja: `docs/historias/README.md`.
+**Estado:** WEB-03 terminada: Home y `/projects`, con los datos en `content/projects/`. Sigue WEB-04 (`docs/historias/tanda-01.md`). Cómo se trabaja: `docs/historias/README.md`.
 
 ## Reglas
 

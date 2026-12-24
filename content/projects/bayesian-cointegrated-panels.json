@@ -1,0 +1,23 @@
+{
+  "title": "Bayesian cointegrated panels",
+  "order": 6,
+  "draft": true,
+  "year": 2025,
+  "pillar": "data",
+  "profile": "explore",
+  "repo": null,
+  "description": "How spend, impressions, clicks and sessions move together, and how long each channel takes to settle.",
+  "card": {
+    "tag": "RESEARCH",
+    "description": "Hierarchical prior over Koop et al. (2008), own Gibbs sampler, simulation before real data."
+  },
+  "figure": {
+    "value": "98%",
+    "label": "long-run coverage, 100+ weeks"
+  },
+  "skills": {
+    "Bayes": "Hierarchical priors and a Gibbs sampler written from scratch.",
+    "Graphs": "The model drawn as a directed acyclic graph.",
+    "R": "The sampler, the simulation study and the application."
+  }
+}

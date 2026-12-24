@@ -1,26 +1,297 @@
 ---
+import { getCollection } from 'astro:content';
+import Logo from '../components/Logo.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import timeline from '../data/timeline.json';
 import Base from '../layouts/Base.astro';
+import { PROFILE } from '../lib/profile';
+import { PILLARS } from '../lib/projects';
 
 const description =
   'I build AI systems and measure them before trusting them — Bayesian models, agent pipelines, platforms that survive a GameDay. Every decision leaves a trail: ADRs, evals, handoffs.';
+const pillars = [
+  {
+    name: PILLARS.ai,
+    title: 'Agents I can measure',
+    text: 'Siembra Futuro, IncidentOps, AI News Agent — evals, golden sets and guardrails tested in CI.',
+  },
+  {
+    name: PILLARS.platform,
+    title: 'Deploy it, then break it',
+    text: 'Keycloak end to end: Terraform, SLOs, a GameDay and contract tests.',
+  },
+  {
+    name: PILLARS.data,
+    title: 'Posteriors first',
+    text: 'Bayesian cointegrated panels, Markov journeys and the early ML work.',
+  },
+];
+const featured = (await getCollection('projects', ({ data }) => data.card !== null)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+// Both degrees are already milestones.
+const courses = timeline.studies.filter(
+  ({ title }) => !timeline.milestones.some((milestone) => milestone.title === title),
+);
 ---
 
 <Base title="Juan David Carranza-Sánchez" description={description}>
-  <h1 class="title">Built with care, measured with patience, tested till it breaks.</h1>
-  <p>{description}</p>
-  <a class="btn" href="https://github.com/jdcarranzas">
-    GitHub
-  </a>
+  <section class="hero">
+    <div class="intro">
+      <span class="mono note">// statistician → data scientist → platform → AI engineer</span>
+      <h1 class="title">Built with care, measured with patience, tested till it breaks.</h1>
+      <p>{description}</p>
+      <div class="actions">
+        {PROFILE.cv && (
+          <a class="btn solid" href={PROFILE.cv}>
+            Download CV
+          </a>
+        )}
+        <a class="btn" href={PROFILE.github}>
+          GitHub
+        </a>
+        {PROFILE.linkedin && (
+          <a class="btn" href={PROFILE.linkedin}>
+            LinkedIn
+          </a>
+        )}
+      </div>
+    </div>
+    <div class="panel mono">
+      <span>{['Bogotá, Colombia', PROFILE.status].filter(Boolean).join(' · ')}</span>
+      <div class="mark">
+        <Logo label="JC monogram" />
+      </div>
+      <span>Juan David Carranza-Sánchez</span>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <h2 class="heading">Three pillars</h2>
+      <span class="mono note">01 / pillars</span>
+    </div>
+    <div class="grid">
+      {pillars.map(({ name, title, text }, i) => (
+        <div class="pillar">
+          <span class="mono">{`0${i + 1} · ${name.toUpperCase()}`}</span>
+          <h3 class="serif">{title}</h3>
+          <p>{text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <h2 class="heading">Featured work</h2>
+      <span class="mono note">02 / projects</span>
+    </div>
+    <div class="grid cards">
+      {featured.map((project) => (
+        <ProjectCard {project} />
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <h2 class="heading">Timeline</h2>
+      <span class="mono note">03 / timeline</span>
+    </div>
+    <div class="timeline">
+      <ol>
+        {timeline.milestones.map(({ when, title, place, description }) => (
+          <li>
+            <span class="mono when">{when}</span>
+            <div>
+              <h3 class="serif">{title}</h3>
+              <span class="mono note">{place}</span>
+              <p>{description}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div>
+        <h3 class="mono note">ALONG THE WAY</h3>
+        <ol class="courses">
+          {courses.map(({ when, title, place }) => (
+            <li>
+              {title}
+              <span class="mono note">
+                {place} · {when}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
 </Base>
 
 <style>
-  h1 {
-    max-width: 700px;
+  section + section {
+    margin-top: 72px;
+  }
+  .note {
+    color: var(--muted);
+    font-size: 12px;
   }
   p {
-    max-width: 560px;
-    margin-block: 22px 30px;
+    margin: 0;
     color: var(--muted);
+  }
+  h3 {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.2;
+  }
+
+  .hero {
+    border: 1px solid var(--line);
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px 20px;
+  }
+  .intro p {
+    max-width: 560px;
     font-size: 17px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px 20px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 12px;
+  }
+  /* The box and the scale of the canvas of dots (WEB-14). */
+  .mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+  }
+  .mark :global(svg) {
+    width: 72%;
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    margin-bottom: 28px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 20px;
+  }
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .pillar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 16px;
+    border-top: 2px solid var(--ink);
+  }
+  .pillar span {
+    color: var(--accent);
+    font-size: 12px;
+  }
+
+  .timeline {
+    display: grid;
+    gap: 48px;
+  }
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    padding-block: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .timeline > ol > li {
+    display: grid;
+    gap: 4px 14px;
+  }
+  .timeline p {
+    margin-top: 8px;
+    color: inherit;
+  }
+  .when {
+    color: var(--accent);
+    font-size: 12px;
+  }
+  h3.note {
+    font-weight: 400;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--ink);
+  }
+  .courses .note {
+    display: block;
+  }
+
+  @media (min-width: 600px) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 760px) {
+    section + section {
+      margin-top: 96px;
+    }
+    .intro {
+      gap: 22px;
+      padding: 56px 48px;
+    }
+    .actions {
+      margin-top: 8px;
+    }
+    .panel {
+      padding: 32px;
+    }
+    .pillar p,
+    .timeline p,
+    .courses li {
+      font-size: 15px;
+    }
+    .timeline > ol > li {
+      grid-template-columns: 104px minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+  @media (min-width: 960px) {
+    .cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+    .timeline {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      align-items: start;
+    }
+    .timeline > div {
+      padding-top: 18px;
+    }
   }
 </style>

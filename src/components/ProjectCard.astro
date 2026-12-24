@@ -1,0 +1,79 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { projectHref } from '../lib/projects';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { id, data } = Astro.props.project;
+const href = projectHref(id, data);
+const Tag = href ? 'a' : 'div';
+---
+
+<Tag class="card" {href}>
+  <span class="mono meta">
+    <span>{data.card?.tag}</span>
+    <span>
+      {!href && 'page in progress · '}
+      {data.year}
+    </span>
+  </span>
+  <h3 class="serif">{data.title}</h3>
+  <p>{data.card?.description}</p>
+  {data.figure && (
+    <span class="mono figure">
+      <span class="value">{data.figure.value}</span>
+      <span class="label">{data.figure.label}</span>
+    </span>
+  )}
+</Tag>
+
+<style>
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 12px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  h3 {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.1;
+    transition: color 0.15s ease;
+  }
+  p {
+    flex-grow: 1;
+    margin: 0;
+    color: var(--muted);
+  }
+  .figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .value {
+    font-size: 22px;
+  }
+  .label {
+    color: var(--muted);
+    font-size: 11px;
+  }
+  a:is(:focus-visible, :active) h3 {
+    color: var(--accent);
+  }
+  @media (hover: hover) {
+    a:hover h3 {
+      color: var(--accent);
+    }
+  }
+  @media (min-width: 760px) {
+    p {
+      font-size: 14px;
+    }
+  }
+</style>

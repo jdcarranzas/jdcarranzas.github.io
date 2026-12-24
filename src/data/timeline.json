@@ -1,0 +1,103 @@
+{
+  "milestones": [
+    {
+      "when": "2015 – 2020",
+      "title": "B.Sc. Economics",
+      "place": "Universidad Nacional de Colombia",
+      "description": "Economics first: models of how people and markets behave, and the habit of asking what a number is compared with."
+    },
+    {
+      "when": "2019",
+      "title": "Personal Bank Intern",
+      "place": "Itaú Colombia · Jul – Dec 2019",
+      "description": "Analysed aggregated client data for the Personal Bank area and tracked how its managers were doing against their targets: large volumes of data, and processes made leaner."
+    },
+    {
+      "when": "2020",
+      "title": "Financial stability research",
+      "place": "Banco de la República",
+      "description": "Co-authored reports on Colombian banks’ external debt, the credit portfolio and the housing market, and a financial stability report."
+    },
+    {
+      "when": "2020 – 2024",
+      "title": "Senior Data Analyst",
+      "place": "Kinesso",
+      "description": "Led the advanced analytics team: media mix models and budget scenarios, A/B tests and synthetic controls, demand forecasting, and automated ML pipelines with Git."
+    },
+    {
+      "when": "2021 – 2024",
+      "title": "M.Sc. Statistics",
+      "place": "Universidad Nacional de Colombia",
+      "description": "Bayesian methods at the centre. The thesis became the article “Bayesian Cointegrated Panels in Digital Marketing” (2024)."
+    },
+    {
+      "when": "2024 – 2025",
+      "title": "Modelling & Data Science Expert",
+      "place": "Dentsu",
+      "description": "Built a Bayesian media mix methodology from scratch in Python and R, measured incrementality with synthetic controls, and allocated budgets with a genetic algorithm."
+    },
+    {
+      "when": "2025 → now",
+      "title": "Senior Data Scientist",
+      "place": "Blend360",
+      "description": "Marketing measurement: Bayesian media mix models with PyMC-Marketing on Databricks, multi-touch attribution, and graph analysis of customer journeys, plus AI agents on Snowflake Cortex that flag weekly changes."
+    }
+  ],
+  "studies": [
+    {
+      "when": "2015 – 2020",
+      "title": "B.Sc. Economics",
+      "place": "Universidad Nacional de Colombia"
+    },
+    {
+      "when": "completed Jun 2020, with honors",
+      "title": "Bayesian Statistics: From Concept to Data Analysis",
+      "place": "Coursera · UC Santa Cruz"
+    },
+    {
+      "when": "2021 – 2024",
+      "title": "M.Sc. Statistics",
+      "place": "Universidad Nacional de Colombia"
+    },
+    {
+      "when": "2021-1",
+      "title": "Diploma · Machine Learning and Data Science",
+      "place": "Universidad Nacional de Colombia"
+    },
+    {
+      "when": "2021-2",
+      "title": "Diploma · Deep Learning and Agile Methodologies",
+      "place": "Universidad Nacional de Colombia"
+    },
+    {
+      "when": "completed Apr 2024, with honors",
+      "title": "Bayesian Statistics: Techniques and Models",
+      "place": "Coursera · UC Santa Cruz"
+    },
+    {
+      "when": "completed May 2024",
+      "title": "Bayesian Statistics: Mixture Models",
+      "place": "Coursera · UC Santa Cruz"
+    },
+    {
+      "when": "Jan – Mar 2025",
+      "title": "Deep Learning Specialization",
+      "place": "Coursera · DeepLearning.AI"
+    },
+    {
+      "when": "2026-1",
+      "title": "SnowPro Core certification",
+      "place": "Snowflake"
+    },
+    {
+      "when": "2026-2",
+      "title": "Diploma · Software Architecture and Software Quality",
+      "place": "Universidad Nacional de Colombia"
+    },
+    {
+      "when": "2026-2",
+      "title": "Diploma · DevOps and AI-Assisted Software Engineering",
+      "place": "Universidad Nacional de Colombia"
+    }
+  ]
+}

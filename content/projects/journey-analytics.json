@@ -1,0 +1,23 @@
+{
+  "title": "Journey Analytics",
+  "order": 5,
+  "draft": true,
+  "year": 2026,
+  "pillar": "data",
+  "profile": "tool",
+  "repo": "https://github.com/jdcarranzas/journey-analytics",
+  "description": "One engine and one config file per journey: friction, Markov paths and page credit.",
+  "card": {
+    "tag": "DATA · TOOL",
+    "description": "One engine, one JSON config per journey: friction, Markov paths and page credit, validated on synthetic data with planted effects."
+  },
+  "figure": {
+    "value": "0",
+    "label": "diffs vs verifiers"
+  },
+  "skills": {
+    "CI/CD": "98 of 100 runs green, median 5:31.",
+    "Graphs": "Journeys as Markov chains: remove a page and measure what is lost.",
+    "Python": "548 tests and independent verifiers."
+  }
+}

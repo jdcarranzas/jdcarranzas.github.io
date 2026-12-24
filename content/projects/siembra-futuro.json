@@ -1,0 +1,25 @@
+{
+  "title": "Siembra Futuro",
+  "order": 1,
+  "draft": true,
+  "year": 2026,
+  "pillar": "ai",
+  "profile": "service",
+  "repo": "https://github.com/jdcarranzas/siembra-futuro",
+  "description": "One timeline per child for parents in Colombia. Rules decide what is due; AI only explains it, and code checks its quotes.",
+  "card": {
+    "tag": "AI · SERVICE",
+    "description": "A per-child timeline for parents in Colombia. Deterministic core; the AI only explains, with literal citations."
+  },
+  "figure": {
+    "value": "36/36",
+    "label": "broken rules caught"
+  },
+  "skills": {
+    "Evals": "26 patches graded by a script, an LLM judge and a person. The judge got a kappa of 0, so it gates nothing.",
+    "Retrieval": "Finds the article of the law, then checks the model’s quote word for word.",
+    "Mutation testing": "36 rules broken on purpose, 36 caught. It was 32 with the same line coverage.",
+    "CI/CD": "Ten jobs, from hygiene to a published image.",
+    "TypeScript": "One language from the screen to the database."
+  }
+}

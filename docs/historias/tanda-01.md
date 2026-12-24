@@ -157,10 +157,10 @@ todos.
 **Criterios de aceptación**
 
 *Una sola fuente*
-- [ ] Un archivo por proyecto en `content/projects/`, con esquema validado: título, pilar, perfil, año, descripción, cifra, etiqueta de la
+- [x] Un archivo por proyecto en `content/projects/`, con esquema validado: título, pilar, perfil, año, descripción, cifra, etiqueta de la
       cifra, repo, orden y `draft`. Un campo faltante rompe el build y nombra el archivo.
 - [ ] Home, `/projects` y el cierre leen de ahí. Un test falla si una cifra de card aparece escrita en una plantilla.
-- [ ] Cifras (D4):
+- [x] Cifras (D4):
 
       | Proyecto | Hoy en el Home | Queda |
       |---|---|---|
@@ -171,22 +171,33 @@ todos.
       | Journey Analytics | 0 · diffs vs verifiers | igual |
       | Tesis | 97.9% · coverage for Π | **98%** · long-run coverage, 100+ weeks |
 
-- [ ] Un proyecto en `draft` no genera página. Su card se ve sin enlace y con la nota `page in progress`.
+- [x] Un proyecto en `draft` no genera página. Su card se ve sin enlace y con la nota `page in progress`.
 
 *Projects*
-- [ ] Los seis proyectos y los dos anteriores (RunForestRun y lyrics_generator), en el orden del tablero.
-- [ ] Se filtra por pilar o por habilidad. Al elegir una habilidad, cada fila muestra su evidencia y el conteo se anuncia a lectores de
+- [x] Los seis proyectos y los dos anteriores (RunForestRun y lyrics_generator), en el orden del tablero.
+- [x] Se filtra por pilar o por habilidad. Al elegir una habilidad, cada fila muestra su evidencia y el conteo se anuncia a lectores de
       pantalla. Una habilidad sin proyecto visible no aparece.
-- [ ] En el teléfono los filtros no empujan la lista fuera de la vista: los pilares quedan visibles y las 14 habilidades, en un selector nativo.
-- [ ] El filtro queda en la URL, para poder compartirlo.
-- [ ] Sin JavaScript se ven todos los proyectos y no se muestran los filtros.
+- [x] En el teléfono los filtros no empujan la lista fuera de la vista: los pilares quedan visibles y las 14 habilidades, en un selector nativo.
+- [x] El filtro queda en la URL, para poder compartirlo.
+- [x] Sin JavaScript se ven todos los proyectos y no se muestran los filtros.
 
 *Home*
-- [ ] Hero, tres pilares, seis cards y timeline, con los textos del tablero. El logo del hero va quieto.
-- [ ] A 390 × 844 se ven, sin desplazarse, el título, la frase de presentación y el primer botón. El logo va después del texto.
-- [ ] Las indicaciones que hablan de hover, como `hover a card`, no salen en pantallas táctiles.
-- [ ] El timeline es una lista con sus hitos, estudios y cursos. WEB-15 le agrega el movimiento, y esta lista queda como versión sin JavaScript.
-- [ ] CV, LinkedIn y `[STATUS]` aparecen solo si existe el dato. GitHub enlaza a `https://github.com/jdcarranzas`.
+- [x] Hero, tres pilares, seis cards y timeline, con los textos del tablero. El logo del hero va quieto.
+- [x] A 390 × 844 se ven, sin desplazarse, el título, la frase de presentación y el primer botón. El logo va después del texto.
+- [x] Las indicaciones que hablan de hover, como `hover a card`, no salen en pantallas táctiles.
+- [x] El timeline es una lista con sus hitos, estudios y cursos. WEB-15 le agrega el movimiento, y esta lista queda como versión sin JavaScript.
+- [x] CV, LinkedIn y `[STATUS]` aparecen solo si existe el dato. GitHub enlaza a `https://github.com/jdcarranzas`.
+
+**Notas (2026-12-24):**
+
+- **Casilla abierta:** Home y `/projects` leen de `content/projects/`, y el test de las cifras existe. Falta el cierre, que nace en WEB-04 con las
+  fichas; usará el mismo `ProjectCard`.
+- Los seis proyectos están en `draft`, así que ninguna card enlaza todavía. Al pasar uno a `draft: false` sin su página, la prueba de enlaces falla.
+- Cada proyecto guarda dos textos, los de los tableros `Main` (card) y `Projects` (lista), porque no son iguales. La cifra es una sola.
+- Lo que un proyecto no tiene se escribe `null`; omitirlo rompe el build. Los dos anteriores no llevan cifra ni perfil.
+- `hover a card` y `hover to travel` no salen en ninguna pantalla: aún no hay nada que reaccione. Vuelven, solo con puntero, en WEB-04 y WEB-15.
+- El timeline muestra 7 hitos y 9 cursos. Los dos títulos universitarios ya son hitos y no se repiten; el archivo guarda los 11 estudios.
+- CV, LinkedIn y `[STATUS]` no salen porque faltan. Se agregan en `src/lib/profile.ts`.
 
 **Fuera de alcance:** logo de puntos y timeline interactivo. **Depende de:** WEB-02, D4.
 

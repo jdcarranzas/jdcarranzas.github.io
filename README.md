@@ -35,4 +35,4 @@ A change reaches the site only if every gate passes on `main`.
 
 ## Project status
 
-In progress. The pipeline is ready and the pages come next. The site asks search engines not to index it until launch.
+In progress. The home and the project list are ready, and the project pages come next. The site asks search engines not to index it until launch.

@@ -1,0 +1,61 @@
+import { globSync, readFileSync } from 'node:fs';
+import { basename } from 'node:path';
+import { expect, test } from 'vitest';
+import { projectHref, projectSchema, skillSlug } from '../../src/lib/projects';
+
+const files = globSync('content/projects/*.json').map((file) => ({
+  id: basename(file, '.json'),
+  raw: JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>,
+}));
+const projects = files.map(({ id, raw }) => ({ id, ...projectSchema.parse(raw) }));
+
+test('every field is required', () => {
+  const { raw } = files[0]!;
+  for (const field of Object.keys(raw)) {
+    const rest = { ...raw };
+    delete rest[field];
+    expect(projectSchema.safeParse(rest).success, field).toBe(false);
+  }
+});
+
+test('the order has no ties', () => {
+  expect(new Set(projects.map(({ order }) => order)).size).toBe(projects.length);
+});
+
+test('no template writes the figure of a card', () => {
+  const templates = globSync('src/**/*.{astro,ts}').map((file) => ({
+    file,
+    text: readFileSync(file, 'utf8'),
+  }));
+  const figures = projects.flatMap(({ figure }) => figure ?? []);
+  expect(figures.length).toBeGreaterThan(0);
+  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const { value, label } of figures) {
+    // A one-digit figure is everywhere in code: it only counts as a whole text.
+    const figure =
+      value.length > 1
+        ? new RegExp(`(?<![\\w./])${escape(value)}(?![\\w/])`)
+        : new RegExp(`>\\s*${value}\\s*<|(['"\`])${value}\\1`);
+    const found = templates.filter(({ text }) => figure.test(text) || text.includes(label));
+    expect(
+      found.map(({ file }) => file),
+      `${value} · ${label}`,
+    ).toEqual([]);
+  }
+});
+
+test('links to the page, to the repo of earlier work, or nowhere', () => {
+  const project = projects.find(({ profile }) => profile)!;
+  const repo = 'https://github.com/a/b';
+  expect(projectHref('x', { ...project, draft: true })).toBe(null);
+  expect(projectHref('x', { ...project, draft: false })).toBe('/projects/x/');
+  expect(projectHref('x', { ...project, draft: false, profile: null, repo })).toBe(repo);
+});
+
+test('skills are readable in the address', () => {
+  expect(['CI/CD', 'Mutation testing', 'R'].map(skillSlug)).toEqual([
+    'ci-cd',
+    'mutation-testing',
+    'r',
+  ]);
+});

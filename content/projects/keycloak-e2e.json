@@ -1,0 +1,25 @@
+{
+  "title": "Keycloak, end to end",
+  "order": 4,
+  "draft": true,
+  "year": 2026,
+  "pillar": "platform",
+  "profile": "service",
+  "repo": "https://github.com/jdcarranzas/keycloak-e2e",
+  "description": "I deployed it, observed it, then tried to break it.",
+  "card": {
+    "tag": "PLATFORM",
+    "description": "I deployed it, observed it, then tried to break it."
+  },
+  "figure": {
+    "value": "0/180",
+    "label": "failed logins, one replica down"
+  },
+  "skills": {
+    "Mutation testing": "62 of 63 mutants caught in the methods under contract.",
+    "Terraform": "Network, database, Keycloak and load balancer as modules.",
+    "SLOs": "Burn-rate alerts. A database outage was detected in 92 seconds.",
+    "CI/CD": "A shared infrastructure pipeline that also publishes the image.",
+    "Java": "The verification suites, with Testcontainers and Playwright."
+  }
+}

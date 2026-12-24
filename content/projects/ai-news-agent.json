@@ -1,0 +1,24 @@
+{
+  "title": "AI News Agent",
+  "order": 3,
+  "draft": true,
+  "year": 2026,
+  "pillar": "ai",
+  "profile": "tool",
+  "repo": "https://github.com/jdcarranzas/ai-news-agent",
+  "description": "Three chained agents pick a handful of stories out of a sea of news.",
+  "card": {
+    "tag": "AI · TOOL",
+    "description": "Three chained agents pick a handful of stories out of a sea of news, scored against a golden set."
+  },
+  "figure": {
+    "value": "0.968",
+    "label": "filter F1"
+  },
+  "skills": {
+    "Evals": "30 labelled cases. Move the cutoff on its page and watch F1 change.",
+    "Agents": "Filter, summarizer and writer hand each other Markdown files, so any step can be read and debugged.",
+    "MCP": "An MCP server in front of a SQLite archive.",
+    "Python": "Async pipeline, 98% coverage."
+  }
+}

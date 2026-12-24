@@ -1,0 +1,13 @@
+{
+  "title": "lyrics_generator",
+  "order": 8,
+  "draft": false,
+  "year": 2021,
+  "pillar": "data",
+  "profile": null,
+  "repo": "https://github.com/mlds6-jwj/lyrics_generator",
+  "description": "A team project that writes lyrics with an LSTM, served with Flask.",
+  "card": null,
+  "figure": null,
+  "skills": {}
+}
