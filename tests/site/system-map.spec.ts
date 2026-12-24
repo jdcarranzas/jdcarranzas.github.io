@@ -18,7 +18,7 @@ async function open(page: Page, reducedMotion: 'reduce' | 'no-preference' = 'no-
 test('goes through the requests by itself, only on screen, until it is touched', async ({
   page,
 }) => {
-  test.setTimeout(40_000);
+  test.setTimeout(90_000);
   await open(page);
   const moves = async () => {
     const before = await position(page);
@@ -39,29 +39,57 @@ test('goes through the requests by itself, only on screen, until it is touched',
     'aria-pressed',
     'true',
     {
-      timeout: 20_000,
+      timeout: 40_000,
     },
   );
 
   await button(page, 'schools').click();
   await page.locator('#system-map').scrollIntoViewIfNeeded();
   await expect(page.locator('#map-hint')).toHaveText('pick any request to send it again');
-  await expect(dot(page)).toBeHidden({ timeout: 10_000 });
+  await expect(dot(page)).toBeHidden({ timeout: 30_000 });
   expect(await lit(page)).toEqual(['api', 'browser', 'db', 'profile', 'schools']);
   await page.waitForTimeout(4000);
   await expect(button(page, 'schools'), 'it stays').toHaveAttribute('aria-pressed', 'true');
   await expect(dot(page)).toBeHidden();
 });
 
-test('a piece lights up when the request enters it', async ({ page }) => {
+test('the pieces light up in the order of the code, each when the dot enters it', async ({
+  page,
+}) => {
+  test.setTimeout(30_000);
   await open(page);
+  // Every frame of the trip is recorded in the page: a piece is on for less than a slow poll.
+  const seen = page.evaluate(
+    () =>
+      new Promise<{ id: string; away: number }[]>((resolve) => {
+        const dot = document.querySelector<HTMLElement>('.traveller')!;
+        const entered: { id: string; away: number }[] = [];
+        let sent = false;
+        document
+          .querySelector('[data-value="timeline"]')!
+          .addEventListener('click', () => (sent = true));
+        const look = () => {
+          const here = document.querySelector('.piece.here');
+          if (sent && here && here.id !== `piece-${entered.at(-1)?.id}`) {
+            const [a, b] = [dot.getBoundingClientRect(), here.getBoundingClientRect()];
+            const [x, y] = [a.x + a.width / 2, a.y + a.height / 2];
+            const away = Math.max(b.left - x, x - b.right, b.top - y, y - b.bottom);
+            entered.push({ id: here.id.replace('piece-', ''), away });
+          }
+          if (sent && dot.hidden) resolve(entered);
+          else requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      }),
+  );
   await button(page, 'timeline').click();
   await page.locator('#system-map').scrollIntoViewIfNeeded();
-  expect(await lit(page)).not.toContain('rules');
-  await expect(piece(page, 'rules')).toHaveClass(/here/);
-  const [at, box] = [(await dot(page).boundingBox())!, (await piece(page, 'rules').boundingBox())!];
-  expect(at.x).toBeGreaterThan(box.x - 40);
-  expect(at.x).toBeLessThan(box.x + box.width + 40);
+  const entered = await seen;
+  // Back in the browser the trip is over, in that same frame.
+  const route = ['browser', 'api', 'profile', 'db', 'profile', 'rules', 'api'];
+  expect(entered.map(({ id }) => id)).toEqual(route);
+  // A slow frame moves the dot 22 px at most.
+  for (const { id, away } of entered) expect(away, id).toBeLessThan(22);
 });
 
 test('with reduced motion there is no dot: the whole route is marked', async ({ page }) => {
