@@ -24,7 +24,14 @@ const { label, span, tall, half, tone, live } = Astro.props;
 <style>
   .tile {
     grid-column: span 2;
+    container-type: inline-size;
     justify-content: space-between;
+  }
+  /* The figure of a tile. Up to five characters fit in the narrowest one: its size follows the tile (cqi). */
+  .tile :global(.big) {
+    font-size: min(36px, 34cqi);
+    line-height: 1;
+    letter-spacing: -0.03em;
   }
   .half {
     grid-column: span 1;
@@ -68,6 +75,9 @@ const { label, span, tall, half, tone, live } = Astro.props;
   @media (min-width: 960px) {
     .tile {
       grid-column: span var(--span);
+    }
+    .tile :global(.big) {
+      font-size: min(44px, 34cqi);
     }
     .tall {
       grid-row: span 2;

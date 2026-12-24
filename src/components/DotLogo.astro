@@ -19,7 +19,7 @@ import Logo from './Logo.astro';
     (path) => new Path2D(path.getAttribute('d')!),
   );
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const FRAME = 1000 / 60;
+  const STEP = 1000 / 120;
 
   let dots: Dots;
   let width = 0;
@@ -71,11 +71,11 @@ import Logo from './Logo.astro';
 
   function tick(now: number) {
     frame = 0;
-    // The spring runs at 60 steps per second on every screen.
-    pending += Math.min(50, last ? now - last : FRAME);
+    // The spring runs at 120 steps per second on every screen, twice the speed of the board.
+    pending += Math.min(50, last ? now - last : STEP);
     last = now;
     let moving = true;
-    for (; pending > FRAME - 1; pending -= FRAME)
+    for (; pending > STEP - 1; pending -= STEP)
       moving = step(dots, pointer, Math.max(48, width * 0.14));
     draw();
     if (moving || now < fadeEnd) wake();

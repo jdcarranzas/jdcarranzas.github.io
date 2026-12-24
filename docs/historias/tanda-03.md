@@ -127,11 +127,12 @@ detrás de la tesis.
 **Notas (2026-12-24):**
 
 - **Casilla abierta:** la cantidad ya baja con el tamaño (2.881 puntos en un teléfono de 390 px, 5.257 en escritorio). Falta que Juan confirme en su
-  teléfono que se ve fluido. Con la CPU frenada 6 veces, Chromium mantuvo 60 cuadros por segundo a 390 px.
+  teléfono que se ve fluido. Con la CPU frenada 6 veces, Chromium mantuvo 60 cuadros por segundo a 390 px, también a la velocidad doble.
 - **Igual al tablero:** se comparó punto por punto con el código de `Main`, en Chromium y WebKit y en seis tamaños. Posición, opacidad, color y
   movimiento coinciden: diferencia 0.
-- **Dos cambios que no se ven a 60 Hz:** el resorte va a 60 pasos por segundo también en pantallas más rápidas, y con el puntero quieto donde no
-  hay puntos no se piden cuadros.
+- **Velocidad: el doble del tablero** (Juan, 2026-12-24). El resorte va a 120 pasos por segundo, igual en todas las pantallas; en el tablero son 60
+  en una pantalla de 60 Hz. La cantidad de puntos y la forma del movimiento no cambian.
+- Con el puntero quieto donde no hay puntos no se piden cuadros. En el tablero sí.
 - Deslizar en vertical sobre el logo desplaza la página; en horizontal, aparta los puntos. Un toque también los aparta.
 - Al imprimir sale el logo quieto.
 
