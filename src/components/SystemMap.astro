@@ -1,0 +1,316 @@
+---
+import { brokenBy, pieceOf, scenarioOf, type SystemMap } from '../lib/system-map';
+import '../styles/system-map.css';
+import Controls from './Controls.astro';
+import Tile from './Tile.astro';
+
+interface Props {
+  label: string;
+  map: SystemMap;
+  /** What is real and what is not. */
+  note: string;
+}
+const { label, map, note } = Astro.props;
+const [requests, ...others] = map.rows;
+
+// Drawn here too: without JavaScript, the first route is marked and every reason can be read.
+const first = scenarioOf(map, map.start);
+const broken = brokenBy(map, map.start);
+const lit = new Set(map.scenarios[first]!.route.map((step) => pieceOf(map, step)));
+// Last row that a request visits: the line of the narrow drawing ends there.
+const visited = map.scenarios.flatMap(({ route }) => route.map((step) => pieceOf(map, step)));
+const end = Math.max(
+  ...map.pieces.flatMap(({ id, cell }) => (visited.includes(id) ? Number(cell[0]) : [])),
+);
+/** Only the wide drawing uses it. */
+const place = (box: number[]) =>
+  ['--x', '--y', '--w', '--h']
+    .flatMap((side, i) => (box[i] === undefined ? [] : `${side}:${box[i]}px`))
+    .join(';');
+
+const { pieces, points, rows, start, cycle, opened, hints, scenarios } = map;
+const forScript = JSON.stringify({
+  pieces: pieces.map(({ id, detail, box }) => ({ id, detail, box })),
+  points,
+  rows,
+  start,
+  cycle,
+  opened,
+  hints,
+  scenarios: scenarios.map(({ when, route, hold }) => ({ when, route, hold })),
+}).replaceAll('<', '\\u003c');
+---
+
+<Tile {label} span={6} live>
+  <Controls slot="aside">
+    {requests!.options.map(({ value, name }) => (
+      <button
+        type="button"
+        class="mono"
+        data-key={requests!.key}
+        data-value={value}
+        aria-pressed={String(start[requests!.key] === value) as 'true' | 'false'}
+      >
+        {name}
+      </button>
+    ))}
+    <button type="button" class="mono act play" id="map-play">
+      pause
+    </button>
+  </Controls>
+  <div class="map-rows">
+    {others.map((row) => (
+      <div class="map-row" role="group" aria-label={row.label}>
+        <span class="mono note">{row.label}</span>
+        <Controls>
+          {row.options.map(({ value, name }) => (
+            <button
+              type="button"
+              class="mono"
+              data-key={row.key}
+              data-value={value}
+              aria-pressed={String(start[row.key] === value) as 'true' | 'false'}
+            >
+              {name}
+            </button>
+          ))}
+        </Controls>
+      </div>
+    ))}
+  </div>
+  <div class="map-stories serif">
+    {scenarios.map(({ story }, i) => (
+      <p class:list={{ on: i === first }}>{story}</p>
+    ))}
+  </div>
+  <div class="system-map" id="system-map">
+    <div class="drawing" aria-hidden="true">
+      {map.frames.map(({ box, dashed }) => (
+        <i class:list={['frame', { dashed }]} style={place(box)} />
+      ))}
+      {map.lines.map((line) => (
+        <i class="line" style={place(line)} />
+      ))}
+    </div>
+    <span class="mono note pick">
+      <span class="wide">why it's built this way · pick a piece</span>
+      <span class="narrow">pick a piece to see why it's built this way</span>
+    </span>
+    <ul style={`--end:${end}`}>
+      {pieces.map(({ id, name, detail, box, cell: [row, side], why }) => (
+        <li class:list={{ picked: id === opened }}>
+          <button
+            type="button"
+            id={`piece-${id}`}
+            class:list={['mono', 'piece', side, { lit: lit.has(id), broken: broken.has(id) }]}
+            style={`${place(box)};--row:${row}`}
+            aria-controls={`why-${id}`}
+          >
+            <span>{name}</span>
+            {detail && <small>{broken.get(id) ?? detail}</small>}
+          </button>
+          <div class="why" id={`why-${id}`} style={`--row:${row}`}>
+            <h2 class="serif">{why.title}</h2>
+            <p>{why.text}</p>
+            <div>
+              <span class="mono note">instead of</span>
+              <p>{why.instead}</p>
+            </div>
+            <div>
+              <span class="mono note">the price</span>
+              <p>{why.price}</p>
+            </div>
+            <span class="mono note source">written down in {why.source}</span>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <div class="map-notes mono">
+      {map.notes.map(({ box, text, about }) => (
+        <span style={place(box)}>
+          {about && <span class="narrow">{about} </span>}
+          {text}
+        </span>
+      ))}
+    </div>
+    <i class="traveller" aria-hidden="true"></i>
+  </div>
+  <div class="mono note foot map-foot">
+    <span>{note}</span>
+    <span id="map-hint">{hints.cycling}</span>
+  </div>
+  <script is:inline type="application/json" id="map-data" set:html={forScript} />
+</Tile>
+
+<script>
+  import {
+    Trip,
+    brokenBy,
+    narrowStops,
+    pieceOf,
+    scenarioOf,
+    wideStops,
+    type SystemMap,
+  } from '../lib/system-map';
+
+  const get = (id: string) => document.getElementById(id)!;
+  const map = JSON.parse(get('map-data').textContent) as SystemMap;
+  const drawing = get('system-map');
+  const traveller = drawing.querySelector<HTMLElement>('.traveller')!;
+  const play = get('map-play');
+  const buttons = [...document.querySelectorAll<HTMLElement>('[data-key]')];
+  const stories = [...document.querySelectorAll('.map-stories p')];
+  const pieces = new Map(map.pieces.map(({ id }) => [id, get(`piece-${id}`)]));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const REST = 3500;
+
+  let choice = map.start;
+  let turn = 0;
+  let trip: Trip | null = null;
+  /** Somebody chose: it stays there. */
+  let held = false;
+  let paused = false;
+  let onScreen = false;
+  let frame = 0;
+  let last = 0;
+  let timer = 0;
+
+  const isWide = () => getComputedStyle(pieces.get(map.opened)!).position === 'absolute';
+  const route = () => map.scenarios[scenarioOf(map, choice)]!.route;
+  const stops = () =>
+    isWide()
+      ? wideStops(map, route())
+      : narrowStops(map, route(), drawing.clientWidth / 2, (id) => {
+          const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = pieces.get(id)!;
+          return [offsetLeft + offsetWidth / 2, offsetTop + offsetHeight / 2];
+        });
+
+  function enter(id: string) {
+    for (const [other, piece] of pieces) piece.classList.toggle('here', other === id);
+    pieces.get(id)!.classList.add('lit');
+  }
+  function place() {
+    traveller.hidden = !trip;
+    if (trip) traveller.style.transform = `translate(${trip.at[0]}px,${trip.at[1]}px)`;
+  }
+  const moves = () => !paused && (trip !== null || !held);
+
+  /** Sends the chosen request from the start. */
+  function send() {
+    const scenario = scenarioOf(map, choice);
+    const broken = brokenBy(map, choice);
+    const path = route();
+    stories.forEach((story, i) => story.classList.toggle('on', i === scenario));
+    for (const button of buttons)
+      button.ariaPressed = String(choice[button.dataset['key']!] === button.dataset['value']);
+    for (const { id, detail } of map.pieces) {
+      const piece = pieces.get(id)!;
+      piece.classList.remove('here', 'lit');
+      piece.classList.toggle('broken', broken.has(id));
+      const text = piece.querySelector('small');
+      if (text) text.textContent = broken.get(id) ?? detail;
+    }
+    if (reduced.matches) {
+      trip = null;
+      for (const step of path) pieces.get(pieceOf(map, step) ?? '')?.classList.add('lit');
+    } else {
+      trip = new Trip(stops(), map.scenarios[scenario]!.hold);
+      enter(pieceOf(map, path[0]!)!);
+    }
+    place();
+    go();
+  }
+
+  function next() {
+    turn = (turn + 1) % map.cycle.length;
+    choice = { ...choice, ...map.cycle[turn] };
+    send();
+  }
+
+  /** Keeps moving what has to move: the request, or the wait for the next one. */
+  function go() {
+    clearTimeout(timer);
+    play.textContent = moves() ? 'pause' : 'play';
+    get('map-hint').textContent = held ? map.hints.held : map.hints.cycling;
+    if (!onScreen || !moves() || reduced.matches) return;
+    if (trip) frame ||= requestAnimationFrame(tick);
+    else timer = window.setTimeout(next, REST);
+  }
+
+  function tick(now: number) {
+    frame = 0;
+    if (!trip || !onScreen || paused) {
+      last = 0;
+      return;
+    }
+    const seconds = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60);
+    last = now;
+    for (const id of trip.step(seconds)) enter(id);
+    if (trip.done) {
+      trip = null;
+      last = 0;
+      for (const piece of pieces.values()) piece.classList.remove('here');
+    }
+    place();
+    go();
+  }
+
+  for (const button of buttons)
+    button.addEventListener('click', () => {
+      const { key, value } = button.dataset as { key: string; value: string };
+      const option = map.rows
+        .find((row) => row.key === key)!
+        .options.find((other) => other.value === value)!;
+      choice = { ...choice, ...option.set, [key]: value };
+      held = true;
+      paused = false;
+      send();
+    });
+  play.addEventListener('click', () => {
+    if (moves()) paused = true;
+    else {
+      paused = false;
+      if (!trip && held) {
+        held = false;
+        next();
+      }
+    }
+    go();
+  });
+
+  /** Wide, one reason at a time and beside the map. Narrow, under its row, and nothing above it moves. */
+  function describe() {
+    const shown = isWide() ? 'picked' : 'open';
+    for (const piece of pieces.values())
+      piece.ariaExpanded = String(piece.parentElement!.classList.contains(shown));
+  }
+  for (const piece of pieces.values())
+    piece.addEventListener('click', () => {
+      const item = piece.parentElement!;
+      const opens = !item.classList.contains('open');
+      for (const other of pieces.values()) {
+        const { classList } = other.parentElement!;
+        classList.toggle('picked', other === piece);
+        if (other.style.getPropertyValue('--row') === piece.style.getPropertyValue('--row'))
+          classList.toggle('open', other === piece && opens);
+      }
+      held = true;
+      describe();
+      go();
+    });
+
+  new ResizeObserver(() => {
+    describe();
+    if (trip) trip.stops = stops();
+    place();
+  }).observe(drawing);
+  // Under the header, and with its first piece in view: nobody misses the start.
+  new IntersectionObserver(
+    (entries) => {
+      onScreen = entries.at(-1)!.isIntersecting;
+      go();
+    },
+    { rootMargin: '-70px 0px -90px' },
+  ).observe(drawing);
+  send();
+</script>

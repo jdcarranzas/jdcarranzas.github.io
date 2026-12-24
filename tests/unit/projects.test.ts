@@ -3,6 +3,7 @@ import { basename } from 'node:path';
 import { expect, test } from 'vitest';
 import thesisData from '../../src/data/bayesian-cointegrated-panels.json';
 import keycloakData from '../../src/data/keycloak-e2e.json';
+import siembraData from '../../src/data/siembra-futuro.json';
 import { projectHref, projectSchema, skillSlug } from '../../src/lib/projects';
 
 const files = globSync('content/projects/*.json').map((file) => ({
@@ -68,6 +69,9 @@ test('a project page declares where its data come from, and repeats the figure o
   const keycloak = projects.find(({ id }) => id === 'keycloak-e2e')!;
   const { failed, logins } = keycloakData.drills.replica;
   expect(keycloak.figure!.value).toBe(`${failed}/${logins}`);
+  const siembra = projects.find(({ id }) => id === 'siembra-futuro')!;
+  const { rules, caught } = siembraData.mutation;
+  expect(siembra.figure!.value).toBe(`${caught}/${rules}`);
   for (const file of globSync('src/sheets/*.astro')) {
     const data = JSON.parse(
       readFileSync(`src/data/${basename(file, '.astro')}.json`, 'utf8'),
