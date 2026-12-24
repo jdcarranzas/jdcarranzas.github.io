@@ -2,7 +2,7 @@
 
 Sitio estático en Astro, publicado en GitHub Pages. Concepto: "cuaderno de laboratorio", sobrio y con datos medibles de cada proyecto.
 
-**Estado:** WEB-01 terminada: página mínima publicada y con gates. Sigue WEB-02 (`docs/historias/tanda-01.md`). Cómo se trabaja: `docs/historias/README.md`.
+**Estado:** WEB-02 terminada: sistema visual, encabezado, pie y 404. Sigue WEB-03 (`docs/historias/tanda-01.md`). Cómo se trabaja: `docs/historias/README.md`.
 
 ## Reglas
 
@@ -24,7 +24,7 @@ Sitio estático en Astro, publicado en GitHub Pages. Concepto: "cuaderno de labo
 - **Asociación, no causa.** Única excepción: la ficha de la tesis, con su etiqueta de Granger.
 - **Sin JavaScript** cada página se lee completa. Las islas se animan solo en pantalla y respetan `prefers-reduced-motion`.
 - **Sliders:** la regla de `../CLAUDE.md`, con un solo componente compartido.
-- Una historia = una rama `web-NN-<tema>` = un PR. WEB-01 es la excepción: crea `main`.
+- Una historia = una rama `web-NN-<tema>` = un PR. Nada va directo a `main`: todo entra por PR (Juan, 2026-12-24).
 - README, commits y código en inglés; historias, ADRs y documentación interna en español.
 
 ## Terminado significa

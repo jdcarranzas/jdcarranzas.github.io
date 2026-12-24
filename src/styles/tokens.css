@@ -1,0 +1,97 @@
+/* The only file that writes a color. No light-dark(): browsers without it would paint these registered tokens transparent. */
+@property --bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --muted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --surface {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --on {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --line {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --card {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --shadow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --onacc {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #ece9e3;
+  --ink: #1a1a1a;
+  --muted: #55594f;
+  --surface: #5c6456;
+  --on: #f2f0ea;
+  --accent: #2f2bff;
+  --line: #d6d2c9;
+  --card: #f6f4ef;
+  --shadow: #1a1a1a;
+  --onacc: #ffffff;
+  transition-property:
+    --bg, --ink, --muted, --surface, --on, --accent, --line, --card, --shadow, --onacc;
+  transition-duration: 0.45s;
+}
+
+/* Dark is the default on screen; print keeps the light values above. */
+@media screen {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #141414;
+    --ink: #ece9e3;
+    --muted: #a3a69c;
+    --surface: #3b3b46;
+    --on: #ece9e3;
+    --accent: #8b88ff;
+    --line: #2e2e2c;
+    --card: #1c1c1b;
+    --shadow: #8b88ff;
+    --onacc: #141414;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
+  }
+}
+
+@media print {
+  :root {
+    transition: none;
+  }
+}

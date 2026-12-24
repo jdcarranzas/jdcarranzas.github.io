@@ -94,7 +94,7 @@ el contenido.
 **Criterios de aceptación**
 
 *Tokens y tipografía*
-- [ ] Los diez colores del lienzo viven solo en `tokens.css`, registrados con `@property`. Ningún otro archivo escribe un color.
+- [x] Los diez colores del lienzo viven solo en `tokens.css`, registrados con `@property`. Ningún otro archivo escribe un color.
 
       | Token | Oscuro | Claro |
       |---|---|---|
@@ -109,30 +109,41 @@ el contenido.
       | `shadow` | `#8B88FF` | `#1A1A1A` |
       | `onacc` | `#141414` | `#FFFFFF` |
 
-- [ ] Un test comprueba contraste ≥ 4.5:1 en los pares de texto. Calculado hoy sobre `ink`, `muted`, `accent`, `on` y `onacc`, el más bajo es
+- [x] Un test comprueba contraste ≥ 4.5:1 en los pares de texto. Calculado hoy sobre `ink`, `muted`, `accent`, `on` y `onacc`, el más bajo es
       5.4:1 (`on` sobre `surface`, en claro).
-- [ ] Newsreader, Inter y JetBrains Mono salen del propio sitio: 0 peticiones a Google Fonts.
-- [ ] Los títulos se ajustan al ancho con `clamp()`: en escritorio miden lo del lienzo (60 y 54 px). A 390 px, el título del Home no pasa de 240 px
+- [x] Newsreader, Inter y JetBrains Mono salen del propio sitio: 0 peticiones a Google Fonts.
+- [x] Los títulos se ajustan al ancho con `clamp()`: en escritorio miden lo del lienzo (60 y 54 px). A 390 px, el título del Home no pasa de 240 px
       de alto y ninguna palabra se sale de su caja.
-- [ ] Márgenes laterales de 20 px en el teléfono y 40 px en escritorio.
+- [x] Márgenes laterales de 20 px en el teléfono y 40 px en escritorio.
 
 *Tema*
-- [ ] Cambia en 0.45 s, o de inmediato con `prefers-reduced-motion`. La elección se recuerda al volver.
-- [ ] **El modo es uno solo para todo el sitio:** al cambiarlo en una página, las demás abren en ese modo, y las que ya estén abiertas en otra
+- [x] Cambia en 0.45 s, o de inmediato con `prefers-reduced-motion`. La elección se recuerda al volver.
+- [x] **El modo es uno solo para todo el sitio:** al cambiarlo en una página, las demás abren en ese modo, y las que ya estén abiertas en otra
       pestaña cambian también. En el lienzo cada tablero guardaba el suyo. Una prueba lo cambia en una ruta y lo comprueba en todas.
-- [ ] Al recargar en claro no hay un destello oscuro.
-- [ ] La impresión sale en claro aunque la pantalla esté en oscuro.
+- [x] Al recargar en claro no hay un destello oscuro.
+- [x] La impresión sale en claro aunque la pantalla esté en oscuro.
 
 *Piezas comunes*
-- [ ] Encabezado fijo con logo, ruta actual, menú e interruptor. La página actual lleva `aria-current`.
-- [ ] El menú solo muestra páginas que existen. **Lab** no aparece.
-- [ ] A 390 px el encabezado mide 72 px o menos, con logo, ruta e interruptor a la vista y el menú según D3. Se abre y se cierra con el dedo y con
+- [x] Encabezado fijo con logo, ruta actual, menú e interruptor. La página actual lleva `aria-current`.
+- [x] El menú solo muestra páginas que existen. **Lab** no aparece.
+- [x] A 390 px el encabezado mide 72 px o menos, con logo, ruta e interruptor a la vista y el menú según D3. Se abre y se cierra con el dedo y con
       teclado, y se cierra al elegir una página.
-- [ ] Con la pantalla en horizontal el encabezado deja de ser fijo, porque ahí el alto es lo que falta.
-- [ ] Botón, card y mosaico, con hover de sombra dura y el mismo efecto con foco de teclado. Al tocar hay respuesta
+- [x] Con la pantalla en horizontal el encabezado deja de ser fijo, porque ahí el alto es lo que falta.
+- [x] Botón, card y mosaico, con hover de sombra dura y el mismo efecto con foco de teclado. Al tocar hay respuesta
       visible, y el hover no se queda pegado.
-- [ ] Pie con el SHA corto y la fecha, escritos por el build.
-- [ ] Favicon del logo, legible a 16 px, y una página 404 sobria con encabezado y pie.
+- [x] Pie con el SHA corto y la fecha, escritos por el build.
+- [x] Favicon del logo, legible a 16 px, y una página 404 sobria con encabezado y pie.
+
+**Notas (2026-12-24):**
+
+- El menú del Home está vacío, y por eso no se muestra, hasta que exista `/projects` (WEB-03). Hoy se ve en la 404, con `← Home`, como en los
+  tableros de las otras páginas.
+- El menú pasa a botón por debajo de 960 px: con las cinco páginas, el nombre de una ficha y el interruptor no caben en menos.
+- Card y mosaico aún no se usan en ninguna página: las pruebas los insertan en la 404 con los estilos reales.
+- La imagen de nginx pasó a `mainline-alpine-slim`: la estable seguía con las 5 vulnerabilidades críticas y esta tiene 0.
+- Los colores van con valores directos por tema, sin `light-dark()`: donde no existe (iOS anterior a 17.5, Chrome anterior a 123), los tokens
+  registrados caían a `transparent`. Una prueba falla si el CSS publicado lo usa.
+- Las rutas del menú se comparan con las de las historias en una prueba.
 
 **Fuera de alcance:** las otras tres paletas del lienzo, el logo de puntos. **Depende de:** WEB-01, D2.
 

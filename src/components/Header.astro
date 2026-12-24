@@ -1,0 +1,246 @@
+---
+import { menuFor, pathLabel } from '../lib/nav';
+
+const pathname = Astro.url.pathname.replace(/\.html$/, '');
+const menu = menuFor(pathname, Object.keys(import.meta.glob('../pages/**/*.astro')));
+---
+
+<header class="mono">
+  <a class="logo" href="/" aria-current={pathname === '/' ? 'page' : undefined}>
+    <svg width="48" height="24" viewBox="0 0 100 50" role="img" aria-label="Home">
+      <g fill="none" stroke="var(--ink)" stroke-width="14">
+        <path d="M31 0 V30 A12 12 0 0 1 7 30"></path>
+        <path d="M79.8 13.4 A18 18 0 1 0 79.8 36.6"></path>
+      </g>
+      <rect x="88" y="38" width="12" height="12" fill="var(--accent)"></rect>
+    </svg>
+    <span class:list={['path', { home: pathname === '/' }]}>{pathLabel(pathname)}</span>
+  </a>
+  {menu.length > 0 && (
+    <>
+      <nav class="wide" aria-label="Main">
+        {menu.map(({ href, label, current }) => (
+          <a href={href} aria-current={current}>
+            {label}
+          </a>
+        ))}
+      </nav>
+      <details class="narrow">
+        <summary>menu</summary>
+        <nav aria-label="Main">
+          {menu.map(({ href, label, current }) => (
+            <a href={href} aria-current={current}>
+              {label}
+            </a>
+          ))}
+        </nav>
+      </details>
+    </>
+  )}
+  <button class="theme" type="button" role="switch" aria-label="Dark mode" aria-checked="true">
+    <span class="track">
+      <span class="knob"></span>
+    </span>
+    <span class="mode" aria-hidden="true"></span>
+  </button>
+</header>
+
+<script>
+  import { applyTheme, setTheme } from '../lib/theme';
+
+  const button = document.querySelector<HTMLButtonElement>('header .theme')!;
+  const sync = () => button.setAttribute('aria-checked', String(applyTheme() === 'dark'));
+  sync();
+  button.addEventListener('click', () => {
+    setTheme(applyTheme() === 'dark' ? 'light' : 'dark');
+    sync();
+  });
+  // Other open tabs, and pages restored by the back button.
+  addEventListener('storage', sync);
+  addEventListener('pageshow', sync);
+
+  const menu = document.querySelector<HTMLDetailsElement>('header details');
+  if (menu) {
+    const close = () => (menu.open = false);
+    menu.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) close();
+    });
+    menu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      close();
+      menu.querySelector('summary')!.focus();
+    });
+    // Not `click`: iOS does not send it from plain text.
+    document.addEventListener('pointerdown', (event) => {
+      if (!menu.contains(event.target as Node)) close();
+    });
+  }
+
+  // iOS Safari only applies :active when the page listens to touches.
+  document.addEventListener('touchstart', () => {}, { passive: true });
+</script>
+
+<style>
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 12px var(--gutter);
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    font-size: 13px;
+  }
+  a {
+    text-decoration: none;
+  }
+  .logo {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 44px;
+  }
+  .logo svg {
+    flex: none;
+  }
+  .path {
+    overflow: hidden;
+    color: var(--muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .path.home {
+    color: var(--ink);
+  }
+  nav {
+    color: var(--muted);
+  }
+  nav a {
+    display: flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  nav a[aria-current] {
+    color: var(--ink);
+  }
+  nav.wide {
+    display: none;
+  }
+  summary,
+  .theme {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    cursor: pointer;
+  }
+  summary {
+    padding: 0 12px;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  [open] summary,
+  summary:active,
+  .theme:active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  details nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    padding: 8px var(--gutter);
+    border-block: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .theme {
+    gap: 8px;
+    background: transparent;
+    color: var(--ink);
+    font: 12px var(--mono);
+  }
+  .track {
+    display: inline-flex;
+    justify-content: flex-end;
+    box-sizing: border-box;
+    width: 28px;
+    height: 14px;
+    padding: 1px;
+    border: 1px solid var(--ink);
+  }
+  .knob {
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+  }
+  .mode {
+    display: none;
+  }
+  .mode::before {
+    content: 'dark';
+  }
+  :global([data-theme='light']) .track {
+    justify-content: flex-start;
+  }
+  :global([data-theme='light']) .mode::before {
+    content: 'light';
+  }
+  @media (hover: hover) {
+    :is(nav a, summary, .theme):hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  }
+  @media (min-width: 960px) {
+    header {
+      gap: 22px;
+      padding-block: 22px;
+    }
+    nav.wide {
+      display: flex;
+      gap: 22px;
+    }
+    details {
+      display: none;
+    }
+    .theme {
+      padding: 0 14px;
+    }
+    .mode {
+      display: inline;
+    }
+  }
+  /* A phone on its side: height is what is missing. */
+  @media (orientation: landscape) and (max-height: 500px) {
+    header {
+      position: relative;
+    }
+  }
+  @media (scripting: none) {
+    .theme {
+      display: none;
+    }
+  }
+  @media print {
+    header {
+      position: static;
+    }
+    nav,
+    details,
+    .theme {
+      display: none !important;
+    }
+  }
+</style>

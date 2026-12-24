@@ -1,4 +1,8 @@
-.git
+# The footer shows the commit: the build reads HEAD and the refs, nothing else
+.git/*
+!.git/HEAD
+!.git/refs
+!.git/packed-refs
 .privado
 .diseno
 .env*

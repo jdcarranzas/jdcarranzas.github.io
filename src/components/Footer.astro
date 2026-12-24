@@ -1,0 +1,25 @@
+---
+import { commitSha } from '../lib/build-info';
+
+const date = new Date().toISOString().slice(0, 10);
+---
+
+<footer class="mono">
+  <span>© {date.slice(0, 4)} · built with Astro · deployed by GitHub Actions</span>
+  <span>
+    last build: {commitSha().slice(0, 7)} · {date}
+  </span>
+</footer>
+
+<style>
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 28px 0 40px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12px;
+  }
+</style>
