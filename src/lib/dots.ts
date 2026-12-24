@@ -1,4 +1,4 @@
-/** The logo as dots: same amount, halo and spring as the `Main` board of the canvas. */
+/** The logo as dots: same amount, halo and movement as the `Main` board of the canvas. */
 export interface Dots {
   count: number;
   /** Where each dot rests, where it is and how fast it moves. */
@@ -70,7 +70,7 @@ export function scatter(
   };
 }
 
-/** One sixtieth of a second: the pointer pushes and a spring pulls back. Returns whether something still moves. */
+/** One step: the pointer pushes and a spring pulls back. Returns whether something still moves. */
 export function step(
   dots: Dots,
   pointer: { x: number; y: number } | null,

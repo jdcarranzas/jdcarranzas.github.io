@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { routes } from './routes';
 
 const THESIS = '/projects/bayesian-cointegrated-panels/';
 
@@ -124,6 +125,22 @@ test('the drawings follow the theme and the width', async ({ page }) => {
   const plot = (await page.locator('#series').boundingBox())!;
   const lines = (await page.locator('#series svg').boundingBox())!;
   expect(lines.width).toBeCloseTo(plot.width - 92, 0);
+});
+
+test('figures fit in their tiles at every width', async ({ page, isMobile }) => {
+  for (const route of routes.filter((path) => /^\/projects\/.+/.test(path))) {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of isMobile ? [360, 390] : [960, 1000, 1050, 1100, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const cut = await page
+        .locator('.big')
+        .evaluateAll((figures) =>
+          figures.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent),
+        );
+      expect(cut, `${route} at ${width} px`).toEqual([]);
+    }
+  }
 });
 
 test.describe('without JavaScript', () => {
