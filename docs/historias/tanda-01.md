@@ -37,13 +37,13 @@ primer día y no el último.
 **Criterios de aceptación**
 
 *Repo*
-- [ ] Repo público según D1, creado desde esta carpeta. `README.md` en inglés con las cinco secciones del estándar.
+- [x] Repo público según D1, creado desde esta carpeta. `README.md` en inglés con las cinco secciones del estándar.
 - [x] Astro con TypeScript estricto y pnpm. Lockfile versionado, Node LTS y las imágenes de Docker fijadas por digest.
 - [x] `astro.config.mjs` con `site: 'https://jdcarranzas.github.io'` y sin `base`.
 - [x] La página mínima lleva nombre, una línea y enlace a GitHub, sin enlaces vacíos.
 
 *Gates*
-- [ ] `just check` corre las seis etapas, igual en Windows (Git Bash) y en Linux, y solo pide `bash`, `git`, `docker` y `just`:
+- [x] `just check` corre las seis etapas, igual en Windows (Git Bash) y en Linux, y solo pide `bash`, `git`, `docker` y `just`:
 
       | Receta | Corre |
       |---|---|
@@ -64,16 +64,21 @@ primer día y no el último.
 
 *CI y despliegue*
 - [x] `ci.yml` llama a `infra.yml@v1` con `profile: tool`, y agrega dos jobs: `private-names` y `deploy`.
-- [ ] `private-names` busca en archivos y commits los nombres de un secret. Si encuentra uno, dice el archivo o el commit pero **nunca el
+- [x] `private-names` busca en archivos y commits los nombres de un secret. Si encuentra uno, dice el archivo o el commit pero **nunca el
       nombre**, porque el log es público. Si el secret falta en `main`, falla. En local usa `.privado/`.
-- [ ] `deploy` corre solo en `main`, después de `ci` y `private-names`, con los permisos `pages: write` e `id-token: write` solo en ese job.
+- [x] `deploy` corre solo en `main`, después de `ci` y `private-names`, con los permisos `pages: write` e `id-token: write` solo en ese job.
       Acciones fijadas por SHA.
-- [ ] Prueba del freno: un PR con un `href="#"` y otro con un bloque de 600 px de ancho fijo dejan
+- [x] Prueba del freno: un PR con un `href="#"` y otro con un bloque de 600 px de ancho fijo dejan
       `regression` en rojo y no se publica nada. Quedan enlazados en la evidencia.
-- [ ] `https://jdcarranzas.github.io` responde 200 y lleva `noindex`.
+- [x] `https://jdcarranzas.github.io` responde 200 y lleva `noindex`.
 
-**Avance (2026-12-24):** los gates pasan en local. Las casillas abiertas dependen de publicar el repo: correr en Linux, el despliegue, la
-prueba del freno con dos PRs y `private-names`, que espera la lista en `.privado/names.txt` (un nombre por línea) y el secret `PRIVATE_NAMES`.
+**Evidencia (2026-12-24):**
+
+- CI y despliegue en verde: [run](https://github.com/jdcarranzas/jdcarranzas.github.io/actions/runs/51620592394).
+- Freno: [PR #1](https://github.com/jdcarranzas/jdcarranzas.github.io/pull/1) (`href="#"`) y [PR #2](https://github.com/jdcarranzas/jdcarranzas.github.io/pull/2) (bloque de 600 px) quedaron con `regression` en rojo y sin
+  despliegue. No se fusionan.
+- El primer despliegue falló: `deploy-pages` no encontró el artefacto recién subido en su mismo job. Por eso el sitio se empaqueta en un job
+  aparte, `package`, y los permisos de Pages siguen solo en `deploy`.
 
 **Pasos de Juan:** aprobar la creación del repo público, Settings → Pages → Source: *GitHub Actions*, y crear el secret con los nombres.
 
