@@ -1,6 +1,6 @@
 # Tanda 02 · Las otras cinco fichas
 
-**Estado:** en curso. WEB-05 terminada (2026-12-24).
+**Estado:** en curso. WEB-05 y WEB-06 terminadas (2026-12-24).
 
 **Objetivo de la tanda:** al cerrarla, los seis proyectos tienen su ficha publicada y las cards del Home enlazan todas.
 
@@ -95,27 +95,41 @@ que la cifra se pueda rastrear; no frena esta historia.
 **Criterios de aceptación**
 
 *Mapa, componente de tres fichas*
-- [ ] Recibe piezas, recorridos, fallas y razones como datos. No contiene nada propio de Siembra Futuro.
-- [ ] Un punto recorre las piezas en el orden del código, a velocidad constante. Al entrar en una, esa pieza se enciende.
-- [ ] Mientras nadie lo toca, rota por los recorridos y solo en pantalla. Al tocarlo se queda en lo elegido.
-- [ ] Cada pieza es un botón que muestra su razón: por qué existe, *instead of*, *the price* y el documento de donde sale.
-- [ ] Con `prefers-reduced-motion` no hay punto: se marca la ruta completa.
-- [ ] Un test verifica que todo recorrido usa piezas que existen y que toda pieza tiene su razón y su fuente.
+- [x] Recibe piezas, recorridos, fallas y razones como datos. No contiene nada propio de Siembra Futuro.
+- [x] Un punto recorre las piezas en el orden del código, a velocidad constante. Al entrar en una, esa pieza se enciende.
+- [x] Mientras nadie lo toca, rota por los recorridos y solo en pantalla. Al tocarlo se queda en lo elegido.
+- [x] Cada pieza es un botón que muestra su razón: por qué existe, *instead of*, *the price* y el documento de donde sale.
+- [x] Con `prefers-reduced-motion` no hay punto: se marca la ruta completa.
+- [x] Un test verifica que todo recorrido usa piezas que existen y que toda pieza tiene su razón y su fuente.
 
 *Contenido de esta ficha*
-- [ ] Tres peticiones (*timeline*, *schools*, *explain a procedure*), cuatro casos de la IA y la base de datos arriba o abajo.
-- [ ] *Timeline* nunca pasa por la IA. Sin clave, *explain* no llama a Gemini y aun así responde. Con la base de datos abajo, toda petición
+- [x] Tres peticiones (*timeline*, *schools*, *explain a procedure*), cuatro casos de la IA y la base de datos arriba o abajo.
+- [x] *Timeline* nunca pasa por la IA. Sin clave, *explain* no llama a Gemini y aun así responde. Con la base de datos abajo, toda petición
       termina en error. Los tres se prueban.
-- [ ] El resto de la ficha: métricas, verdes que probaban poco, qué datos cubre, pipeline y narrativa.
-- [ ] El kappa de 0 del juez se muestra con su explicación, y la falta de circuit breaker y de límite de peticiones se dice.
-- [ ] No nombra a los compañeros ni enlaza el repo original.
+- [x] El resto de la ficha: métricas, verdes que probaban poco, qué datos cubre, pipeline y narrativa.
+- [x] El kappa de 0 del juez se muestra con su explicación, y la falta de circuit breaker y de límite de peticiones se dice.
+- [x] No nombra a los compañeros ni enlaza el repo original.
 
 *Móvil*
-- [ ] El mapa se vuelve un recorrido vertical con las mismas piezas, peticiones y fallas. No se quita ninguna.
-- [ ] Al tocar una pieza, su razón se abre ahí mismo, debajo de ella.
-- [ ] Al mandar una petición se ve moverse el punto sin tener que buscarlo. Si el recorrido no cabe en pantalla, no se desplaza la página sola.
+- [x] El mapa se vuelve un recorrido vertical con las mismas piezas, peticiones y fallas. No se quita ninguna.
+- [x] Al tocar una pieza, su razón se abre ahí mismo, debajo de ella.
+- [x] Al mandar una petición se ve moverse el punto sin tener que buscarlo. Si el recorrido no cabe en pantalla, no se desplaza la página sola.
 
 **Fuera de alcance:** evals y reglas por edad (WEB-07). **Depende de:** WEB-05.
+
+**Notas**
+
+- **Publicada:** la ficha va con `draft: false`, por el criterio común de la tanda. Falta que Juan apruebe la captura móvil del mapa en el PR.
+- **Lienzo:** versión `1798091361-7def`; al empezar se comprobó que era la vigente.
+- **Para WEB-08 y WEB-10:** `SystemMap` recibe `map`, que vive en `src/data/<slug>.json`; el tipo está en `lib/system-map.ts`. `box` es el lugar en el
+  dibujo ancho y `cell`, la fila y el lado en el teléfono. Los botones son filas de opciones; el recorrido es el primer `scenario` que
+  coincide con lo elegido. El test revisa todos los mapas que haya en `src/data`.
+- **Dos dibujos:** el ancho aparece cuando el mosaico tiene 960 px o más; por debajo, el vertical, sin desplazamiento lateral. Allí toda fila
+  con más de dos opciones es un selector nativo, y el relato va entre los controles y el mapa, con alto fijo: a 390 × 844 se ven a la vez las
+  opciones, el relato y el recorrido (pedido de Juan en el PR #9).
+- **Punto:** en el teléfono espera a que se vea la primera pieza. Si el recorrido no cabe, sale de la pantalla y la página no se mueve.
+- **Cambios frente al tablero:** hay botón de pausa; la base de datos son dos botones, *up* y *down*; tocar una pieza también detiene la rotación.
+- **Diagrama de §03:** el tablero lo dibuja con caracteres; aquí son dos renglones, como en Keycloak, para que quepa en el teléfono.
 
 ---
 

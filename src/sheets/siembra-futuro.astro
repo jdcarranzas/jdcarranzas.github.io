@@ -1,0 +1,263 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Contract from '../components/Contract.astro';
+import Durations from '../components/Durations.astro';
+import Gates from '../components/Gates.astro';
+import Pipeline from '../components/Pipeline.astro';
+import Stack from '../components/Stack.astro';
+import SystemMap from '../components/SystemMap.astro';
+import Table from '../components/Table.astro';
+import Tile from '../components/Tile.astro';
+import data from '../data/siembra-futuro.json';
+import Sheet from '../layouts/Sheet.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+const profile = project.data.profile!;
+const { judge, mutation } = data;
+const tests = Object.entries(data.tests);
+const stack = [
+  'TypeScript',
+  'Next.js 16',
+  'React 19',
+  'PostgreSQL · pgvector',
+  'Drizzle',
+  'zod · OpenAPI',
+  'Gemini Flash',
+  'vitest · fast-check',
+  'Cucumber',
+  'dependency-cruiser',
+  'Docker',
+];
+const contract = `job "metrics", every run:
+  build → validate against schema
+  → upload artifact
+fed by: 3 test reports, image,
+        metrics-extra (mutation rate,
+        coverage, both graders and
+        the judge's kappa of ${judge.kappa})`;
+---
+
+<Sheet {project}>
+  <Fragment slot="lead">
+    One timeline per child for parents in Colombia: official procedures, local schools and free
+    university tuition, by age. Rules decide what is due. AI only explains it, and code checks that
+    its quote of the law is real.
+  </Fragment>
+  <Fragment slot="note">course project, team of three · {data.release} · December 2026</Fragment>
+
+  <Fragment slot="bento">
+    <Tile label="TESTS PASSING" span={1} tall>
+      <span class="mono big">{tests.reduce((sum, [, count]) => sum + count, 0)}</span>
+      <ul class="mono">
+        {tests.map(([level, count]) => (
+          <li>
+            <span class="muted">{level}</span>
+            <span>{count}</span>
+          </li>
+        ))}
+      </ul>
+      <span class="mono note">run on every change · none of them calls an LLM</span>
+    </Tile>
+    <Tile label="TIMELINE, P95" span={1} half>
+      <span class="mono big">{data.timelineP95}</span>
+      <span class="mono note">at 50 requests/s, on one desktop</span>
+    </Tile>
+    <Tile label="LLM JUDGE, KAPPA" span={1} half tone="surface">
+      <span class="mono big">{judge.kappa}</span>
+      <span class="mono note">
+        against one person, {judge.cases} cases: not validated, so it gates nothing
+      </span>
+    </Tile>
+    <Tile label="RULES BROKEN ON PURPOSE · CAUGHT" span={2} tone="accent">
+      <span class="mono big">
+        {mutation.caught} / {mutation.rules}
+      </span>
+      <span class="mono note">
+        it was {mutation.caughtBefore} before the audit, with the same {mutation.coverage} line
+        coverage
+      </span>
+    </Tile>
+
+    <SystemMap
+      label="THE SYSTEM, OPENED UP · SEND A REQUEST, THEN BREAK SOMETHING"
+      map={data.map}
+      note="paths follow the code · speed is illustrative · AI replies are scripted, no model is called"
+    />
+
+    <Tile label="GREEN CHECKS THAT PROVED LITTLE" span={3}>
+      <p class="serif question">What would have to break for this test to fail?</p>
+      <Table
+        columns={['it said', 'it hid', 'what exposed it']}
+        rows={data.greens}
+        widths={[32, 34, 34]}
+      />
+      <span class="mono note foot">all four written by AI, found during the review and fixed</span>
+    </Tile>
+    <Tile label="WHAT IT KNOWS" span={3}>
+      <dl class="mono">
+        {data.knows.map(([name, count]) => (
+          <div>
+            <dt>{name}</dt>
+            <dd>{count}</dd>
+          </div>
+        ))}
+      </dl>
+      <span class="mono note foot">
+        schools and programs cover Bogotá, Medellín and San José del Guaviare · exam scores from
+        2022, programs from 2021 · nothing about the child is stored
+      </span>
+    </Tile>
+
+    <Pipeline {profile} {...data.pipeline} />
+    <Durations {...data.durations} />
+    <Stack names={stack} />
+    <Gates {profile} gates={data.gates} />
+    <Contract text={contract} />
+  </Fragment>
+
+  <Fragment slot="s01">
+    <p>
+      A child in Colombia needs a birth registration in the first month, an identity card at 7, a
+      new one at 14 and a national exam before university. The answers are spread over several
+      government sites, and a missed deadline has a cost. Asking a language model is tempting, but
+      it can invent a requirement. During development ours “remembered” the web address of a real
+      law, and the address didn't exist.
+    </p>
+  </Fragment>
+  <Fragment slot="s02">
+    <p>
+      This was a course project by three people. I led the architecture, the rule engine, the layer
+      that retrieves and quotes the law, two of the agent skills (security and test quality) and the
+      mutation testing. I made 30 of the team's 55 commits. Teammates led the database and API
+      contracts, the load and security tests, the interface, and the graders. AI generated all the
+      code and configuration, under written specs and human review. Afterwards I moved the project
+      to my own repository and added the pipeline.
+    </p>
+  </Fragment>
+  <Fragment slot="s03">
+    <p>
+      It is one application with five modules, and only one of them uses AI. The rules are pure
+      functions: they can't import the database, the web framework or the AI library, and the
+      pipeline fails if they try. There is no login. Profiles stay in the browser; the server
+      computes the timeline and stores nothing about the child.
+    </p>
+    <div class="mono flow">
+      <span>profile (browser) → rules → status → parent</span>
+      <span>status → law → Gemini → quote check → parent</span>
+    </div>
+  </Fragment>
+  <Fragment slot="s04">
+    <p>
+      We gave the model as little power as we could. It receives a status that is already decided,
+      and it must return a quote copied from the law. If the quote isn't found word for word, or the
+      reply takes more than 3 seconds, the summary is dropped and the parent sees the official text.
+      The app also works with no model at all.
+    </p>
+    <p>
+      The guard has a limit: it checks the quote, not the summary. With the real model, one summary
+      told parents that a pending procedure was already in order. We fixed the prompt, but no code
+      would catch the next one.
+    </p>
+    <blockquote>Rules decide, AI explains, and code verifies the quote.</blockquote>
+  </Fragment>
+  <Fragment slot="s05">
+    <p>
+      The log holds 32 real mistakes made by the AI, each with its evidence and fix. The most
+      serious broke the central rule: the explanation endpoint trusted the status sent by the
+      browser, so anyone could turn “upcoming” into “overdue”. An attack with an invented status
+      didn't find it; one with a valid status did.
+    </p>
+    <div class="results">
+      <Table
+        columns={['check', 'before the audit', data.release]}
+        rows={data.audit}
+        widths={[46, 27, 27]}
+      />
+    </div>
+    <p class="caveat">
+      On one desktop, {data.release} served 100 requests per second for 10 minutes with no server
+      errors; days earlier, a laptop fell short of the 250-per-second peak. It has never run in
+      production. Both graders approved 19 of 20 AI-written patches, all from one model, one attempt
+      each, with very precise instructions.
+    </p>
+  </Fragment>
+  <Fragment slot="s06">
+    <p>
+      See every new test fail once before trusting it; that alone would have exposed most of the
+      empty ones. I'd set up the pipeline on the first day, not after the course ended. And I'd ask
+      several people to grade the patches: with one grader and {judge.cases} cases, a kappa of{' '}
+      {judge.kappa} says as much about the person as about the judge. The circuit breaker we decided
+      on was never built, and a public version would need a rate limit first.
+    </p>
+  </Fragment>
+</Sheet>
+
+<style>
+  ul {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+  }
+  li {
+    display: flex;
+    justify-content: space-between;
+  }
+  .muted,
+  .caveat {
+    color: var(--muted);
+  }
+  .question {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.25;
+  }
+  .foot {
+    margin-top: auto;
+  }
+  .flow {
+    display: grid;
+    gap: 4px;
+    margin-top: 18px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .results {
+    margin-top: 18px;
+  }
+  .caveat {
+    font-size: 16px;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+    margin: auto 0;
+  }
+  dt {
+    color: var(--muted);
+    font-size: 11px;
+  }
+  dd {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+  }
+  @media (min-width: 760px) {
+    /* Under "status", where the second branch starts. */
+    .flow :last-child {
+      margin-left: 28ch;
+    }
+    .caveat {
+      font-size: 14px;
+    }
+  }
+</style>

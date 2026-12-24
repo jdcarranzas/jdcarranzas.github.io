@@ -1,0 +1,348 @@
+/* Two drawings of the same map. Narrow: two lanes along a line. Wide: the drawing of the canvas, with the reasons beside it. */
+.map-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.map-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+/* The stories share one place, so that changing them never moves the page. */
+.map-stories {
+  display: grid;
+  max-width: 920px;
+  font-size: 22px;
+  line-height: 1.3;
+}
+.map-stories p {
+  grid-area: 1 / 1;
+  margin: 0;
+  visibility: hidden;
+}
+.map-stories .on {
+  visibility: visible;
+}
+@container (max-width: 959.98px) {
+  .map-rows {
+    gap: 8px;
+  }
+  .map-row {
+    display: grid;
+  }
+  .map-row.many {
+    flex: 1 1 180px;
+  }
+  .map-row.many .controls {
+    display: none;
+  }
+  /* Its own arrow leaves room for the longest option. 16 px: iOS zooms the page when a smaller control gets the focus. */
+  .map-row select {
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 19px 0 6px;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    appearance: none;
+    background:
+      linear-gradient(45deg, transparent 50%, var(--ink) 50%) right 9px center / 5px 5px no-repeat,
+      linear-gradient(-45deg, transparent 50%, var(--ink) 50%) right 4px center / 5px 5px no-repeat,
+      var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+  .map-stories {
+    font-size: 16px;
+  }
+}
+.map-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+/* Its texts take one or two lines: changing them must not move the page. */
+#map-hint {
+  min-height: 2lh;
+}
+
+.system-map {
+  position: relative;
+}
+.system-map ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.system-map li {
+  display: contents;
+}
+.system-map .pick {
+  display: block;
+  margin-bottom: 8px;
+}
+.system-map .wide,
+.system-map .drawing {
+  display: none;
+}
+.system-map ul::before {
+  content: '';
+  grid-row: 1 / calc(2 * var(--end));
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 1px;
+  background: var(--muted);
+  opacity: 0.5;
+}
+
+.system-map .piece {
+  display: flex;
+  z-index: 1;
+  grid-row: calc(2 * var(--row) - 1);
+  grid-column: 1 / -1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  margin-bottom: 8px;
+  padding: 0 6px;
+  border: 1px solid var(--muted);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.3;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+.system-map .left {
+  grid-column: 1;
+}
+.system-map .right {
+  grid-column: 2;
+}
+.system-map small {
+  font-size: 11px;
+  opacity: 0.85;
+}
+.system-map .broken {
+  border-style: dashed;
+  color: var(--muted);
+}
+.system-map .open .piece {
+  border-color: var(--ink);
+  background: var(--surface);
+  color: var(--on);
+}
+.system-map .piece.lit {
+  border-color: var(--accent);
+}
+.system-map .piece.here {
+  background: var(--accent);
+  color: var(--onacc);
+}
+.system-map .piece:active {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.system-map .why {
+  display: none;
+  z-index: 1;
+  grid-row: calc(2 * var(--row));
+  grid-column: 1 / -1;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.system-map .open .why {
+  display: grid;
+}
+.system-map .why h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.15;
+}
+.system-map .why p {
+  margin: 0;
+}
+.system-map .why div {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.map-notes {
+  display: grid;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 16px;
+}
+.traveller {
+  position: absolute;
+  z-index: 2;
+  top: -6px;
+  left: -6px;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--accent);
+  pointer-events: none;
+}
+.traveller[hidden] {
+  display: none;
+}
+
+@container (min-width: 960px) {
+  .map-row select {
+    display: none;
+  }
+  .system-map {
+    min-height: 404px;
+    padding-left: 696px;
+  }
+  #map-hint {
+    min-height: 0;
+  }
+  .system-map .wide,
+  .system-map .drawing {
+    display: block;
+  }
+  .system-map .narrow,
+  .system-map ul::before {
+    display: none;
+  }
+  .system-map .pick {
+    margin-bottom: 14px;
+  }
+  .system-map ul {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 372px;
+  }
+  .system-map :is(.piece, .frame, .line, .map-notes > span) {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    box-sizing: border-box;
+    width: var(--w);
+    height: var(--h);
+  }
+  .system-map .piece {
+    min-height: 0;
+    margin: 0;
+    padding: 0 3px;
+  }
+  .system-map .frame {
+    border: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .system-map .frame.dashed {
+    border: 1px dashed var(--muted);
+    background: none;
+  }
+  .system-map .line {
+    background: var(--muted);
+    opacity: 0.5;
+  }
+  /* All the reasons share one place. */
+  .system-map .why,
+  .system-map .open .why {
+    display: flex;
+    grid-area: 1 / 1;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    visibility: hidden;
+  }
+  .system-map .picked .why {
+    visibility: visible;
+  }
+  .system-map .why h2 {
+    font-size: 28px;
+  }
+  .system-map .why div p {
+    font-size: 15px;
+  }
+  .system-map .source {
+    margin-top: auto;
+  }
+  .system-map .open .piece {
+    background: var(--card);
+    color: var(--ink);
+  }
+  .system-map .open .piece.broken {
+    color: var(--muted);
+  }
+  .system-map .picked .piece {
+    border-color: var(--ink);
+    background: var(--surface);
+    color: var(--on);
+  }
+  .system-map .picked .piece.lit {
+    border-color: var(--accent);
+  }
+  .system-map .picked .piece.here,
+  .system-map .open .piece.here {
+    background: var(--accent);
+    color: var(--onacc);
+  }
+}
+@media (hover: hover) {
+  .system-map .piece:hover {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .system-map .piece {
+    transition: none;
+  }
+  #map-play {
+    display: none;
+  }
+}
+/* Every reason, one after the other. */
+@media (scripting: none) {
+  .map-row,
+  .traveller,
+  #map-hint,
+  .system-map .pick {
+    display: none;
+  }
+  .system-map ul::before {
+    display: none;
+  }
+  .system-map ul,
+  .system-map li {
+    display: block;
+  }
+  .system-map .piece {
+    width: 100%;
+  }
+  .system-map .why {
+    display: grid;
+    margin-bottom: 24px;
+    visibility: visible;
+  }
+  @container (min-width: 960px) {
+    .system-map .piece {
+      width: var(--w);
+    }
+  }
+}
