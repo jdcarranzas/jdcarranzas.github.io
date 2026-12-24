@@ -60,6 +60,19 @@ main {
   line-height: 1.02;
 }
 
+.serif {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Section titles: 40 px at desktop width. */
+.heading {
+  margin: 0;
+  font: 400 clamp(1.875rem, 1.6rem + 1.2vw, 2.5rem) / 1.1 var(--serif);
+  letter-spacing: -0.01em;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -118,7 +131,7 @@ main {
   --lift-shadow: var(--ink);
 }
 
-:is(.btn, .card, a.tile):is(:focus-visible, :active) {
+:is(.btn, a.card, a.tile):is(:focus-visible, :active) {
   transform: translate(calc(-1 * var(--lift)), calc(-1 * var(--lift)));
   box-shadow: var(--lift) var(--lift) 0 var(--lift-shadow);
 }
@@ -134,7 +147,7 @@ main {
 }
 
 @media (hover: hover) {
-  :is(.btn, .card, a.tile):hover {
+  :is(.btn, a.card, a.tile):hover {
     transform: translate(calc(-1 * var(--lift)), calc(-1 * var(--lift)));
     box-shadow: var(--lift) var(--lift) 0 var(--lift-shadow);
   }

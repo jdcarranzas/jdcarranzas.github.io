@@ -1,0 +1,26 @@
+{
+  "title": "IncidentOps",
+  "order": 2,
+  "draft": true,
+  "year": 2026,
+  "pillar": "ai",
+  "profile": "service",
+  "repo": null,
+  "description": "Incident reports in plain text go in; severity, component and responsible team come out.",
+  "card": {
+    "tag": "AI · SERVICE",
+    "description": "LangGraph agents, MCP server and RAG over a rule-engine fallback, with a security floor no injected prompt can talk down."
+  },
+  "figure": {
+    "value": "6/6",
+    "label": "injection cases held"
+  },
+  "skills": {
+    "Evals": "Golden sets run in CI, with the baseline as the threshold.",
+    "Agents": "Two LangGraph graphs, with a rule engine to fall back on.",
+    "MCP": "An MCP server over stdio.",
+    "Retrieval": "RAG over PostgreSQL with pgvector.",
+    "CI/CD": "The same shared standard, with no LLM calls in CI.",
+    "Python": "FastAPI, LangGraph and a hexagonal architecture."
+  }
+}

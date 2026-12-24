@@ -1,6 +1,8 @@
 import { globSync, readFileSync } from 'node:fs';
+import { basename } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { findForbidden } from '../../src/lib/forbidden';
+import { projectSchema } from '../../src/lib/projects';
 import { routes } from './routes';
 
 // Safari before 17.5 and Chrome before 123 lack light-dark(), and registered tokens would turn transparent.
@@ -49,3 +51,18 @@ for (const route of routes) {
     }
   });
 }
+
+test('a draft project has no page and its card has no link', async ({ page }) => {
+  const files = globSync('content/projects/*.json');
+  expect(files.length).toBeGreaterThan(0);
+  await page.goto('/');
+  for (const file of files) {
+    const { draft, card, title } = projectSchema.parse(JSON.parse(readFileSync(file, 'utf8')));
+    if (!draft) continue;
+    expect(routes, file).not.toContain(`/projects/${basename(file, '.json')}/`);
+    if (!card) continue;
+    const element = page.locator('.card', { has: page.getByRole('heading', { name: title }) });
+    await expect(element, title).toContainText('page in progress');
+    expect(await element.evaluate((e) => e.localName), title).toBe('div');
+  }
+});

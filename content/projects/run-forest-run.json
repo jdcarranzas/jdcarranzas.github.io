@@ -1,0 +1,15 @@
+{
+  "title": "RunForestRun",
+  "order": 7,
+  "draft": false,
+  "year": 2022,
+  "pillar": "data",
+  "profile": null,
+  "repo": "https://github.com/jdcarranzas/RunForestRun",
+  "description": "Variable selection with random forests and XGBoost, as an R package with a Shiny app.",
+  "card": null,
+  "figure": null,
+  "skills": {
+    "R": "A package and a Shiny app."
+  }
+}

@@ -117,6 +117,26 @@ test('the header is fixed in portrait and scrolls away in landscape', async ({ p
   expect(await position()).toBe('relative');
 });
 
+test('the home opens with its title, its introduction and a button, and the logo after', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  for (const piece of ['h1', 'h1 + p', 'main .btn >> nth=0'])
+    await expect(page.locator(piece), piece).toBeInViewport({ ratio: 1 });
+  const button = (await page.locator('main .btn').first().boundingBox())!;
+  const logo = (await page.getByRole('img', { name: 'JC monogram' }).boundingBox())!;
+  expect(logo.y).toBeGreaterThan(button.y + button.height);
+});
+
+test('the filters leave the list in view', async ({ page }) => {
+  await page.goto('/projects/');
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator('#projects h2').first()).toBeInViewport({ ratio: 1 });
+  for (const button of await page.locator('[data-pillar]:is(button)').all())
+    await expect(button).toBeInViewport({ ratio: 1 });
+});
+
 test('the title of the home is 240 px tall or less', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);

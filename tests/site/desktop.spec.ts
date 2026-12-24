@@ -24,7 +24,10 @@ for (const kind of ['btn', 'btn solid', 'card', 'tile']) {
 
     await piece.hover();
     await expect.poll(() => transform(page, '#piece')).toMatch(LIFTED);
-    const shadow = await piece.evaluate((e) => getComputedStyle(e).boxShadow);
+    const shadow = await piece.evaluate(async (e) => {
+      await Promise.all(e.getAnimations().map((animation) => animation.finished));
+      return getComputedStyle(e).boxShadow;
+    });
     expect(shadow).not.toBe('none');
 
     await page.mouse.move(0, 0);

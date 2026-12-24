@@ -11,12 +11,12 @@ export default defineConfig({
     { name: 'content', testMatch: 'content.spec.ts' },
     ...['Desktop Chrome', 'Desktop Safari'].map((name) => ({
       name,
-      testMatch: 'desktop.spec.ts',
+      testMatch: ['desktop.spec.ts', 'projects.spec.ts'],
       use: devices[name]!,
     })),
     ...Object.entries(phones).map(([browser, phone]) => ({
       name: `${browser}-phone`,
-      testMatch: 'phone.spec.ts',
+      testMatch: ['phone.spec.ts', 'projects.spec.ts'],
       use: { ...phone, viewport: { width: 390, height: 844 } },
     })),
     ...Object.entries(phones).flatMap(([browser, phone]) =>
