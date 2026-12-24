@@ -2,7 +2,7 @@
 
 Sitio estático en Astro, publicado en GitHub Pages. Concepto: "cuaderno de laboratorio", sobrio y con datos medibles de cada proyecto.
 
-**Estado:** WEB-06 terminada: ficha de Siembra Futuro y mapa del sistema, que comparten tres fichas. WEB-14, el logo de puntos, se adelantó. Sigue WEB-07 (`docs/historias/tanda-02.md`). Cómo se trabaja: `docs/historias/README.md`.
+**Estado:** WEB-07 terminada: evals y ocho reglas en la ficha de Siembra Futuro, que queda completa. WEB-14, el logo de puntos, se adelantó. Sigue WEB-08 (`docs/historias/tanda-02.md`). Cómo se trabaja: `docs/historias/README.md`.
 
 ## Reglas
 

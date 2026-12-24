@@ -2,7 +2,9 @@
 import type { CollectionEntry } from 'astro:content';
 import Contract from '../components/Contract.astro';
 import Durations from '../components/Durations.astro';
+import Evals from '../components/Evals.astro';
 import Gates from '../components/Gates.astro';
+import GrowingUp from '../components/GrowingUp.astro';
 import Pipeline from '../components/Pipeline.astro';
 import Stack from '../components/Stack.astro';
 import SystemMap from '../components/SystemMap.astro';
@@ -86,6 +88,8 @@ fed by: 3 test reports, image,
       map={data.map}
       note="paths follow the code · speed is illustrative · AI replies are scripted, no model is called"
     />
+    <Evals />
+    <GrowingUp />
 
     <Tile label="GREEN CHECKS THAT PROVED LITTLE" span={3}>
       <p class="serif question">What would have to break for this test to fail?</p>

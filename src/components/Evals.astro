@@ -1,0 +1,247 @@
+---
+import data from '../data/siembra-futuro.json';
+import { GRADERS, patches, tally, verdict, type Grader } from '../lib/evals';
+import '../styles/evals.css';
+import Controls from './Controls.astro';
+import Tile from './Tile.astro';
+
+const { criteria, opened } = data.evals;
+const graders = Object.entries(GRADERS) as [Grader, string][];
+const planted = patches.filter((patch) => patch.planted).length;
+const about = {
+  'golden dataset':
+    '20 real chores from this repo. The agent sees only the task card, never the hidden tests.',
+  script: 'Compiles, checks boundaries and runs the hidden tests. Repeatable, but blind to intent.',
+  'LLM judge':
+    'Reads intent. A finding counts only if it quotes a line that is really in the patch.',
+  'person, blind': 'Graded 12 cases to check the judge. It ended up checking the person too.',
+};
+---
+
+<Tile label="THE EVALS · CAN WE MERGE WHAT THE AI WRITES?" span={6} live>
+  <Controls slot="aside">
+    <button type="button" class="mono act" id="grade">
+      run the graders
+    </button>
+    <button type="button" class="mono" id="reveal">
+      show the planted {planted}
+    </button>
+  </Controls>
+  <div class="evals" id="evals">
+    <div class="stories serif">
+      <p class="question">
+        AI agents solved {patches.length - planted} real tasks, and we slipped in {planted} patches
+        with a planted defect. Two graders and a person looked for them. Can you tell which ones?
+      </p>
+      <p class="grading">
+        Grading patch <span id="grading">1</span> of {patches.length}…
+      </p>
+      <p class="answer">
+        The script missed two that run perfectly and are still wrong. The judge caught all six. The
+        person approved five of them.
+      </p>
+    </div>
+    <div class="board mono">
+      <div class="names" aria-hidden="true">
+        <span>patch</span>
+        {graders.map(([, name]) => (
+          <span>{name}</span>
+        ))}
+      </div>
+      <dl class="totals">
+        <div class="totals-title">defects caught</div>
+        {graders.map(([grader, name], i) => {
+          const { caught, falseAlarms } = tally(grader);
+          return (
+            <div>
+              <dt>
+                <span class="key" aria-hidden="true">
+                  {graders.map((_, j) => (
+                    <i class:list={{ on: i === j }} />
+                  ))}
+                </span>
+                {name}
+              </dt>
+              <dd>
+                <span class="question">?</span>
+                <span class="answer">
+                  <span>
+                    {caught} of {planted}
+                  </span>
+                  {falseAlarms > 0 && (
+                    <>
+                      <span class="separator">{' · '}</span>
+                      <span>{falseAlarms} false alarm</span>
+                    </>
+                  )}
+                </span>
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+      <ul>
+        {patches.map((patch, i) => (
+          <li class:list={{ picked: i + 1 === opened, planted: patch.planted }}>
+            <button
+              type="button"
+              class="mono patch"
+              aria-pressed={String(i + 1 === opened) as 'true' | 'false'}
+              aria-controls={`patch-${i + 1}`}
+              aria-label={`Patch ${i + 1}, ${patch.task}. ${graders
+                .map(([grader, name]) => `${name}: ${verdict(patch[grader]).words}`)
+                .join(', ')}`}
+            >
+              <span>{i + 1}</span>
+              {graders.map(([grader]) => {
+                const { sign, name } = verdict(patch[grader]);
+                return <i class={name}>{sign}</i>;
+              })}
+            </button>
+            <div class="detail" id={`patch-${i + 1}`}>
+              <div class="what">
+                <span class="mono note">
+                  patch {i + 1}
+                  <span class="answer">
+                    {patch.planted ? ' · planted defect' : ' · solved by an AI agent'}
+                  </span>
+                </span>
+                <h2 class="serif">{patch.task}</h2>
+                <p>{patch.what}</p>
+              </div>
+              <div class="scores">
+                <span class="mono note">judge's scores, 1 to 5</span>
+                <dl>
+                  {criteria.map((criterion, j) => (
+                    <div
+                      style={`--score:${patch.scores[j]}`}
+                      class:list={{ low: patch.scores[j]! < 4 }}
+                    >
+                      <dt>{criterion}</dt>
+                      <dd>{patch.scores[j]}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <span class="mono note">✓ approved · ✕ rejected · a dot: not graded</span>
+  <dl class="about">
+    {Object.entries(about).map(([name, text]) => (
+      <div>
+        <dt class="mono">{name}</dt>
+        <dd>{text}</dd>
+      </div>
+    ))}
+  </dl>
+  <span class="mono note foot">
+    recorded on 12 and 13 Dec 2026 · patches by claude-sonnet-5-5, judge gemini-3.5-flash-lite ·
+    judge and person agreed on 6 of {data.judge.cases}, kappa {data.judge.kappa} · texts translated
+    from Spanish
+  </span>
+</Tile>
+
+<script>
+  import { alone } from '../lib/toys';
+
+  const EVERY = 170;
+  const get = (id: string) => document.getElementById(id)!;
+  const root = get('evals');
+  const grade = get('grade');
+  const reveal = get('reveal');
+  const show = reveal.textContent;
+  const items = [...root.querySelectorAll('li')];
+  const buttons = items.map((item) => item.querySelector('button')!);
+  let graded = items.length;
+  let timer = 0;
+  let onScreen = false;
+
+  function render() {
+    const done = graded === items.length;
+    root.classList.toggle('running', !done);
+    items.forEach((item, i) => item.classList.toggle('pending', i >= graded));
+    get('grading').textContent = String(Math.min(items.length, graded + 1));
+    grade.textContent = timer ? 'pause' : done ? 'run the graders' : 'play';
+    reveal.textContent = root.classList.contains('revealed') ? 'hide the planted' : show;
+  }
+  function pause() {
+    clearInterval(timer);
+    timer = 0;
+    render();
+  }
+  const begin = alone(pause);
+
+  grade.addEventListener('click', () => {
+    if (timer) return pause();
+    begin();
+    if (graded === items.length) graded = 0;
+    root.classList.remove('revealed');
+    timer = window.setInterval(() => {
+      if (!onScreen) return;
+      graded += 1;
+      if (graded === items.length) pause();
+      else render();
+    }, EVERY);
+    render();
+  });
+  reveal.addEventListener('click', () => {
+    graded = items.length;
+    root.classList.toggle('revealed');
+    pause();
+  });
+  buttons.forEach((button, i) =>
+    button.addEventListener('click', () => {
+      items.forEach((item, j) => item.classList.toggle('picked', i === j));
+      buttons.forEach((other, j) => (other.ariaPressed = String(i === j)));
+    }),
+  );
+  new IntersectionObserver((entries) => {
+    onScreen = entries.at(-1)!.isIntersecting;
+  }).observe(root.querySelector('.board')!);
+</script>
+
+<style>
+  dl,
+  dd {
+    margin: 0;
+  }
+  #grade,
+  #reveal {
+    min-width: 142px;
+    padding: 0 8px;
+  }
+  .about {
+    display: grid;
+    gap: 14px 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    line-height: 1.45;
+  }
+  .about dt {
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+  .about dd {
+    color: var(--muted);
+  }
+  @container (min-width: 600px) {
+    .about {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container (min-width: 960px) {
+    .about {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      font-size: 14px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #grade {
+      display: none;
+    }
+  }
+</style>
