@@ -1,0 +1,85 @@
+/* The only file that writes a color. light-dark(light, dark) follows color-scheme, so each value is written once. */
+@property --bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --muted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --surface {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --on {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --line {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --card {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --shadow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --onacc {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: light-dark(#ece9e3, #141414);
+  --ink: light-dark(#1a1a1a, #ece9e3);
+  --muted: light-dark(#55594f, #a3a69c);
+  --surface: light-dark(#5c6456, #3b3b46);
+  --on: light-dark(#f2f0ea, #ece9e3);
+  --accent: light-dark(#2f2bff, #8b88ff);
+  --line: light-dark(#d6d2c9, #2e2e2c);
+  --card: light-dark(#f6f4ef, #1c1c1b);
+  --shadow: light-dark(#1a1a1a, #8b88ff);
+  --onacc: light-dark(#ffffff, #141414);
+  transition-property:
+    --bg, --ink, --muted, --surface, --on, --accent, --line, --card, --shadow, --onacc;
+  transition-duration: 0.45s;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+    transition: none;
+  }
+}

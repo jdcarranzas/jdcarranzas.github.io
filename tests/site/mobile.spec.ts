@@ -8,6 +8,13 @@ for (const route of routes) {
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     expect.soft(width, 'page width (no sideways scroll)').toBeLessThanOrEqual(viewport!.width);
 
+    const cutTitles = await page
+      .locator('h1, h2, h3')
+      .evaluateAll((titles) =>
+        titles.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent),
+      );
+    expect.soft(cutTitles, 'titles wider than their box').toEqual([]);
+
     const smallTargets = await page
       .locator('a[href], button, input, select, textarea, summary, [role="button"], [tabindex="0"]')
       .evaluateAll((elements) =>

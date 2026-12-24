@@ -9,6 +9,15 @@ for (const route of routes) {
     expect(findForbidden(await response.text())).toEqual([]);
   });
 
+  test(`${route} asks nothing from other sites`, async ({ page, baseURL }) => {
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(request.url()));
+    await page.goto(route, { waitUntil: 'networkidle' });
+    expect(requests.filter((url) => !url.startsWith(baseURL!) && !url.startsWith('data:'))).toEqual(
+      [],
+    );
+  });
+
   test(`${route} has no broken internal links`, async ({ page, baseURL }) => {
     await page.goto(route);
     const links = await page
