@@ -1,5 +1,5 @@
 ---
-import Logo from '../components/Logo.astro';
+import DotLogo from '../components/DotLogo.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import timeline from '../data/timeline.json';
 import Base from '../layouts/Base.astro';
@@ -58,9 +58,7 @@ const courses = timeline.studies
     </div>
     <div class="panel mono">
       <span>{['Bogotá, Colombia', PROFILE.status].filter(Boolean).join(' · ')}</span>
-      <div class="mark">
-        <Logo label="JC monogram" />
-      </div>
+      <DotLogo />
       <span>Juan David Carranza-Sánchez</span>
     </div>
   </section>
@@ -173,16 +171,6 @@ const courses = timeline.studies
     background: var(--ink);
     color: var(--bg);
     font-size: 12px;
-  }
-  /* The box and the scale of the canvas of dots (WEB-14). */
-  .mark {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    aspect-ratio: 4 / 3;
-  }
-  .mark :global(svg) {
-    width: 72%;
   }
 
   .head {

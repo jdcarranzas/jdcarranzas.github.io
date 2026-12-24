@@ -10,6 +10,8 @@ Se trabajan por **tandas** de 3 a 8. Una historia = una rama `web-NN-<tema>` = u
 | [03](tanda-03.md) | Pestañas, Home vivo y lanzamiento | WEB-11 a WEB-16 | definida |
 | [Después](backlog.md) | Métricas automáticas, Lab, visitas, dominio | WEB-17 en adelante | ideas |
 
+**Fuera de orden:** WEB-14 (tanda 03) se hizo antes de la tanda 02, por decisión de Juan (2026-12-24). Solo dependía de WEB-03.
+
 ## Cómo se ejecutan
 
 1. Claude Code se abre **dentro** de `portfolio-ui/`. Lee `CLAUDE.md`, este archivo y la tanda.

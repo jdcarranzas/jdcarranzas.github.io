@@ -1,6 +1,6 @@
 # Tanda 03 · Pestañas, Home vivo y lanzamiento
 
-**Estado:** definida (2026-12-24). Se ejecuta al cerrar la tanda 02.
+**Estado:** definida (2026-12-24). Se ejecuta al cerrar la tanda 02, salvo WEB-14, que se adelantó.
 
 **Objetivo de la tanda:** al cerrarla, el sitio está completo, los buscadores lo encuentran y Juan lo puede compartir.
 
@@ -112,17 +112,28 @@ detrás de la tesis.
 **Ruta:** `/` · **Tablero:** `Main`
 
 **Criterios de aceptación**
-- [ ] El logo 05 hecho de puntos que se apartan del puntero y vuelven a su lugar. La `J` y la `C` en el color del texto del panel; el punto, en
+- [x] El logo 05 hecho de puntos que se apartan del puntero y vuelven a su lugar. La `J` y la `C` en el color del texto del panel; el punto, en
       acento.
-- [ ] En reposo no gasta: sin puntero cerca no hay cuadros de animación.
-- [ ] Con `prefers-reduced-motion`, o sin JavaScript, queda el logo quieto de WEB-03.
-- [ ] Al cargar no hay salto: el logo quieto ocupa el mismo lugar y tamaño.
-- [ ] Cambia bien de modo y al redimensionar.
-- [ ] Lighthouse sigue en 95 o más con el perfil móvil.
+- [x] En reposo no gasta: sin puntero cerca no hay cuadros de animación.
+- [x] Con `prefers-reduced-motion`, o sin JavaScript, queda el logo quieto de WEB-03.
+- [x] Al cargar no hay salto: el logo quieto ocupa el mismo lugar y tamaño.
+- [x] Cambia bien de modo y al redimensionar.
+- [x] Lighthouse sigue en 95 o más con el perfil móvil.
 
 *Móvil*
-- [ ] Los puntos se apartan del dedo, y la página se desplaza normal aunque el gesto empiece sobre el logo.
+- [x] Los puntos se apartan del dedo, y la página se desplaza normal aunque el gesto empiece sobre el logo.
 - [ ] La cantidad de puntos baja con el tamaño del panel. Fluido en el teléfono de Juan; si no, menos puntos.
+
+**Notas (2026-12-24):**
+
+- **Casilla abierta:** la cantidad ya baja con el tamaño (2.881 puntos en un teléfono de 390 px, 5.257 en escritorio). Falta que Juan confirme en su
+  teléfono que se ve fluido. Con la CPU frenada 6 veces, Chromium mantuvo 60 cuadros por segundo a 390 px.
+- **Igual al tablero:** se comparó punto por punto con el código de `Main`, en Chromium y WebKit y en seis tamaños. Posición, opacidad, color y
+  movimiento coinciden: diferencia 0.
+- **Dos cambios que no se ven a 60 Hz:** el resorte va a 60 pasos por segundo también en pantallas más rápidas, y con el puntero quieto donde no
+  hay puntos no se piden cuadros.
+- Deslizar en vertical sobre el logo desplaza la página; en horizontal, aparta los puntos. Un toque también los aparta.
+- Al imprimir sale el logo quieto.
 
 **Depende de:** WEB-03.
 
