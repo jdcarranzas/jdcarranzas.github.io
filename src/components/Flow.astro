@@ -1,0 +1,266 @@
+---
+import drawing from '../drawings/loop.svg?raw';
+import {
+  Flow,
+  LAST,
+  ROW,
+  cases,
+  missedAt,
+  misses,
+  rowOf,
+  returnPath,
+  stations,
+  trunk,
+} from '../lib/flow';
+import '../styles/flow.css';
+import Controls from './Controls.astro';
+
+// Two drawings of the same loop. Wide: the one of the canvas, with its strokes. Narrow: a line, like the maps of the projects.
+// Drawn here too: without JavaScript, every case and every station can be read.
+const first = new Flow();
+/** Place of each label on the wide drawing. */
+const PLACES = [
+  [33.45, 14.76],
+  [6.73, 0.95],
+  [50, 0.95],
+  [81.64, 0.95],
+  [93.27, 14.76],
+  [68.71, 14.76],
+];
+const HINTS = {
+  missed: 'not reached',
+  halt: '✕ stopped here',
+  good: '✓ merged',
+  again: 'tries again',
+};
+---
+
+<section class="tile flow" id="flow">
+  <h2 class="serif">Send a change through. Where does it stop?</h2>
+  <Controls>
+    {cases.map(({ name }, i) => (
+      <button
+        type="button"
+        class="mono"
+        data-case={i}
+        aria-pressed={String(i === first.one) as 'true' | 'false'}
+      >
+        {name}
+      </button>
+    ))}
+    <button type="button" class="mono act play" id="flow-play">
+      play
+    </button>
+  </Controls>
+  <div class="drawing" style={`--rows:${stations.length * ROW}px`}>
+    <Fragment set:html={drawing} />
+    <svg class="line" aria-hidden="true">
+      <path d={trunk(LAST)} />
+      <path class="done" id="flow-done" d={trunk(first.station)} />
+      <path class="return" id="flow-way" d={returnPath(first.stop)} />
+      <path class="done" id="flow-back" d={returnPath(first.stop)} />
+    </svg>
+    <i class="traveller" aria-hidden="true"></i>
+    {stations.map(({ name, detail }, i) => (
+      <button
+        type="button"
+        class:list={['mono', 'station', first.stateOf(i)]}
+        data-station={i}
+        style={`--x:${PLACES[i]![0]}%;--y:${PLACES[i]![1]}%;--row:${rowOf(i)}px`}
+        aria-pressed={String(i === first.shown) as 'true' | 'false'}
+      >
+        <i aria-hidden="true" />
+        <span>{name}</span>
+        <span class="hints">
+          <small>{detail}</small>
+          {Object.entries(HINTS).map(([state, hint]) => (
+            <small class={state}>{hint}</small>
+          ))}
+        </span>
+      </button>
+    ))}
+  </div>
+  <div class="pane">
+    <div class="tales serif">
+      {cases.map(({ name, story }, i) => (
+        <p class:list={{ on: i === first.one }} data-tale={`case ${i}`}>
+          <span class="mono name">{name}</span>
+          {story}
+        </p>
+      ))}
+      {stations.map(({ step }, i) => (
+        <p class="live" data-tale={`step ${i}`}>
+          {step}
+        </p>
+      ))}
+      {misses.map(({ one, station }) => (
+        <p class="live miss" data-tale={`miss ${one} ${station}`}>
+          {missedAt(one, station)}
+        </p>
+      ))}
+    </div>
+    <div class="whys">
+      {stations.map(({ name, title, does, misses: escapes }, i) => (
+        <article class:list={{ on: i === first.shown }} data-why={i}>
+          <div>
+            <span class="mono name">{name}</span>
+            <h3 class="serif">{title}</h3>
+          </div>
+          {misses.some(({ station }) => station === i) && (
+            <div class="reasons">
+              {misses
+                .filter(({ station }) => station === i)
+                .map(({ one }) => (
+                  <p data-tale={`miss ${one} ${i}`}>{missedAt(one, i)}</p>
+                ))}
+            </div>
+          )}
+          <p>
+            <span class="mono">what it does</span> {does}
+          </p>
+          <p>
+            <span class="mono">what it misses</span> {escapes}
+          </p>
+        </article>
+      ))}
+      <button type="button" class="mono close" aria-label="close">
+        ✕
+      </button>
+    </div>
+  </div>
+</section>
+<p class="mono flow-note">
+  real changes from my repos, placed on today’s workflow · “planted” means the defect was put there
+  to test the checks
+  <span class="hint">
+    <br />
+    pick a step to go back to it, then press play to go on from there
+  </span>
+</p>
+
+<script>
+  import { Flow, returnPath, returnSpot, topPaint, rowOf, trunk, wallPaint } from '../lib/flow';
+  import { write } from '../lib/toys';
+
+  const toy = document.getElementById('flow')!;
+  const find = <T extends Element = HTMLElement>(selector: string) =>
+    toy.querySelector<T>(selector)!;
+  const all = <T extends Element = HTMLElement>(selector: string) => [
+    ...toy.querySelectorAll<T>(selector),
+  ];
+  const play = find('#flow-play');
+  const chosen = all('[data-case]');
+  const marked = all<HTMLElement | SVGElement>('[data-station]');
+  const buttons = all('.station');
+  const tales = all('[data-tale]');
+  const whys = all('[data-why]');
+  const tops = all<SVGElement>('.sweep:not([data-wall])');
+  const walls = all<SVGElement>('[data-wall]');
+  const dots = all<SVGElement>('.dot');
+  const traveller = find('.traveller');
+  const way = find<SVGPathElement>('#flow-back');
+  const STATES = ['again', 'halt', 'good', 'here', 'seen', 'missed'];
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const flow = new Flow(reduced.matches);
+  /** The first time it is on screen it starts by itself. */
+  let started = false;
+  let onScreen = false;
+  let frame = 0;
+  let last = 0;
+  let timer = 0;
+
+  /** What moves on every frame. */
+  function paint() {
+    const { returning, done, back } = flow;
+    for (const top of tops)
+      top.style.strokeDasharray = `${topPaint(flow, Number(top.dataset['station']))} 9999`;
+    for (const wall of walls)
+      wall.style.strokeDasharray = `${wallPaint(flow, Number(wall.dataset['wall']))} 9999`;
+    const spot = returnSpot(flow);
+    for (const dot of dots) {
+      dot.classList.toggle(
+        'on',
+        spot !== null && spot.under === (dot.dataset['level'] === 'under'),
+      );
+      if (spot) dot.setAttribute('transform', `translate(${spot.x} ${spot.y})`);
+    }
+
+    const rejected = done && flow.stop <= 5;
+    find('.return').classList.toggle('on', rejected);
+    find('#flow-done').setAttribute('d', trunk(Math.max(0, flow.at - 1)));
+    if (rejected)
+      for (const path of all('.return, #flow-back')) path.setAttribute('d', returnPath(flow.stop));
+    const length = way.getTotalLength();
+    const gone = back ? 1 : (returning ?? 0);
+    // A round cap would show even with nothing painted.
+    way.style.visibility = rejected && gone ? 'visible' : 'hidden';
+    way.style.strokeDasharray = `${length * gone} ${length + 9}`;
+    const { x, y } =
+      returning === null ? { x: 14, y: rowOf(flow.at - 1) } : way.getPointAtLength(length * gone);
+    traveller.hidden = reduced.matches || (done && returning === null);
+    traveller.style.transform = `translate(${x}px,${y}px)`;
+
+    for (const one of marked) {
+      const state = flow.stateOf(Number(one.dataset['station']));
+      for (const other of STATES) one.classList.toggle(other, other === state);
+    }
+    const shown = flow.shown;
+    const tale =
+      shown > flow.end ? `miss ${flow.one} ${shown}` : done ? `case ${flow.one}` : `step ${shown}`;
+    buttons.forEach((button, i) => (button.ariaPressed = String(i === shown)));
+    for (const text of tales) text.classList.toggle('on', text.dataset['tale'] === tale);
+    whys.forEach((why, i) => why.classList.toggle('on', i === shown));
+    toy.classList.toggle('open', flow.open !== null);
+    chosen.forEach((button, i) => (button.ariaPressed = String(i === flow.one)));
+    write(play, flow.playing ? 'pause' : 'play');
+  }
+
+  /** Keeps going: the next frame, or the wait until the next step. */
+  function go() {
+    clearTimeout(timer);
+    paint();
+    if (!onScreen) return;
+    if (flow.moves) frame ||= requestAnimationFrame(tick);
+    else if (flow.playing)
+      timer = window.setTimeout(() => {
+        flow.next();
+        go();
+      }, flow.wait);
+  }
+  function tick(now: number) {
+    frame = 0;
+    // A slow device skips frames, and the change keeps its speed.
+    flow.step(last ? Math.min(250, now - last) : 16);
+    last = flow.moves && onScreen ? now : 0;
+    go();
+  }
+  /** Somebody chose: it never starts by itself again. */
+  function act(change: () => void) {
+    started = true;
+    change();
+    go();
+  }
+
+  chosen.forEach((button, i) => button.addEventListener('click', () => act(() => flow.send(i))));
+  play.addEventListener('click', () => act(() => (flow.playing ? flow.pause() : flow.play())));
+  for (const one of marked)
+    one.addEventListener('click', () => {
+      const station = Number(one.dataset['station']);
+      act(() => (flow.open === station ? flow.close() : flow.visit(station)));
+    });
+  find('.close').addEventListener('click', () => {
+    const opener = buttons[flow.shown]!;
+    act(() => flow.close());
+    opener.focus({ preventScroll: true });
+  });
+
+  new IntersectionObserver(
+    (entries) => {
+      onScreen = entries.at(-1)!.isIntersecting;
+      if (onScreen && !started && !reduced.matches) act(() => flow.send(0));
+      else go();
+    },
+    { rootMargin: '-70px 0px -90px' },
+  ).observe(find('.drawing'));
+</script>

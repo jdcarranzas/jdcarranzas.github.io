@@ -1,6 +1,7 @@
 # Tanda 03 · Pestañas, Home vivo y lanzamiento
 
-**Estado:** en curso (2026-12-24). WEB-14 se adelantó. WEB-11, WEB-13 y WEB-12 van en una sola rama y un solo PR, por pedido de Juan.
+**Estado:** en curso (2026-12-24). WEB-14 se adelantó. WEB-11, WEB-13 y WEB-12 van en una sola rama y un solo PR, por pedido de Juan. Faltan WEB-15 y
+WEB-16.
 
 **Objetivo de la tanda:** al cerrarla, el sitio está completo, los buscadores lo encuentran y Juan lo puede compartir.
 
@@ -65,8 +66,8 @@ detrás de la tesis.
 **Ruta:** `/how-i-work-with-ai` · **Tablero:** `HowIWork`
 
 **Criterios de aceptación**
-- [ ] El infinito en 3D, con sus trazos copiados del tablero. No se recalculan ni se usa WebGL.
-- [ ] Un test comprueba dónde se detiene cada caso:
+- [x] El infinito en 3D, con sus trazos copiados del tablero. No se recalculan ni se usa WebGL.
+- [x] Un test comprueba dónde se detiene cada caso:
 
       | Caso | Se detiene en |
       |---|---|
@@ -76,18 +77,29 @@ detrás de la tesis.
       | Una mejora que no lo era | me |
       | Un buen parche | se fusiona |
 
-- [ ] *Play* y *pause*. Se puede tocar cualquier estación: si el cambio no llegó a ella, el texto explica por qué.
-- [ ] Cada estación dice qué hace y qué se le escapa.
-- [ ] Al cambiar de texto no salta el resto de la página, y los textos ocultos no los lee un lector de pantalla.
-- [ ] "Still on paper" se mantiene separado de lo que ya existe.
-- [ ] Las seis prácticas enlazan a la ficha que las demuestra.
+- [x] *Play* y *pause*. Se puede tocar cualquier estación: si el cambio no llegó a ella, el texto explica por qué.
+- [x] Cada estación dice qué hace y qué se le escapa.
+- [x] Al cambiar de texto no salta el resto de la página, y los textos ocultos no los lee un lector de pantalla.
+- [x] "Still on paper" se mantiene separado de lo que ya existe.
+- [x] Las seis prácticas enlazan a la ficha que las demuestra.
 
 *Móvil*
-- [ ] El infinito (900 px en el lienzo) se vuelve una línea vertical de seis estaciones, con el mismo recorrido, los mismos cinco casos y el
+- [x] El infinito (900 px en el lienzo) se vuelve una línea vertical de seis estaciones, con el mismo recorrido, los mismos cinco casos y el
       regreso cuando un cambio se rechaza.
-- [ ] El texto de la estación se abre junto a ella, no al final.
+- [x] El texto de la estación se abre junto a ella, no al final.
 
 **Depende de:** WEB-10, por los enlaces a las fichas.
+
+**Notas (2026-12-24)**
+
+- **Lienzo:** versión `1798091361-7def`. Los trazos, las medidas y los textos se extrajeron de `HowIWork` con un script, que comprobó que cada
+  trazo del dibujo es idéntico (`src/drawings/loop.svg`, `src/data/loop.json`, `src/data/how-i-work.json`).
+- **Teléfono:** los botones, la línea y el texto se ven a la vez a 360 × 704. Por eso el texto se abre justo debajo de la línea, en un espacio
+  reservado, y no entre dos estaciones: ahí movería la línea bajo el dedo. En reposo, ese espacio queda en parte vacío.
+- **Estilo de WEB-06b:** tramo recorrido en acento, × donde se detiene, y en punteado lo que no alcanzó. El regreso al builder va al lado. Del
+  mapa se reutiliza el aspecto, no el componente: aquel cambia de recorrido y este avanza por uno solo.
+- **Cifras:** los aciertos de cada evaluador salen de los datos de Siembra Futuro, y los "32" errores registrados viven ahora en ese archivo.
+- **Movimiento reducido:** cada caso aparece ya en su final y no hay *play*.
 
 ---
 

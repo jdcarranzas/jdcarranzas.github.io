@@ -169,10 +169,10 @@ fed by: 3 test reports, image,
   </Fragment>
   <Fragment slot="s05">
     <p>
-      The log holds 32 real mistakes made by the AI, each with its evidence and fix. The most
-      serious broke the central rule: the explanation endpoint trusted the status sent by the
-      browser, so anyone could turn “upcoming” into “overdue”. An attack with an invented status
-      didn't find it; one with a valid status did.
+      The log holds {data.loggedMistakes} real mistakes made by the AI, each with its evidence and
+      fix. The most serious broke the central rule: the explanation endpoint trusted the status sent
+      by the browser, so anyone could turn “upcoming” into “overdue”. An attack with an invented
+      status didn't find it; one with a valid status did.
     </p>
     <div class="results">
       <Table

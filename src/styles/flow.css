@@ -1,0 +1,480 @@
+/* Two drawings of the same loop. Narrow: a line, with the look of the maps of the projects. Wide: the drawing of the canvas. */
+.flow {
+  position: relative;
+  gap: 8px;
+  margin-top: 32px;
+  container-type: inline-size;
+}
+.flow h2,
+.flow h3,
+.flow p {
+  margin: 0;
+}
+.flow h2 {
+  margin-bottom: 8px;
+  font-size: 26px;
+  line-height: 1.15;
+}
+.flow-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.flow .drawing {
+  position: relative;
+}
+.flow .station {
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.flow .station > i {
+  display: none;
+}
+.flow .hints {
+  display: grid;
+}
+.flow .hints small {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.flow .station:is(.again, .halt, .good, .missed) .hints :first-child {
+  visibility: hidden;
+}
+.flow .hints :first-child,
+.flow .station.again .again,
+.flow .station.halt .halt,
+.flow .station.good .good,
+.flow .station.missed .missed {
+  visibility: visible;
+}
+
+/* All the texts share one place, so that changing them never moves the page. */
+.flow :is(.pane, .tales, .whys, .reasons) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.flow :is(.tales p, .whys article, .reasons p) {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.flow :is(.tales, .whys) > .on {
+  visibility: visible;
+}
+.flow .tales .name {
+  display: none;
+}
+
+@container (max-width: 959.98px) {
+  .flow .drawing {
+    margin-block: -4px;
+  }
+  .flow .controls.controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 8px;
+  }
+  .flow .controls.controls button {
+    padding: 0 2px;
+    line-height: 14px;
+    text-wrap: balance;
+  }
+  .flow .drawing {
+    max-width: 480px;
+    height: var(--rows);
+  }
+  .flow .drawing > svg:not(.line) {
+    display: none;
+  }
+  .flow .line {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .flow .line path {
+    fill: none;
+    stroke: var(--line);
+    stroke-linecap: round;
+    stroke-width: 4;
+  }
+  .flow .line .done {
+    stroke: var(--accent);
+  }
+  .flow .line .return {
+    stroke: var(--muted);
+    stroke-dasharray: 1 8;
+  }
+  .flow .line .return:not(.on),
+  .flow .line #flow-back {
+    visibility: hidden;
+  }
+  .flow .station {
+    position: absolute;
+    top: calc(var(--row) - 22px);
+    right: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 44px;
+    padding: 0 0 0 60px;
+    font-size: 14px;
+    line-height: 18px;
+    text-align: left;
+  }
+  .flow .station small {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 15px;
+  }
+  .flow .station > i {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    display: grid;
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--muted);
+    background: var(--card);
+    font: 600 13px / 1 var(--mono);
+    place-items: center;
+    transform: translate(-50%, -50%);
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .flow .station:is(.seen, .here, .good, .again) > i {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .flow .station.missed > i {
+    border-style: dashed;
+  }
+  .flow .station.halt > i {
+    width: 20px;
+    height: 20px;
+    border-color: var(--ink);
+  }
+  .flow .station.halt > i::before {
+    content: '×';
+  }
+  .flow .station:is(.here, .again, .good) > span:not(.hints) {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .flow .station:is(.halt, .again, .good) small {
+    color: var(--ink);
+  }
+  .flow .station.missed > span {
+    color: var(--muted);
+  }
+  .flow.open .station[aria-pressed='true'] > span:not(.hints) {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .flow .traveller {
+    position: absolute;
+    top: -9px;
+    left: -9px;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 3px solid var(--card);
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+    pointer-events: none;
+  }
+  .flow .traveller[hidden] {
+    display: none;
+  }
+
+  /* The story of the case, or what somebody opened, under the line. */
+  .flow .pane {
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .flow .pane > * {
+    grid-area: 1 / 1;
+  }
+  .flow .tales {
+    font-size: 18px;
+    line-height: 1.3;
+  }
+  .flow .tales .miss,
+  .flow.open .tales p,
+  .flow:not(.open) .whys :is(article, .close) {
+    visibility: hidden;
+  }
+  .flow article {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 13px;
+    line-height: 17px;
+  }
+  .flow article .name {
+    display: none;
+  }
+  .flow article h3 {
+    margin-right: 40px;
+    font-size: 20px;
+    line-height: 25px;
+  }
+  .flow article p > .mono {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .flow article p > .mono::after {
+    content: ' ·';
+  }
+  /* Its room is always there: at the end when there is no reason to give. */
+  .flow .reasons {
+    order: 1;
+    font-size: 14px;
+  }
+  .flow.open article.on .reasons:has(.on) {
+    order: 0;
+  }
+  .flow.open article.on .reasons .on {
+    visibility: visible;
+  }
+  .flow article > p {
+    order: 0;
+  }
+  .flow .close {
+    z-index: 1;
+    grid-area: 1 / 1;
+    align-self: start;
+    justify-self: end;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -10px -8px 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 13px;
+    cursor: pointer;
+  }
+}
+
+@container (min-width: 960px) {
+  .flow h2 {
+    margin: 0 100px 16px 0;
+    font-size: 28px;
+    line-height: 44px;
+  }
+  .flow .controls button {
+    flex: none;
+  }
+  .flow .controls .play {
+    position: absolute;
+    top: 32px;
+    right: 32px;
+  }
+  .flow :is(.line, .traveller, .close, .reasons) {
+    display: none;
+  }
+  .flow .drawing {
+    margin-block: 16px;
+  }
+  .flow .drawing > svg:not(.line) {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .flow [data-station] {
+    --fill: color-mix(in srgb, var(--muted) 34%, var(--card));
+  }
+  .flow .seen {
+    --fill: color-mix(in srgb, var(--accent) 45%, var(--card));
+  }
+  .flow :is(.good, .again) {
+    --fill: var(--accent);
+  }
+  .flow .halt {
+    --fill: var(--ink);
+  }
+  .flow svg [data-station] {
+    cursor: pointer;
+  }
+  .flow .top {
+    fill: var(--fill);
+    transition: fill 0.45s ease;
+  }
+  .flow .wall {
+    fill: color-mix(in srgb, var(--fill) 62%, black);
+    transition: fill 0.45s ease;
+  }
+  [data-theme='light'] .flow .wall.halt {
+    fill: color-mix(in srgb, var(--ink) 68%, var(--card));
+  }
+  .flow .sweep {
+    fill: none;
+    stroke: var(--accent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+  .flow .sweep:not(.side) {
+    stroke-width: 130;
+  }
+  .flow .side {
+    stroke: color-mix(in srgb, var(--accent) 62%, black);
+  }
+  .flow .sweep.here {
+    opacity: 1;
+  }
+  .flow svg :is(.dot, path:not([data-station])) {
+    pointer-events: none;
+  }
+  .flow .dot {
+    fill: var(--accent);
+    stroke: var(--card);
+    stroke-width: 3;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .flow .dot.on {
+    opacity: 1;
+  }
+
+  .flow .station {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 118px;
+    height: 46px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.3;
+    text-align: center;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    transition:
+      color 0.3s ease,
+      background-color 0.3s ease,
+      border-color 0.3s ease;
+  }
+  .flow .station small {
+    font-size: 11px;
+  }
+  .flow .station.seen {
+    border-color: var(--muted);
+  }
+  .flow .station:is(.seen, [aria-pressed='true']) {
+    color: var(--ink);
+  }
+  .flow .station:is(.here, .good, .again) {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--onacc);
+  }
+  .flow .station.halt {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .flow.open .station[aria-pressed='true'] {
+    border-color: var(--ink);
+  }
+
+  .flow .pane {
+    gap: 24px;
+  }
+  .flow .tales {
+    max-width: 1000px;
+    font-size: 26px;
+    line-height: 1.3;
+  }
+  .flow .whys {
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+  }
+  .flow article {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+    font-size: 15px;
+  }
+  .flow article .mono {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .flow article .name {
+    color: var(--accent);
+  }
+  .flow h3 {
+    font-size: 24px;
+    line-height: 1.2;
+  }
+  .flow :is(.tales p, article) {
+    transform: translateY(6px);
+    transition:
+      opacity 0.35s ease,
+      transform 0.45s ease,
+      visibility 0.35s;
+    opacity: 0;
+  }
+  /* The old text leaves before the new one arrives. */
+  .flow :is(.tales p, article).on {
+    transform: none;
+    transition-delay: 0.25s;
+    opacity: 1;
+  }
+}
+@media (min-width: 760px) {
+  .flow.tile {
+    margin-top: 48px;
+    padding: 32px;
+  }
+}
+@media (hover: hover) {
+  .flow .station:hover {
+    border-color: var(--accent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow :is(.station, .station > i, .top, .wall, .sweep, .dot, .tales p, article) {
+    transition: none;
+  }
+  .flow .play {
+    display: none;
+  }
+}
+/* Every case and every station, one after the other. */
+@media (scripting: none) {
+  .flow-note .hint,
+  .flow.flow.flow :is(.controls, .traveller, .close, .reasons, .tales .live) {
+    display: none;
+  }
+  .flow :is(.pane, .tales, .whys) {
+    gap: 20px;
+  }
+  .flow.flow.flow :is(.pane > *, .tales p, article) {
+    grid-area: auto;
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+  }
+  .flow.flow .name {
+    display: block;
+    color: var(--accent);
+    font-size: 12px;
+  }
+}
