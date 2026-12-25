@@ -56,6 +56,7 @@ detrás de la tesis.
   en dos filas de 50. Con 30 semanas, algunos fallidos del tablero eran tan largos que cruzaban el valor verdadero; ahora ninguno lo toca.
 - **Una pantalla:** a 360 × 704 se ven a la vez la curva, el texto, los pesos, los botones y los cuatro sliders. En angosto no se ven los rótulos
   "before looking" y "what happened"; un lector de pantalla sí los oye.
+- **Aprobado por Juan (2026-12-25):** las capturas y el texto "it misses the truth".
 
 ---
 
@@ -100,6 +101,7 @@ detrás de la tesis.
   mapa se reutiliza el aspecto, no el componente: aquel cambia de recorrido y este avanza por uno solo.
 - **Cifras:** los aciertos de cada evaluador salen de los datos de Siembra Futuro, y los "32" errores registrados viven ahora en ese archivo.
 - **Movimiento reducido:** cada caso aparece ya en su final y no hay *play*.
+- **Aprobado por Juan (2026-12-25):** las capturas y la posición del texto, bajo la línea.
 
 ---
 
@@ -143,6 +145,7 @@ detrás de la tesis.
 - **Timeline:** el enlace lleva a `/#timeline`; en el tablero, al comienzo del Home.
 - **Fuente precargada en todo el sitio** (`Base.astro`): Lighthouse midió 0.87 en `/now`, porque Inter llegaba después del primer pintado y movía los
   párrafos (0.253 de desplazamiento). Con la precarga da 1.
+- **Aprobado por Juan (2026-12-25):** las capturas.
 
 ---
 

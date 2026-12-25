@@ -31,9 +31,15 @@ types: (_image "tools")
 test: (_image "tools")
     docker run --rm -v '{{ root }}/reports:/app/reports' {{ image }}-tools pnpm test
 
-# Twice: the site as published, and with the finished drafts, which so pass the gates before they go live.
+# With a draft, twice: the site as published, and with the finished drafts, which so pass the gates before they go live.
+# Without drafts both sites are the same, and once is enough.
+regression:
+    if grep -Eq '"draft": *true' content/projects/*.json; then just _regression-drafts; else just _regression-published; fi
+
+_regression-published: (_site "") (_on "" "pnpm test:site && pnpm lighthouse")
+
 # Lighthouse measures the second one, which has every page.
-regression: (_site "") (_site "-drafts") (_on "" "pnpm test:site") (_on "-drafts" "pnpm test:site && pnpm lighthouse")
+_regression-drafts: (_site "") (_site "-drafts") (_on "" "pnpm test:site") (_on "-drafts" "pnpm test:site && pnpm lighthouse")
 
 _site suffix:
     docker build --quiet --build-arg DRAFTS={{ suffix }} --tag {{ image }}{{ suffix }} . > /dev/null

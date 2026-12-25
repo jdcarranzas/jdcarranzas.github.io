@@ -1,3 +1,4 @@
+import { cpus } from 'node:os';
 import { defineConfig, devices } from '@playwright/test';
 
 const phones = { chromium: devices['Pixel 7'], webkit: devices['iPhone 15'] };
@@ -6,6 +7,9 @@ export default defineConfig({
   testDir: 'tests/site',
   forbidOnly: true,
   timeout: 10_000,
+  // Half of the cores, as Playwright does by default, but never under 4: all the ones of a CI runner.
+  fullyParallel: true,
+  workers: Math.max(4, Math.floor(cpus().length / 2)),
   use: { baseURL: 'http://localhost:8080' },
   projects: [
     { name: 'content', testMatch: 'content.spec.ts' },

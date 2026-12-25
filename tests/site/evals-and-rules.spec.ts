@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { expectOnScreen, scroll, toTop } from './screen';
+import { expectOnScreen, expectStops, scroll, toTop } from './screen';
 
 const SIEMBRA = '/projects/siembra-futuro/';
 const tile = (page: Page, id: string) => page.locator('.tile', { has: page.locator(id) });
@@ -71,10 +71,11 @@ test('the graders run on screen, can be paused, and the map waits', async ({ pag
 
   await button(evals(page), 'play').click();
   await page.locator('#s06').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
-  const away = await pending.count();
-  await page.waitForTimeout(500);
-  await expect(pending, 'off screen').toHaveCount(away);
+  await expectStops(async () => {
+    const before = await pending.count();
+    await page.waitForTimeout(500);
+    return (await pending.count()) !== before;
+  });
   await page.locator('.board').scrollIntoViewIfNeeded();
   await expect(pending).toHaveCount(0, { timeout: 10_000 });
   await expect(button(evals(page), 'run the graders')).toBeVisible();
@@ -109,10 +110,11 @@ test('a life goes by itself, one frame at a time, until 20 years', async ({ page
   expect(apart.places, 'it moves in every frame').toBeGreaterThan(10);
 
   await page.locator('#s06').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
-  const away = await day(page);
-  await page.waitForTimeout(400);
-  expect(await day(page), 'off screen').toBe(away);
+  await expectStops(async () => {
+    const before = await day(page);
+    await page.waitForTimeout(400);
+    return (await day(page)) !== before;
+  });
   await page.locator('#life').scrollIntoViewIfNeeded();
   await button(life(page), 'pause').click();
   await page.waitForTimeout(400);

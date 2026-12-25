@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { touchingLabels } from './labels';
-import { expectOnScreen, scroll, toTop } from './screen';
+import { expectOnScreen, expectStops, scroll, toTop } from './screen';
 
 const tile = (page: Page, id: string) => page.locator('.tile', { has: page.locator(id) });
 const button = (page: Page, id: string, name: string) =>
@@ -117,8 +117,7 @@ test('the network moves by itself on screen, never with the map, and can be paus
   await expect(network(page, 'pause')).toBeVisible();
   await expect.poll(moves).toBe(true);
   await page.locator('#s06').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
-  expect(await moves(), 'off screen').toBe(false);
+  await expectStops(moves);
   await alone();
   await network(page, 'pause').click();
   await expect(network(page, 'play')).toBeVisible();

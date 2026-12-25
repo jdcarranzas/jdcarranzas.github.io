@@ -14,3 +14,9 @@ export async function expectOnScreen(page: Page, all: Locator[], when: string, s
     expect(y + height, `${when}: ${one}`).toBeLessThanOrEqual(screen);
   }
 }
+
+/** Off screen a toy stops when the browser notices, which takes longer on a busy machine. From then on it stays still. */
+export async function expectStops(moves: () => Promise<boolean>) {
+  await expect.poll(moves, 'off screen').toBe(false);
+  expect(await moves(), 'still off screen').toBe(false);
+}

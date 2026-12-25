@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { touchingLabels } from './labels';
 import { routes } from './routes';
+import { expectStops } from './screen';
 
 const THESIS = '/projects/bayesian-cointegrated-panels/';
 
@@ -56,8 +57,7 @@ test('moves only on screen, and stops with pause or reduced motion', async ({ pa
     return (await drawing(page)) !== before;
   };
   await page.locator('#s06').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
-  expect(await moves(), 'off screen').toBe(false);
+  await expectStops(moves);
   await page.locator('#series').scrollIntoViewIfNeeded();
   await expect.poll(moves, 'on screen').toBe(true);
   await page.getByRole('button', { name: 'pause' }).click();

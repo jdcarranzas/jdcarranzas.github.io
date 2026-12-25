@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PAGES } from './line-pages';
-import { expectOnScreen, scroll, toTop } from './screen';
+import { expectOnScreen, expectStops, scroll, toTop } from './screen';
 
 // The narrow drawing of the map: a line with branches.
 const tile = (page: Page) => page.locator('.tile', { has: page.locator('#system-map') });
@@ -33,8 +33,7 @@ for (const { slug, requests, pieces, long, order, faults } of PAGES)
       };
       await expect.poll(moves, 'on screen').toBe(true);
       await page.locator('#s06').scrollIntoViewIfNeeded();
-      await page.waitForTimeout(300);
-      expect(await moves(), 'off screen').toBe(false);
+      await expectStops(moves);
       await toTop(button(page, requests[0]));
       await button(page, 'pause').click();
       expect(await moves(), 'paused').toBe(false);
