@@ -1,4 +1,5 @@
 ---
+import interUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import '@fontsource-variable/inter/wght.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import '@fontsource-variable/newsreader/opsz.css';
@@ -22,6 +23,8 @@ const { title, description } = Astro.props;
     <meta name="robots" content="noindex" />
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {/* The font of the text: if it arrives after the first paint, the lines break elsewhere and the page jumps. */}
+    <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
     <script is:inline>
       // Before the first paint, so that a reload in light never flashes dark.

@@ -100,23 +100,37 @@ detrás de la tesis.
 **Criterios de aceptación**
 
 *Now*
-- [ ] El contenido vive en un solo archivo Markdown, con su fecha. Actualizarlo cada mes no exige tocar una plantilla.
-- [ ] La fecha visible sale de ese archivo, no del build.
+- [x] El contenido vive en un solo archivo Markdown, con su fecha. Actualizarlo cada mes no exige tocar una plantilla.
+- [x] La fecha visible sale de ese archivo, no del build.
 
 *About*
-- [ ] Historia, datos, contacto y enlace al timeline. CV y LinkedIn aparecen solo si existen.
-- [ ] Grafo de 8 gustos, 6 proyectos y 23 enlaces. Al elegir un nodo se resaltan sus vecinos y aparece su texto con enlaces a las fichas.
-- [ ] El grafo se recorre con teclado y tiene una versión en lista para lectores de pantalla y sin JavaScript.
+- [x] Historia, datos, contacto y enlace al timeline. CV y LinkedIn aparecen solo si existen.
+- [x] Grafo de 8 gustos, 6 proyectos y 23 enlaces. Al elegir un nodo se resaltan sus vecinos y aparece su texto con enlaces a las fichas.
+- [x] El grafo se recorre con teclado y tiene una versión en lista para lectores de pantalla y sin JavaScript.
 
 *Spotify, en las dos*
-- [ ] Hasta pulsar el botón hay 0 peticiones a Spotify, y una prueba lo comprueba. Al pulsarlo se abre el reproductor; al cerrarlo se quita.
+- [x] Hasta pulsar el botón hay 0 peticiones a Spotify, y una prueba lo comprueba. Al pulsarlo se abre el reproductor; al cerrarlo se quita.
 
 *Móvil*
-- [ ] El grafo (680 px en el lienzo, con hover) responde al toque y cabe a 360 px con nodos de 44 px. Si no se lee, se usa la lista: elegir un gusto
+- [x] El grafo (680 px en el lienzo, con hover) responde al toque y cabe a 360 px con nodos de 44 px. Si no se lee, se usa la lista: elegir un gusto
       muestra sus proyectos.
-- [ ] El correo y los enlaces se tocan sin acercar la pantalla.
+- [x] El correo y los enlaces se tocan sin acercar la pantalla.
 
 **Depende de:** WEB-10, por los enlaces a las fichas.
+
+**Notas (2026-12-24)**
+
+- **Lienzo:** versión `1798091361-7def`. Los 8 gustos, 6 proyectos, 23 enlaces y las posiciones se extrajeron del tablero con un script y viven en
+  `src/data/likes.json`.
+- **Now:** todo el texto está en `content/now.md`. Para actualizarlo se cambian ese archivo y su `updated`; sin fecha válida, el build falla.
+- **Grafo en el teléfono:** se lee, así que no se usó la lista. Va en dos columnas con nodos de 44 px. A 360 × 704 se ven a la vez el grafo, el texto
+  y los enlaces. En el computador es el dibujo del tablero.
+- **Spotify:** el espacio del reproductor está reservado desde el principio, para que abrirlo no mueva la página; por eso la tarjeta es más alta que
+  en el tablero.
+- **Contacto:** el CV sigue oculto (`cv: null`). LinkedIn aparece porque su dirección ya está en `lib/profile.ts`.
+- **Timeline:** el enlace lleva a `/#timeline`; en el tablero, al comienzo del Home.
+- **Fuente precargada en todo el sitio** (`Base.astro`): Lighthouse midió 0.87 en `/now`, porque Inter llegaba después del primer pintado y movía los
+  párrafos (0.253 de desplazamiento). Con la precarga da 1.
 
 ---
 

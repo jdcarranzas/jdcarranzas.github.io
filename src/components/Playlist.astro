@@ -1,0 +1,105 @@
+---
+// Nothing is asked from Spotify until somebody presses the button.
+interface Props {
+  /** Height of the player: Spotify draws a compact one at 152 px and a list at 352. */
+  height: 152 | 352;
+}
+const { height } = Astro.props;
+const PLAYLIST = 'playlist/0izJEQPgDCFSmh9QYuuD12';
+---
+
+<div class="playlist" style={`--player:${height}px`} data-embed={PLAYLIST}>
+  <div class="stage">
+    <div class="about">
+      <span class="serif">just 4 fun</span>
+      <span class="mono">Nothing loads from Spotify until you ask for it.</span>
+    </div>
+  </div>
+  <div class="actions">
+    <button type="button" class="btn">
+      Load the player
+    </button>
+    <a class="btn" href={`https://open.spotify.com/${PLAYLIST}`}>
+      Open in Spotify ↗
+    </a>
+  </div>
+</div>
+
+<script>
+  const card = document.querySelector<HTMLElement>('.playlist')!;
+  const button = card.querySelector('button')!;
+  const about = card.querySelector<HTMLElement>('.about')!;
+  button.addEventListener('click', () => {
+    const open = card.querySelector('iframe');
+    if (open) open.remove();
+    else {
+      const player = document.createElement('iframe');
+      player.src = `https://open.spotify.com/embed/${card.dataset['embed']}`;
+      player.title = 'Spotify player: just 4 fun';
+      player.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+      card.querySelector('.stage')!.append(player);
+    }
+    about.hidden = !open;
+    button.textContent = open ? 'Load the player' : 'Close';
+  });
+</script>
+
+<style>
+  .playlist {
+    display: grid;
+    gap: 16px;
+    box-sizing: border-box;
+    padding: 20px;
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+  /* It has the height of the player from the start, so that opening it moves nothing. */
+  .stage {
+    height: var(--player);
+  }
+  .about:not([hidden]) {
+    display: grid;
+    gap: 4px;
+  }
+  .about .serif {
+    font-size: 24px;
+    line-height: 1.2;
+  }
+  .about .mono {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .stage :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    /* The corners of Spotify's own card: without it they are white in dark. */
+    border-radius: 12px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .actions .btn {
+    padding: 0 14px;
+  }
+  /* As wide as its longest text: when it says "Close" nothing moves. */
+  button {
+    justify-content: center;
+    min-width: 142px;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    cursor: pointer;
+  }
+  @media (scripting: none) {
+    .stage {
+      height: auto;
+    }
+    button {
+      display: none;
+    }
+  }
+</style>
