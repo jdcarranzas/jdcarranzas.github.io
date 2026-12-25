@@ -33,7 +33,7 @@ export default defineConfig({
         'sheet.spec.ts',
         'logo.spec.ts',
         'drills.spec.ts',
-        'system-map.spec.ts',
+        'line-map.spec.ts',
         'evals-and-rules.spec.ts',
         'journey.spec.ts',
         'triage.spec.ts',

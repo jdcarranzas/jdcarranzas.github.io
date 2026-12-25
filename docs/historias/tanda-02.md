@@ -1,10 +1,10 @@
 # Tanda 02 · Las otras cinco fichas
 
-**Estado:** en curso. WEB-05 a WEB-09 terminadas (2026-12-24).
+**Estado:** en curso. WEB-05 a WEB-09 y WEB-06b terminadas (2026-12-24).
 
 **Objetivo de la tanda:** al cerrarla, los seis proyectos tienen su ficha publicada y las cards del Home enlazan todas.
 
-Orden: WEB-05 → WEB-06 → WEB-07 → WEB-08 → WEB-09 → WEB-10. Las piezas compartidas nacen en WEB-05 y WEB-06; de ahí en adelante se reutilizan.
+Orden: WEB-05 → WEB-06 → WEB-07 → WEB-08 → WEB-09 → WEB-06b → WEB-10. Las piezas compartidas nacen en WEB-05 y WEB-06; de ahí en adelante se reutilizan.
 
 ## Criterios comunes a las seis historias
 
@@ -124,12 +124,68 @@ que la cifra se pueda rastrear; no frena esta historia.
 - **Para WEB-08 y WEB-10:** `SystemMap` recibe `map`, que vive en `src/data/<slug>.json`; el tipo está en `lib/system-map.ts`. `box` es el lugar en el
   dibujo ancho y `cell`, la fila y el lado en el teléfono. Los botones son filas de opciones; el recorrido es el primer `scenario` que
   coincide con lo elegido. El test revisa todos los mapas que haya en `src/data`.
+- **El dibujo angosto cambió en WEB-06b:** lo que sigue sobre el teléfono, `cell` y el selector nativo ya no aplica.
 - **Dos dibujos:** el ancho aparece cuando el mosaico tiene 960 px o más; por debajo, el vertical, sin desplazamiento lateral. Allí toda fila
   con más de dos opciones es un selector nativo, y el relato va entre los controles y el mapa, con alto fijo: a 390 × 844 se ven a la vez las
   opciones, el relato y el recorrido (pedido de Juan en el PR #9).
 - **Punto:** en el teléfono espera a que se vea la primera pieza. Si el recorrido no cabe, sale de la pantalla y la página no se mueve.
 - **Cambios frente al tablero:** hay botón de pausa; la base de datos son dos botones, *up* y *down*; tocar una pieza también detiene la rotación.
 - **Diagrama de §03:** el tablero lo dibuja con caracteres; aquí son dos renglones, como en Keycloak, para que quepa en el teléfono.
+
+---
+
+## WEB-06b · El mapa del sistema en el teléfono
+
+**Como** curioso que llega desde el teléfono, **quiero** seguir una petición por una línea y dañar una pieza ahí mismo, **para** entender el
+sistema sin buscar controles ni desplazarme.
+
+**Páginas:** Siembra Futuro y Journey Analytics · **Diseño:** `.diseno/mapa-telefono.html`, prototipo aprobado por Juan. Se copian su aspecto y su
+comportamiento, no su código.
+
+**Criterios de aceptación**
+
+*Dibujo*
+- [x] Una línea vertical con el recorrido elegido. Las consultas a otra pieza son ramales: el punto va y vuelve.
+- [x] El tramo recorrido se pinta en acento y el punto nunca tapa un texto.
+- [x] Solo cambia el dibujo angosto. Desde 960 px todo queda igual, y se comprueba comparando capturas de antes y después.
+
+*Uso*
+- [x] Las tres opciones van arriba. No hay lista "what if…": cada pieza que puede fallar tiene *break* / *fix* en su estación.
+- [x] Si una pieza tiene varias fallas, salen como opciones encima del relato.
+- [x] Al tocar una estación, su porqué reemplaza al relato; al cerrarlo, el relato vuelve.
+- [x] Las piezas fuera del recorrido van en "not on this path" y también se pueden tocar.
+
+*Datos*
+- [x] Recorridos y textos cortos viven en `src/data/<slug>.json`, dentro de `map`, sin repetir nombres, relatos ni porqués. WEB-10 usa el
+      componente solo con datos.
+- [x] Un test comprueba que cada recorrido angosto usa piezas que existen, que sigue el orden del ancho y que toda falla se puede activar y quitar.
+
+*Pantalla y acceso*
+- [x] A 390 × 844 se ven a la vez las opciones, toda la línea y el relato. A 360 × 704, el teléfono de Juan, las opciones, toda la línea y al menos
+      el comienzo del relato.
+- [x] Al tocar, la página no salta.
+- [x] Zonas táctiles de 44 px. Todo se puede usar con teclado, y el foco no se pierde al dañar o arreglar una pieza.
+- [x] Con `prefers-reduced-motion` no hay punto y el camino ya está pintado.
+- [x] Sin JavaScript se ven el primer recorrido pintado, su relato y todos los porqués.
+- [x] *Pause* resiste una pulsación de 400 ms en WebKit.
+
+**Fuera de alcance:** el dibujo ancho y WEB-10. **Depende de:** WEB-06 y WEB-08.
+
+**Notas**
+
+- **Falta** que Juan apruebe las capturas del PR y lo pruebe en su teléfono.
+- **Datos, para WEB-10:** cada `scenario` gana `stations`, el recorrido angosto. Una estación es el id de una pieza, o un objeto con `detail`, con
+  `branch` si es una consulta, o con varias piezas en `piece`. `short` acorta el nombre o el detalle de una pieza en la línea, y `at`, en una opción,
+  dice qué pieza falla. Lo demás se calcula en `lib/line-map.ts`. `cell` desapareció. Caben nueve estaciones de 44 px; un test lo exige.
+- **"check every number":** *explore*, *friction* y *paths* van juntas en una estación y *page loads* queda en "not on this path", como en el
+  prototipo. Así las diez piezas caben en nueve estaciones. Vale también para sus dos fallas. El test declara esa omisión; cualquier otra lo
+  hace fallar.
+- **Orden del ancho:** la línea puede terminar volviendo a la primera pieza (*regression*) aunque el ancho no lo dibuje, y muestra la pieza
+  que no se llama (*Gemini* sin clave) con borde punteado.
+- **Cambios frente al prototipo:** el porqué conserva su fuente ("written down in…") y debajo del mapa siguen las notas y el pie, que son
+  parte de la ficha. Todos los relatos y porqués reservan el mismo alto, para que nada se mueva. Al recibir el foco, el mapa deja de rotar.
+- **Texto de 13 y 14 px en los porqués**, como en el prototipo aprobado; la regla general pide 16.
+- **Ancho sin cambios:** 80 capturas a 1100 y 1280 px, en claro y en oscuro, idénticas píxel a píxel a las de `main`.
 
 ---
 

@@ -6,7 +6,7 @@ Se trabajan por **tandas** de 3 a 8. Una historia = una rama `web-NN-<tema>` = u
 | Tanda | Tema | Historias | Estado |
 |---|---|---|---|
 | [01](tanda-01.md) | Sitio publicado de punta a punta, con una ficha | WEB-01 a WEB-04 | lista para ejecutar |
-| [02](tanda-02.md) | Las otras cinco fichas | WEB-05 a WEB-10 | en curso: WEB-05 a WEB-09 terminadas |
+| [02](tanda-02.md) | Las otras cinco fichas | WEB-05 a WEB-10, y WEB-06b | en curso: falta WEB-10 |
 | [03](tanda-03.md) | Pestañas, Home vivo y lanzamiento | WEB-11 a WEB-16 | definida |
 | [Después](backlog.md) | Métricas automáticas, Lab, visitas, dominio | WEB-17 en adelante | ideas |
 

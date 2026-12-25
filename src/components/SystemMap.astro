@@ -2,6 +2,7 @@
 import { brokenBy, pieceOf, scenarioOf, type SystemMap } from '../lib/system-map';
 import '../styles/system-map.css';
 import Controls from './Controls.astro';
+import SystemLine from './SystemLine.astro';
 import Tile from './Tile.astro';
 
 interface Props {
@@ -17,11 +18,6 @@ const [requests, ...others] = map.rows;
 const first = scenarioOf(map, map.start);
 const broken = brokenBy(map, map.start);
 const lit = new Set(map.scenarios[first]!.route.map((step) => pieceOf(map, step)));
-// Last row that a request visits: the line of the narrow drawing ends there.
-const visited = map.scenarios.flatMap(({ route }) => route.map((step) => pieceOf(map, step)));
-const end = Math.max(
-  ...map.pieces.flatMap(({ id, cell }) => (visited.includes(id) ? Number(cell[0]) : [])),
-);
 /** Only the wide drawing uses it. */
 const place = (box: number[]) =>
   ['--x', '--y', '--w', '--h']
@@ -46,36 +42,23 @@ const forScript = JSON.stringify({
     {requests!.options.map(({ value, name }) => (
       <button
         type="button"
-        class="mono"
         data-key={requests!.key}
         data-value={value}
         aria-pressed={String(start[requests!.key] === value) as 'true' | 'false'}
+        class:list={['mono', { first: start[requests!.key] === value }]}
       >
         {name}
       </button>
     ))}
+    <span class="mono map-tip">tap a piece, or break one</span>
     <button type="button" class="mono act play" id="map-play">
       pause
     </button>
   </Controls>
   <div class="map-rows">
     {others.map((row) => (
-      <div
-        class:list={['map-row', { many: row.options.length > 2 }]}
-        role="group"
-        aria-label={row.label}
-      >
+      <div class="map-row" role="group" aria-label={row.label}>
         <span class="mono note">{row.label}</span>
-        {/* On the narrow drawing it takes the place of the buttons, so that the story and the map fit too. */}
-        {row.options.length > 2 && (
-          <select data-row={row.key} aria-label={row.label}>
-            {row.options.map(({ value, name }) => (
-              <option {value} selected={start[row.key] === value}>
-                {name}
-              </option>
-            ))}
-          </select>
-        )}
         <Controls>
           {row.options.map(({ value, name }) => (
             <button
@@ -106,24 +89,22 @@ const forScript = JSON.stringify({
         <i class="line" style={place(line)} />
       ))}
     </div>
-    <span class="mono note pick">
-      <span class="wide">why it's built this way · pick a piece</span>
-      <span class="narrow">pick a piece to see why it's built this way</span>
-    </span>
-    <ul style={`--end:${end}`}>
-      {pieces.map(({ id, name, detail, box, cell: [row, side], why }) => (
+    <span class="mono note pick">why it's built this way · pick a piece</span>
+    <SystemLine {map} {first} />
+    <ul>
+      {pieces.map(({ id, name, detail, box, why }) => (
         <li class:list={{ picked: id === opened }}>
           <button
             type="button"
             id={`piece-${id}`}
-            class:list={['mono', 'piece', side, { lit: lit.has(id), broken: broken.has(id) }]}
-            style={`${place(box)};--row:${row}`}
+            class:list={['mono', 'piece', { lit: lit.has(id), broken: broken.has(id) }]}
+            style={place(box)}
             aria-controls={`why-${id}`}
           >
             <span>{name}</span>
             {detail && <small>{broken.get(id) ?? detail}</small>}
           </button>
-          <div class="why" id={`why-${id}`} style={`--row:${row}`}>
+          <div class="why" id={`why-${id}`}>
             <h2 class="serif">{why.title}</h2>
             <p>{why.text}</p>
             <div>
@@ -139,6 +120,9 @@ const forScript = JSON.stringify({
         </li>
       ))}
     </ul>
+    <button type="button" class="mono close" aria-label="close">
+      ✕
+    </button>
     <div class="map-notes mono">
       {map.notes.map(({ box, text, about }) => (
         <span style={place(box)}>
@@ -157,13 +141,14 @@ const forScript = JSON.stringify({
 </Tile>
 
 <script>
+  import { Ride, press } from '../lib/line-map';
   import {
     Trip,
     brokenBy,
-    narrowStops,
     pieceOf,
     scenarioOf,
     wideStops,
+    type Choice,
     type SystemMap,
   } from '../lib/system-map';
   import { alone, write } from '../lib/toys';
@@ -174,15 +159,18 @@ const forScript = JSON.stringify({
   const traveller = drawing.querySelector<HTMLElement>('.traveller')!;
   const play = get('map-play');
   const buttons = [...document.querySelectorAll<HTMLElement>('[data-key]')];
-  const selects = [...document.querySelectorAll<HTMLSelectElement>('[data-row]')];
   const stories = [...document.querySelectorAll('.map-stories p')];
+  const paths = [...drawing.querySelectorAll<HTMLElement>('.path')];
+  const openers = [...drawing.querySelectorAll<HTMLElement>('[data-piece]')];
   const pieces = new Map(map.pieces.map(({ id }) => [id, get(`piece-${id}`)]));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const REST = 3500;
 
   let choice = map.start;
   let turn = 0;
-  let trip: Trip | null = null;
+  /** On its way: along the wide drawing, or down the line of the narrow one. */
+  let trip: Trip | Ride | null = null;
+  let legs: SVGPathElement[] = [];
   /** Somebody chose: it stays there. */
   let held = false;
   let paused = false;
@@ -192,22 +180,35 @@ const forScript = JSON.stringify({
   let timer = 0;
 
   const isWide = () => getComputedStyle(pieces.get(map.opened)!).position === 'absolute';
-  const route = () => map.scenarios[scenarioOf(map, choice)]!.route;
-  const stops = () =>
-    isWide()
-      ? wideStops(map, route())
-      : narrowStops(map, route(), drawing.clientWidth / 2, (id) => {
-          const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = pieces.get(id)!;
-          return [offsetLeft + offsetWidth / 2, offsetTop + offsetHeight / 2];
-        });
-
+  let wide = isWide();
   function enter(id: string) {
     for (const [other, piece] of pieces) piece.classList.toggle('here', other === id);
     pieces.get(id)!.classList.add('lit');
   }
+  function reach(station: number) {
+    paths[scenarioOf(map, choice)]!.querySelectorAll('.stop').forEach((stop, i) => {
+      stop.classList.toggle('now', i === station);
+      if (i === station) stop.classList.add('lit');
+    });
+  }
+  /** Paints what the dot has travelled of the line, and says where it is. */
+  function paint(ride: Ride) {
+    legs.forEach((leg, i) => {
+      const length = leg.getTotalLength();
+      const painted = ride.painted(i);
+      // A round cap would show even with nothing painted.
+      leg.style.visibility = painted ? '' : 'hidden';
+      leg.style.strokeDasharray = `${length * painted} ${length + 9}`;
+    });
+    const leg = legs[ride.leg] ?? legs.at(-1)!;
+    const { x, y } = leg.getPointAtLength(leg.getTotalLength() * ride.at);
+    return [x, y] as const;
+  }
   function place() {
     traveller.hidden = !trip;
-    if (trip) traveller.style.transform = `translate(${trip.at[0]}px,${trip.at[1]}px)`;
+    if (!trip) return;
+    const [x, y] = trip instanceof Ride ? paint(trip) : trip.at;
+    traveller.style.transform = `translate(${x}px,${y}px)`;
   }
   const moves = () => !paused && (trip !== null || !held);
 
@@ -215,11 +216,11 @@ const forScript = JSON.stringify({
   function send() {
     const scenario = scenarioOf(map, choice);
     const broken = brokenBy(map, choice);
-    const path = route();
+    const { route, hold } = map.scenarios[scenario]!;
     stories.forEach((story, i) => story.classList.toggle('on', i === scenario));
     for (const button of buttons)
       button.ariaPressed = String(choice[button.dataset['key']!] === button.dataset['value']);
-    for (const select of selects) select.value = choice[select.dataset['row']!]!;
+    paths.forEach((path, i) => path.classList.toggle('on', i === scenario));
     for (const { id, detail } of map.pieces) {
       const piece = pieces.get(id)!;
       piece.classList.remove('here', 'lit');
@@ -229,10 +230,22 @@ const forScript = JSON.stringify({
     }
     if (reduced.matches) {
       trip = null;
-      for (const step of path) pieces.get(pieceOf(map, step) ?? '')?.classList.add('lit');
+      for (const step of route) pieces.get(pieceOf(map, step) ?? '')?.classList.add('lit');
+    } else if (wide) {
+      trip = new Trip(wideStops(map, route), hold);
+      enter(pieceOf(map, route[0]!)!);
     } else {
-      trip = new Trip(stops(), map.scenarios[scenario]!.hold);
-      enter(pieceOf(map, path[0]!)!);
+      const path = paths[scenario]!;
+      for (const stop of path.querySelectorAll('.stop')) stop.classList.remove('lit');
+      legs = [...path.querySelectorAll<SVGPathElement>('.done')];
+      trip = new Ride(
+        legs.map((leg) => ({
+          to: leg.dataset['to'] === undefined ? undefined : Number(leg.dataset['to']),
+          back: 'back' in leg.dataset,
+          length: leg.getTotalLength(),
+        })),
+      );
+      reach(0);
     }
     place();
     go();
@@ -262,7 +275,12 @@ const forScript = JSON.stringify({
     }
     const seconds = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60);
     last = now;
-    for (const id of trip.step(seconds)) enter(id);
+    if (trip instanceof Ride) {
+      const station = trip.step(seconds);
+      if (station !== undefined) reach(station);
+      // Down the line, what somebody chose is sent again and again.
+      if (trip.done) return held ? send() : next();
+    } else for (const id of trip.step(seconds)) enter(id);
     if (trip.done) {
       trip = null;
       last = 0;
@@ -276,22 +294,23 @@ const forScript = JSON.stringify({
     paused = true;
     go();
   });
-  function choose(key: string, value: string) {
+  function choose(chosen: Choice) {
     begin();
-    const option = map.rows
-      .find((row) => row.key === key)!
-      .options.find((other) => other.value === value)!;
-    choice = { ...choice, ...option.set, [key]: value };
+    choice = chosen;
     held = true;
     paused = false;
+    open(null);
     send();
   }
   for (const button of buttons)
-    button.addEventListener('click', () =>
-      choose(button.dataset['key']!, button.dataset['value']!),
-    );
-  for (const select of selects)
-    select.addEventListener('change', () => choose(select.dataset['row']!, select.value));
+    button.addEventListener('click', () => {
+      const { key, value } = button.dataset as { key: string; value: string };
+      const { set } = map.rows
+        .find((row) => row.key === key)!
+        .options.find((option) => option.value === value)!;
+      // The line has no other rows: a request starts with everything working.
+      choose(wide ? { ...choice, ...set, [key]: value } : press(map, choice, key, value));
+    });
   play.addEventListener('click', () => {
     if (moves()) paused = true;
     else {
@@ -305,31 +324,63 @@ const forScript = JSON.stringify({
     go();
   });
 
-  /** Wide, one reason at a time and beside the map. Narrow, under its row, and nothing above it moves. */
-  function describe() {
-    const shown = isWide() ? 'picked' : 'open';
-    for (const piece of pieces.values())
-      piece.ariaExpanded = String(piece.parentElement!.classList.contains(shown));
+  /** Wide: one reason, beside the map. */
+  function pick(id: string) {
+    for (const [other, piece] of pieces) {
+      piece.parentElement!.classList.toggle('picked', other === id);
+      piece.ariaExpanded = String(other === id);
+    }
   }
-  for (const piece of pieces.values())
+  pick(map.opened);
+  for (const [id, piece] of pieces)
     piece.addEventListener('click', () => {
-      const item = piece.parentElement!;
-      const opens = !item.classList.contains('open');
-      for (const other of pieces.values()) {
-        const { classList } = other.parentElement!;
-        classList.toggle('picked', other === piece);
-        if (other.style.getPropertyValue('--row') === piece.style.getPropertyValue('--row'))
-          classList.toggle('open', other === piece && opens);
-      }
+      pick(id);
       held = true;
-      describe();
       go();
     });
 
+  /** Narrow: the reason takes the place of the story. */
+  function open(id: string | null) {
+    for (const [other, piece] of pieces)
+      piece.parentElement!.classList.toggle('open', other === id);
+    for (const opener of openers) opener.ariaExpanded = String(opener.dataset['piece'] === id);
+  }
+  for (const opener of openers)
+    opener.addEventListener('click', () => {
+      open(opener.ariaExpanded === 'true' ? null : opener.dataset['piece']!);
+      held = true;
+      go();
+    });
+  drawing.querySelector('.close')!.addEventListener('click', () => {
+    const opener = drawing.querySelector<HTMLElement>('.path.on [aria-expanded="true"]');
+    open(null);
+    opener?.focus({ preventScroll: true });
+  });
+  for (const button of drawing.querySelectorAll<HTMLElement>('[data-set]'))
+    button.addEventListener('click', () => {
+      const { set, value } = button.dataset as { set: string; value: string };
+      const focused = document.activeElement === button;
+      choose(press(map, choice, set, value));
+      // The button left with its line: the focus goes to the one that took its place.
+      const piece =
+        button.parentElement!.querySelector<HTMLElement>('[data-piece]')?.dataset['piece'];
+      const same = piece
+        ? `.stop:has([data-piece="${piece}"]) .break`
+        : `.cases [data-value="${value}"]`;
+      if (focused)
+        drawing.querySelector<HTMLElement>(`.path.on ${same}`)?.focus({ preventScroll: true });
+    });
+  // The next request would take away the button that has the focus.
+  drawing.addEventListener('focusin', () => {
+    if (wide || held) return;
+    held = true;
+    go();
+  });
+
   new ResizeObserver(() => {
-    describe();
-    if (trip) trip.stops = stops();
-    place();
+    if (wide === isWide()) return;
+    wide = !wide;
+    send();
   }).observe(drawing);
   // Under the header, and with its first piece in view: nobody misses the start.
   new IntersectionObserver(

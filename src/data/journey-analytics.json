@@ -23,7 +23,6 @@
         "name": "journey.json",
         "detail": "one per journey",
         "box": [0, 38, 136, 56],
-        "cell": [1, "left"],
         "why": {
           "title": "A journey is a file, not code",
           "text": "Pages, goals and funnels are written in JSON. Four very different journeys run on exactly the same engine.",
@@ -37,7 +36,6 @@
         "name": "page loads",
         "detail": "40,000 rows",
         "box": [0, 166, 136, 56],
-        "cell": [1, "right"],
         "why": {
           "title": "Raw visits, problems included",
           "text": "Each row is one page load. Rows that can’t be used are dropped by reason and counted, so nothing disappears in silence.",
@@ -50,8 +48,8 @@
         "id": "builder",
         "name": "builder · steps and sessions",
         "detail": null,
+        "short": { "name": "builder", "detail": "steps and sessions" },
         "box": [192, 48, 280, 36],
-        "cell": [2, "full"],
         "why": {
           "title": "First, agree on what a visit is",
           "text": "Every stage reads the same sessions and the same steps, so no two pages of a report can count visits differently.",
@@ -65,7 +63,6 @@
         "name": "explore",
         "detail": "is it reliable?",
         "box": [192, 100, 132, 52],
-        "cell": [3, "left"],
         "why": {
           "title": "Can we trust the data?",
           "text": "It looks for missing days, sudden peaks and gaps before anyone reads a result.",
@@ -79,7 +76,6 @@
         "name": "friction",
         "detail": "where they stop",
         "box": [340, 100, 132, 52],
-        "cell": [3, "right"],
         "why": {
           "title": "Going back isn’t always a problem",
           "text": "The score is a plain probability: returning to a page already seen. It is only called friction when those visits also end up worse.",
@@ -93,7 +89,6 @@
         "name": "paths",
         "detail": "routes, ranked",
         "box": [192, 168, 132, 52],
-        "cell": [4, "left"],
         "why": {
           "title": "Small lucky routes don’t win",
           "text": "Routes are ranked by the low end of their interval, with a minimum of visits and of people.",
@@ -107,7 +102,6 @@
         "name": "tables",
         "detail": "Parquet",
         "box": [340, 168, 132, 52],
-        "cell": [4, "right"],
         "why": {
           "title": "A folder of tables, not a server",
           "text": "Every result is a Parquet file: easy to move, and easy to compare cell by cell between two runs.",
@@ -121,7 +115,6 @@
         "name": "history",
         "detail": "one per week",
         "box": [192, 236, 132, 52],
-        "cell": [5, "left"],
         "why": {
           "title": "One photo per week",
           "text": "Running the same week again replaces its photo, so history can’t be duplicated by accident.",
@@ -135,7 +128,6 @@
         "name": "reports",
         "detail": "JSON → HTML",
         "box": [340, 236, 132, 52],
-        "cell": [5, "right"],
         "why": {
           "title": "Pages that can be rebuilt",
           "text": "Each page is drawn only from its own JSON, and a check rebuilds it byte for byte. Every number leads back to a table and a column.",
@@ -149,7 +141,6 @@
         "name": "generator",
         "detail": "hides the answers",
         "box": [0, 320, 136, 56],
-        "cell": [6, "left"],
         "why": {
           "title": "Data with the answers inside",
           "text": "The generator hides known errors and effects, always the same ones. No real data from any organization is used.",
@@ -163,7 +154,6 @@
         "name": "second engine",
         "detail": "plain Python",
         "box": [528, 38, 136, 56],
-        "cell": [6, "right"],
         "why": {
           "title": "A second engine, just to disagree",
           "text": "The critical numbers are computed again in plain Python, sometimes with a different method, sharing no code with the engine.",
@@ -177,7 +167,6 @@
         "name": "answer key",
         "detail": "88 hidden things",
         "box": [528, 166, 136, 56],
-        "cell": [7, "left"],
         "why": {
           "title": "The answer key",
           "text": "Every hidden effect has to show up in the results. If one is missed, the change doesn’t pass.",
@@ -191,7 +180,6 @@
         "name": "fingerprints",
         "detail": "one per column",
         "box": [528, 320, 136, 56],
-        "cell": [7, "right"],
         "why": {
           "title": "A fingerprint for every column",
           "text": "A change in the code has to leave every table identical, unless changing it was the point. Then the pull request says which and why.",
@@ -204,8 +192,8 @@
         "id": "ci",
         "name": "regression",
         "detail": "on every change, no services",
+        "short": { "detail": "on every change" },
         "box": [192, 320, 280, 56],
-        "cell": [8, "full"],
         "why": {
           "title": "It fits on a laptop",
           "text": "Polars instead of a cluster, so the same command runs on my machine and on GitHub, with no external services.",
@@ -319,6 +307,7 @@
           {
             "value": "formula",
             "name": "a formula is wrong",
+            "at": "verify",
             "set": {
               "request": "check"
             }
@@ -326,6 +315,7 @@
           {
             "value": "accident",
             "name": "a result changes by accident",
+            "at": "golden",
             "set": {
               "request": "check"
             }
@@ -333,6 +323,7 @@
           {
             "value": "dirty",
             "name": "the data is dirty",
+            "at": "explore",
             "set": {
               "request": "run"
             }
@@ -385,6 +376,15 @@
           "e",
           "verify"
         ],
+        "stations": [
+          "ci",
+          "synth",
+          "builder",
+          { "piece": ["explore", "friction", "paths"] },
+          "tables",
+          { "piece": "verify", "detail": "gets a different number", "branch": true },
+          { "piece": "ci", "detail": "the change stops here" }
+        ],
         "story": "The second engine gets a different number, and the check names the cell where they disagree.",
         "hold": {
           "builder": 0.2,
@@ -415,6 +415,15 @@
           "f",
           "golden"
         ],
+        "stations": [
+          "ci",
+          "synth",
+          "builder",
+          { "piece": ["explore", "friction", "paths"] },
+          "tables",
+          { "piece": "golden", "detail": "one column differs", "branch": true },
+          { "piece": "ci", "detail": "fix it, or explain it" }
+        ],
         "story": "One column no longer matches its fingerprint. Either it’s a mistake, or the pull request has to explain it.",
         "hold": {
           "builder": 0.2,
@@ -444,6 +453,17 @@
           "tables",
           "b",
           "c",
+          "history",
+          "reports"
+        ],
+        "stations": [
+          "config",
+          { "piece": "hits", "branch": true },
+          "builder",
+          { "piece": "explore", "detail": "123 duplicates, one day gone" },
+          "friction",
+          "paths",
+          "tables",
           "history",
           "reports"
         ],
@@ -478,6 +498,17 @@
           "history",
           "reports"
         ],
+        "stations": [
+          "config",
+          { "piece": "hits", "branch": true },
+          "builder",
+          "explore",
+          "friction",
+          "paths",
+          "tables",
+          "history",
+          "reports"
+        ],
         "story": "One command reads about 40,000 page loads, answers four questions and writes every table and page.",
         "hold": {
           "builder": 0.2,
@@ -506,6 +537,17 @@
           "tables",
           "b",
           "c",
+          "history",
+          "reports"
+        ],
+        "stations": [
+          { "piece": "config", "detail": "the only new file" },
+          { "piece": "hits", "branch": true },
+          "builder",
+          "explore",
+          "friction",
+          "paths",
+          "tables",
           "history",
           "reports"
         ],
@@ -543,6 +585,17 @@
           "d",
           "f",
           "golden"
+        ],
+        "stations": [
+          "ci",
+          "synth",
+          "builder",
+          { "piece": ["explore", "friction", "paths"] },
+          "tables",
+          { "piece": "verify", "branch": true },
+          { "piece": "truth", "branch": true },
+          { "piece": "golden", "branch": true },
+          { "piece": "ci", "detail": "all three must agree" }
         ],
         "story": "On every change, four journeys face a second engine, an answer key and the fingerprints of the last approved results.",
         "hold": {

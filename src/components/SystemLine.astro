@@ -1,0 +1,75 @@
+---
+import { HEIGHT, linePaths } from '../lib/line-map';
+import type { SystemMap } from '../lib/system-map';
+
+// The narrow drawing of SystemMap, one per scenario. All of them take their place, so that changing never moves the page.
+interface Props {
+  map: SystemMap;
+  /** Scenario shown at first. */
+  first: number;
+}
+const { map, first } = Astro.props;
+---
+
+{linePaths(map).map(({ story, stops, legs, cases, fault, others }, i) => (
+  <div class:list={['path', { on: i === first }]}>
+    <div class="rail mono" style={`height:${HEIGHT}px`}>
+      <svg aria-hidden="true">
+        {legs.map(({ d, off }) => (
+          <path {d} class:list={{ off }} />
+        ))}
+        {legs.map(({ d, to, back, off }) =>
+          off ? null : <path {d} class="done" data-to={to} data-back={back} />,
+        )}
+      </svg>
+      {stops.map(({ pieces, detail, branch, state, button, y }) => (
+        <div class:list={['stop', state, { branch, lit: state !== 'skip' }]} style={`top:${y}px`}>
+          {pieces.map(({ id, name }) => (
+            <button type="button" data-piece={id} aria-expanded="false" aria-controls={`why-${id}`}>
+              <span>{name}</span>
+              {detail && <small>{detail}</small>}
+            </button>
+          ))}
+          <i aria-hidden="true">{state === 'bad' && '×'}</i>
+          {button && (
+            <button
+              type="button"
+              class:list={['break', { fixes: button.fixes }]}
+              data-set={button.key}
+              data-value={button.value}
+              aria-label={`${button.fixes ? 'fix' : 'break'} ${pieces[0]!.name}`}
+            >
+              <span>{button.fixes ? 'fix' : 'break'}</span>
+            </button>
+          )}
+        </div>
+      ))}
+    </div>
+    <div class="tale">
+      {cases.length > 1 && (
+        <div class="cases" role="group" aria-label={cases[0]!.label}>
+          {cases.map(({ key, value, name }) => (
+            <button
+              type="button"
+              class="mono"
+              data-set={key}
+              data-value={value}
+              aria-pressed={String(value === fault) as 'true' | 'false'}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+      <p class="serif">{story}</p>
+    </div>
+    <div class="others mono">
+      <span>not on this path:</span>
+      {others.map(({ id, name, short }) => (
+        <button type="button" data-piece={id} aria-expanded="false" aria-controls={`why-${id}`}>
+          {short?.name ?? name}
+        </button>
+      ))}
+    </div>
+  </div>
+))}

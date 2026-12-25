@@ -461,7 +461,6 @@
         "name": "Browser",
         "detail": "profiles stay here",
         "box": [0, 38, 136, 56],
-        "cell": [1, "full"],
         "why": {
           "title": "The browser keeps the family",
           "text": "There are no accounts. A child’s birth date is protected data under Law 1581, and what a server never stores, it can’t leak.",
@@ -474,8 +473,8 @@
         "id": "api",
         "name": "HTTP API · 8 endpoints",
         "detail": null,
+        "short": { "name": "HTTP API", "detail": "8 endpoints" },
         "box": [192, 48, 280, 36],
-        "cell": [2, "full"],
         "why": {
           "title": "One language, one repository",
           "text": "Three people and two weeks. TypeScript from the screen to the database meant one set of types and one thing to deploy.",
@@ -489,7 +488,6 @@
         "name": "profile",
         "detail": "checks, forgets",
         "box": [192, 100, 132, 52],
-        "cell": [3, "left"],
         "why": {
           "title": "Check it, use it, forget it",
           "text": "The server takes a birth date, a registered sex and a municipality. A request that also carries a name or an ID number is rejected.",
@@ -503,7 +501,6 @@
         "name": "rules",
         "detail": "pure functions",
         "box": [340, 100, 132, 52],
-        "cell": [3, "right"],
         "why": {
           "title": "Rules, not a prompt",
           "text": "A deadline is a comparison, not an opinion. The same input always gives the same answer, tested with 1,000 random cases for each of 3 properties.",
@@ -517,7 +514,6 @@
         "name": "schools, tuition",
         "detail": "rules too",
         "box": [192, 168, 132, 52],
-        "cell": [4, "left"],
         "why": {
           "title": "Free tuition is a rule too",
           "text": "Three requirements decide it. For the sensitive one, the form asks a single yes or no and never which protected group the family belongs to.",
@@ -531,7 +527,6 @@
         "name": "explainer",
         "detail": "the only AI",
         "box": [340, 168, 132, 52],
-        "cell": [4, "right"],
         "why": {
           "title": "AI in one box, behind a check",
           "text": "It is the only module that can call a model. The status arrives frozen, and code looks for the model’s quote in the law, word for word.",
@@ -545,7 +540,6 @@
         "name": "PostgreSQL 16",
         "detail": "one store",
         "box": [192, 320, 132, 56],
-        "cell": [5, "left"],
         "why": {
           "title": "One database for everything",
           "text": "Schools, programs and legal texts share PostgreSQL. It already searches in Spanish, and a few hundred fragments of law don’t need more.",
@@ -559,7 +553,6 @@
         "name": "Gemini Flash",
         "detail": "optional",
         "box": [528, 166, 136, 56],
-        "cell": [5, "right"],
         "why": {
           "title": "A small model, and optional",
           "text": "It only rewrites a paragraph, so a fast and cheap model is enough. Without a key the app still works and shows the official text.",
@@ -573,7 +566,6 @@
         "name": "event bus · logs",
         "detail": null,
         "box": [340, 232, 132, 28],
-        "cell": [6, "left"],
         "why": {
           "title": "Modules that call, not services that talk",
           "text": "Modules call each other in the same process, with no network in between. A linter guards their borders, and events only feed the logs.",
@@ -587,7 +579,6 @@
         "name": "migrate, seed",
         "detail": "runs once",
         "box": [340, 320, 132, 56],
-        "cell": [6, "right"],
         "why": {
           "title": "Data that ships with the code",
           "text": "Government portals are slow and go down. A versioned copy is cleaned once and loaded before the app starts, so one command brings it all up.",
@@ -601,7 +592,6 @@
         "name": "CI, 10 jobs",
         "detail": "builds the image",
         "box": [0, 320, 136, 56],
-        "cell": [7, "full"],
         "why": {
           "title": "One command, the same everywhere",
           "text": "Everything runs in containers with pinned versions. The final image has no npm, which cut its fixable high-severity vulnerabilities from 25 to 3.",
@@ -700,6 +690,7 @@
           {
             "value": "changes",
             "name": "changes one word",
+            "at": "gemini",
             "set": {
               "request": "explain",
               "database": "up"
@@ -708,6 +699,7 @@
           {
             "value": "slow",
             "name": "takes over 3 s",
+            "at": "gemini",
             "set": {
               "request": "explain",
               "database": "up"
@@ -716,6 +708,7 @@
           {
             "value": "no-key",
             "name": "has no key",
+            "at": "gemini",
             "set": {
               "request": "explain",
               "database": "up"
@@ -738,6 +731,7 @@
           {
             "value": "down",
             "name": "down",
+            "at": "db",
             "breaks": {
               "piece": "db",
               "detail": "✕ down"
@@ -786,6 +780,13 @@
           "api",
           "browser"
         ],
+        "stations": [
+          "browser",
+          "api",
+          "profile",
+          { "piece": "db", "detail": "down", "branch": true },
+          { "piece": "browser", "detail": "an error" }
+        ],
         "story": "The rules don’t need the database, but checking the municipality does. So with PostgreSQL down, every request ends in an error. It is the one piece the app can’t live without."
       },
       {
@@ -808,6 +809,14 @@
           "a",
           "api",
           "browser"
+        ],
+        "stations": [
+          "browser",
+          "api",
+          "profile",
+          { "piece": "db", "detail": "is the town real?", "branch": true },
+          "rules",
+          { "piece": "browser", "detail": "gets the timeline" }
         ],
         "story": "The timeline never goes near the AI. It checks the municipality, applies the rules and answers: 95% of requests took about 4 ms or less."
       },
@@ -833,6 +842,15 @@
           "d",
           "api",
           "browser"
+        ],
+        "stations": [
+          "browser",
+          "api",
+          "profile",
+          { "piece": "db", "detail": "is the town real?", "branch": true },
+          "schools",
+          { "piece": "db", "detail": "our copy of the exam data", "branch": true },
+          { "piece": "browser", "detail": "gets the schools" }
         ],
         "story": "Schools come from our own copy of the exam data, so a government portal that is down can’t slow this page."
       },
@@ -871,6 +889,17 @@
         "hold": {
           "gemini": 0.6
         },
+        "stations": [
+          "browser",
+          "api",
+          "profile",
+          { "piece": "db", "detail": "is the town real?", "branch": true },
+          "rules",
+          "explainer",
+          { "piece": "db", "detail": "finds the law", "branch": true },
+          { "piece": "gemini", "detail": "writes a summary", "branch": true },
+          { "piece": "browser", "detail": "status, summary and quote" }
+        ],
         "story": "The model quotes the law and code finds that quote in the official text, so the parent gets the status, a plain summary and the quote."
       },
       {
@@ -908,6 +937,17 @@
         "hold": {
           "gemini": 0.6
         },
+        "stations": [
+          "browser",
+          "api",
+          "profile",
+          { "piece": "db", "detail": "is the town real?", "branch": true },
+          "rules",
+          "explainer",
+          { "piece": "db", "detail": "finds the law", "branch": true },
+          { "piece": "gemini", "detail": "changed one word", "branch": true },
+          { "piece": "browser", "detail": "the real text, no summary" }
+        ],
         "story": "The law says identity cards start at seven; the model wrote “eight”. The quote isn’t in the text, so the summary is thrown away and the parent sees the real one."
       },
       {
@@ -945,6 +985,17 @@
         "hold": {
           "gemini": 1.4
         },
+        "stations": [
+          "browser",
+          "api",
+          "profile",
+          { "piece": "db", "detail": "is the town real?", "branch": true },
+          "rules",
+          "explainer",
+          { "piece": "db", "detail": "finds the law", "branch": true },
+          { "piece": "gemini", "detail": "no answer in 3 s", "branch": true },
+          { "piece": "browser", "detail": "status and official text" }
+        ],
         "story": "After 3 seconds the app stops waiting. The parent sees the status and the official text, without a summary."
       },
       {
@@ -976,6 +1027,17 @@
           "d",
           "api",
           "browser"
+        ],
+        "stations": [
+          "browser",
+          "api",
+          "profile",
+          { "piece": "db", "detail": "is the town real?", "branch": true },
+          "rules",
+          "explainer",
+          { "piece": "db", "detail": "finds the law", "branch": true },
+          { "piece": "gemini", "detail": "no key, no call", "branch": true },
+          { "piece": "browser", "detail": "status and official text" }
         ],
         "story": "No key, no call. The parent sees the status and the official text, and nothing is broken."
       }

@@ -15,20 +15,14 @@ const lit = (page: Page) =>
   page
     .locator('.piece.lit')
     .evaluateAll((all) => all.map((e) => e.id.replace('piece-', '')).sort());
-/** What goes wrong: a native menu on the narrow drawing, buttons on the wide one. */
-const breakIt = async (page: Page, name: string) => {
-  const menu = page.getByRole('combobox', { name: 'what if…' });
-  if (await menu.isVisible()) await menu.selectOption(name);
-  else await map(page, name).click();
-};
-
 async function open(page: Page, reducedMotion: 'reduce' | 'no-preference' = 'reduce') {
   await page.emulateMedia({ reducedMotion });
   await page.goto('/projects/journey-analytics/');
   await page.evaluate(() => document.fonts.ready);
 }
 
-test('three requests and three failures, each with its route', async ({ page }) => {
+test('three requests and three failures, each with its route', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the narrow map is in line-map.spec.ts');
   await open(page);
   const engine = ['builder', 'explore', 'friction', 'hits', 'paths', 'tables'];
   const run = [...engine, 'config', 'history', 'reports'].sort();
@@ -38,13 +32,13 @@ test('three requests and three failures, each with its route', async ({ page }) 
   await map(page, 'check every number').click();
   expect(await lit(page)).toEqual([...check, 'golden', 'truth', 'verify'].sort());
 
-  await breakIt(page, 'the data is dirty');
+  await map(page, 'the data is dirty').click();
   expect(await lit(page)).toEqual(run);
   await expect(map(page, 'run a journey')).toHaveAttribute('aria-pressed', 'true');
   await expect(story).toContainText('123 duplicated rows');
-  await breakIt(page, 'a formula is wrong');
+  await map(page, 'a formula is wrong').click();
   expect(await lit(page)).toEqual([...check, 'verify'].sort());
-  await breakIt(page, 'a result changes by accident');
+  await map(page, 'a result changes by accident').click();
   expect(await lit(page)).toEqual([...check, 'golden'].sort());
   await expect(story).toContainText('fingerprint');
   await map(page, 'add a new journey').click();
@@ -231,28 +225,6 @@ test('at 390 × 844, what is tapped and what changes share the screen, and nothi
   test.setTimeout(60_000);
   await open(page);
 
-  await toTop(map(page, 'run a journey'));
-  let top = await scroll(page);
-  const mapTop = (await page.locator('#system-map').boundingBox())!.y;
-  const pieces = await page.locator('.piece').all();
-  expect(pieces).toHaveLength(14);
-  const menu = page.getByRole('combobox', { name: 'what if…' });
-  for (const name of [
-    'add a new journey',
-    'check every number',
-    'a formula is wrong',
-    'a result changes by accident',
-    'the data is dirty',
-    'run a journey',
-  ]) {
-    if (/journey$|number/.test(name)) await map(page, name).click();
-    else await menu.selectOption(name);
-    const shown = [map(page, 'run a journey'), menu, page.locator('.map-stories .on'), ...pieces];
-    await expectOnScreen(page, shown, name);
-    expect((await page.locator('#system-map').boundingBox())!.y, name).toBe(mapTop);
-    expect(await scroll(page), name).toBe(top);
-  }
-
   await toTop(page.locator('#network-play'));
   for (const name of ['play', 'reset', 'pause']) {
     await network(page, name).click();
@@ -269,7 +241,7 @@ test('at 390 × 844, what is tapped and what changes share the screen, and nothi
   }
 
   await toTop(page.locator('#answer-key .head'));
-  top = await scroll(page);
+  const top = await scroll(page);
   const bottom = (await page.locator('.details').boundingBox())!.y;
   for (const name of ['homepage', 'articles', 'guide', 'events']) {
     await key(page, name).click();

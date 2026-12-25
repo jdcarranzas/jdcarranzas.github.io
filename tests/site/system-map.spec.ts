@@ -1,17 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
+// The wide drawing. The narrow one has its own tests, in line-map.spec.ts.
+
 const SIEMBRA = '/projects/siembra-futuro/';
 /** Of the map: the page has other toys. */
 const button = (page: Page, name: string) =>
   page
     .locator('.tile', { has: page.locator('#system-map') })
     .getByRole('button', { name, exact: true });
-/** What the AI does: a native menu on the narrow drawing, buttons on the wide one. */
-const pickCase = async (page: Page, name: string) => {
-  const menu = page.getByRole('combobox', { name: 'the AI…' });
-  if (await menu.isVisible()) await menu.selectOption(name);
-  else await button(page, name).click();
-};
 const piece = (page: Page, id: string) => page.locator(`#piece-${id}`);
 const dot = (page: Page) => page.locator('.traveller');
 const position = (page: Page) => dot(page).evaluate((e) => (e as HTMLElement).style.transform);
@@ -110,7 +106,7 @@ test('with reduced motion there is no dot: the whole route is marked', async ({ 
   const story = page.locator('.map-stories .on');
   expect(await lit(page)).toEqual([...base, 'explainer', 'gemini', 'rules'].sort());
 
-  await pickCase(page, 'has no key');
+  await button(page, 'has no key').click();
   expect(await lit(page)).toEqual([...base, 'explainer', 'rules'].sort());
   await expect(piece(page, 'gemini')).toContainText('no key');
   await expect(piece(page, 'gemini')).toHaveClass(/broken/);
@@ -125,7 +121,7 @@ test('with reduced motion there is no dot: the whole route is marked', async ({ 
     expect(await lit(page), request).toEqual(base);
     await expect(story).toContainText('every request ends in an error');
   }
-  await pickCase(page, 'changes one word');
+  await button(page, 'changes one word').click();
   await expect(button(page, 'up'), 'the cases of the AI need the database').toHaveAttribute(
     'aria-pressed',
     'true',
@@ -133,7 +129,7 @@ test('with reduced motion there is no dot: the whole route is marked', async ({ 
   await expect(story).toContainText('thrown away');
 });
 
-test('every piece opens its reason, with its price and its source', async ({ page, isMobile }) => {
+test('every piece opens its reason, with its price and its source', async ({ page }) => {
   await open(page, 'reduce');
   const pieces = await page.locator('.piece').all();
   expect(pieces).toHaveLength(11);
@@ -144,15 +140,15 @@ test('every piece opens its reason, with its price and its source', async ({ pag
     await expect(one).toHaveAttribute('aria-expanded', 'true');
     for (const text of ['instead of', 'the price', 'written down in'])
       await expect(why).toContainText(text);
-    if (!isMobile) await expect(page.locator('.why:visible')).toHaveCount(1);
+    await expect(page.locator('.why:visible')).toHaveCount(1);
   }
 });
 
-test('texts fit in the pieces', async ({ page, isMobile }) => {
+test('texts fit in the pieces', async ({ page }) => {
   await open(page, 'reduce');
   await page.evaluate(() => document.fonts.ready);
-  await pickCase(page, 'has no key');
-  for (const width of isMobile ? [360, 390, 700] : [1040, 1100, 1280]) {
+  await button(page, 'has no key').click();
+  for (const width of [1040, 1100, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     const cut = await page
       .locator('.piece, .map-notes > span')
@@ -169,132 +165,6 @@ test('texts fit in the pieces', async ({ page, isMobile }) => {
       );
     expect(twoLines, `${width} px`).toEqual([]);
   }
-});
-
-test('on a phone, the map is a path that opens in place and never scrolls by itself', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(!isMobile);
-  await open(page, 'reduce');
-  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
-  const before = await height();
-  await button(page, 'schools').click();
-  await button(page, 'down').click();
-  expect(await height(), 'changing the request does not move the page').toBe(before);
-
-  // The reason, right below the row of its piece, and nothing above it moves.
-  await expect(page.locator('.why:visible')).toHaveCount(0);
-  const top = (await piece(page, 'rules').boundingBox())!;
-  await piece(page, 'rules').click();
-  const why = (await page.locator('#why-rules').boundingBox())!;
-  const after = (await piece(page, 'rules').boundingBox())!;
-  expect(why.y - after.y - after.height).toBeLessThan(20);
-  expect(why.y).toBeGreaterThanOrEqual(after.y + after.height);
-  expect((await piece(page, 'schools').boundingBox())!.y).toBeGreaterThan(why.y + why.height);
-  expect(after.height).toBe(top.height);
-  await piece(page, 'profile').click();
-  await expect(page.locator('.why:visible'), 'one per row').toHaveCount(1);
-  await piece(page, 'profile').click();
-  await expect(page.locator('.why:visible')).toHaveCount(0);
-
-  // The request waits until the first piece can be seen.
-  await open(page);
-  await button(page, 'schools').evaluate((e) => {
-    scrollTo(0, e.getBoundingClientRect().top + scrollY - 700);
-  });
-  await button(page, 'schools').click();
-  await page.waitForTimeout(500);
-  const start = await position(page);
-  await page.waitForTimeout(300);
-  expect(await position(page), 'waits').toBe(start);
-});
-
-test('at 390 × 844, options, story and route share the screen, and nothing jumps', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(!isMobile);
-  test.setTimeout(60_000);
-  await open(page);
-  const menu = page.getByRole('combobox', { name: 'the AI…' });
-  await button(page, 'timeline').evaluate((e) => {
-    scrollTo(0, e.getBoundingClientRect().top + scrollY - 80);
-  });
-  const scroll = await page.evaluate(() => scrollY);
-  const mapTop = (await page.locator('#system-map').boundingBox())!.y;
-  const header = (await page.locator('header').first().boundingBox())!;
-
-  const send: [string, () => Promise<unknown>][] = [
-    ['schools', () => button(page, 'schools').click()],
-    ['timeline', () => button(page, 'timeline').click()],
-    ...['changes one word', 'takes over 3 s', 'has no key', 'quotes the law exactly'].map(
-      (name): [string, () => Promise<unknown>] => [name, () => menu.selectOption(name)],
-    ),
-    ['down', () => button(page, 'down').click()],
-  ];
-  for (const [name, choose] of send) {
-    await choose();
-    const shown = [
-      ...['timeline', 'schools', 'explain a procedure', 'up', 'down'].map((option) =>
-        button(page, option),
-      ),
-      menu,
-      page.locator('.map-stories .on'),
-      piece(page, 'browser'),
-      // The last row of the routes.
-      piece(page, 'db'),
-      piece(page, 'gemini'),
-    ];
-    for (const one of shown) {
-      const { y, height } = (await one.boundingBox())!;
-      expect(y, name).toBeGreaterThanOrEqual(header.y + header.height);
-      expect(y + height, name).toBeLessThanOrEqual(844);
-    }
-    expect(await page.evaluate(() => scrollY), name).toBe(scroll);
-    expect((await page.locator('#system-map').boundingBox())!.y, name).toBe(mapTop);
-  }
-  await expect(page.locator('.map-stories .on')).toContainText('every request ends in an error');
-
-  // The longest route, whole.
-  await menu.selectOption('quotes the law exactly');
-  // Every frame of the trip: the lowest and highest places of the dot.
-  const [high, low] = await page.evaluate(
-    () =>
-      new Promise<[number, number]>((resolve) => {
-        const dot = document.querySelector<HTMLElement>('.traveller')!;
-        let [high, low] = [Infinity, 0];
-        const look = () => {
-          if (dot.hidden) return resolve([high, low]);
-          const { top, bottom } = dot.getBoundingClientRect();
-          [high, low] = [Math.min(high, top), Math.max(low, bottom)];
-          requestAnimationFrame(look);
-        };
-        look();
-      }),
-  );
-  expect(high, 'the dot moved').toBeLessThan(low - 100);
-  expect(low, 'the dot stays on screen').toBeLessThanOrEqual(844);
-  expect(await lit(page)).toEqual([
-    'api',
-    'browser',
-    'db',
-    'explainer',
-    'gemini',
-    'profile',
-    'rules',
-  ]);
-  expect(await page.evaluate(() => scrollY)).toBe(scroll);
-
-  const cut = await menu.evaluate((e) => {
-    const { font, letterSpacing, paddingLeft, paddingRight } = getComputedStyle(e);
-    const text = Object.assign(document.createElement('canvas').getContext('2d')!, { font });
-    const room = e.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
-    return [...(e as HTMLSelectElement).options]
-      .map(({ text }) => text)
-      .filter((o) => text.measureText(o).width + o.length * parseFloat(letterSpacing) > room);
-  });
-  expect(cut, 'options that do not fit').toEqual([]);
 });
 
 test.describe('without JavaScript', () => {
