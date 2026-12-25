@@ -1,0 +1,169 @@
+---
+import { triage } from '../data/incidentops.json';
+import { ENGINES, above, filed, lanes, p0Reports, reports, scores } from '../lib/triage';
+import '../styles/triage.css';
+import Controls from './Controls.astro';
+import Tile from './Tile.astro';
+
+const about = {
+  agent: 'LangGraph + Gemini, model on',
+  rules: 'also the answer when the model is down',
+};
+const places = { agent: filed('agent'), rules: filed('rules') };
+const over = { agent: above('agent'), rules: above('rules') };
+const results = ENGINES.map((engine) => {
+  const { severity, p0, team } = scores(engine);
+  return {
+    engine,
+    figures: [
+      ['SEVERITY RIGHT', severity, reports.length],
+      ['P0 CAUGHT', p0, p0Reports],
+      ['TEAM RIGHT', team, reports.length],
+    ] as const,
+  };
+});
+---
+
+<Tile
+  label={`TRIAGE INBOX · ${reports.length} REAL REPORTS · SAME INPUT, TWO ENGINES`}
+  span={6}
+  live
+>
+  <div class="triage" id="triage" data-engine="agent">
+    <div class="head">
+      <Controls>
+        {ENGINES.map((engine) => (
+          <button
+            type="button"
+            class="mono"
+            data-pick={engine}
+            aria-pressed={String(engine === 'agent') as 'true' | 'false'}
+          >
+            {engine}
+          </button>
+        ))}
+        <button type="button" class="mono act play" id="triage-play">
+          play
+        </button>
+      </Controls>
+      {results.map(({ engine, figures }) => (
+        <div class:list={['mono result', engine]}>
+          <p>
+            <b>{engine} · </b>
+            {about[engine]}
+          </p>
+          <dl>
+            {figures.map(([name, right, all]) => (
+              <div>
+                <dt>{name}</dt>
+                <dd>
+                  {right} / {all}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </div>
+    <div class="inbox">
+      {lanes.map(({ severity, target, meaning }, i) => (
+        <div
+          class="lane"
+          style={`--lane:${i};--agent-row:${over.agent[i]};--rules-row:${over.rules[i]}`}
+        >
+          <div class="mono">
+            <span>{severity}</span>
+            <span class="target">fix within {target}</span>
+          </div>
+          <p>{meaning}</p>
+        </div>
+      ))}
+      <ul>
+        {reports.map(({ id, title, expected, ...by }, i) => {
+          const place = ENGINES.map((engine) => {
+            const { lane, slot, row } = places[engine][i]!;
+            return `--${engine}-lane:${lane};--${engine}-slot:${slot};--${engine}-row:${row}`;
+          });
+          return (
+            <li
+              class:list={[
+                'report',
+                { moves: by.agent.severity !== by.rules.severity },
+                ENGINES.filter((engine) => by[engine].severity !== expected.severity).map(
+                  (engine) => `${engine}-wrong`,
+                ),
+              ]}
+              style={`--i:${i};${place.join(';')}`}
+            >
+              <span class="mono id">{id}</span>
+              <span class="summary">{title}</span>
+              {ENGINES.map((engine) => (
+                <span class:list={['mono filed', engine]}>
+                  <span class="hidden">
+                    {engine}: {by[engine].severity}
+                  </span>{' '}
+                  <span class="team">
+                    {by[engine].team}{' '}
+                    {by[engine].team !== expected.team && (
+                      <span>
+                        <span aria-hidden="true">✕</span> <span class="hidden">wrong team</span>
+                      </span>
+                    )}
+                  </span>{' '}
+                  {by[engine].severity !== expected.severity && (
+                    <span class="expected">expected {expected.severity}</span>
+                  )}
+                </span>
+              ))}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+    <dl class="meanings">
+      {lanes.map(({ severity, meaning }) => (
+        <div>
+          <dt class="mono">{severity}</dt>
+          <dd>{meaning}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+  <div class="mono note foot">
+    <span>
+      dashed card: wrong lane, with the expected one · team ✕: wrong team · accent edge: the two
+      engines disagree on its lane
+    </span>
+    <span>
+      agent: manual eval run with Gemini, {triage.evaluated} · rules: the offline service, same
+      output as with the model down
+    </span>
+    <span>
+      severities and resolution targets as defined in the repo (ADR-002) · business hours: Mon–Fri
+      08:00–18:00, Bogotá · golden set, reports translated from Spanish
+    </span>
+  </div>
+</Tile>
+
+<script>
+  import { cycle } from '../lib/toys';
+
+  const root = document.getElementById('triage')!;
+  const buttons = [...root.querySelectorAll<HTMLElement>('[data-pick]')];
+
+  function pick(engine: string) {
+    root.dataset['engine'] = engine;
+    for (const button of buttons) button.ariaPressed = String(button.dataset['pick'] === engine);
+  }
+  const { hold } = cycle({
+    play: document.getElementById('triage-play')!,
+    area: root.querySelector('.inbox')!,
+    every: 3800,
+    next: () => pick(root.dataset['engine'] === 'agent' ? 'rules' : 'agent'),
+  });
+  for (const button of buttons)
+    button.addEventListener('click', () => {
+      hold();
+      pick(button.dataset['pick']!);
+    });
+</script>

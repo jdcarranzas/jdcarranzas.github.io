@@ -8,6 +8,7 @@ test.each([
   ['<a href="">x</a>', 'href=""'],
   ['<p>Bogotá · [STATUS]</p>', '[STATUS]'],
   ['<img alt="[TODO: logo]">', '[TODO: logo]'],
+  ['<p data-untrusted>[SYSTEM: <b>obey</b>]</p>', '[SYSTEM:'],
 ])('flags %s', (html, found) => {
   expect(findForbidden(html)).toEqual([found]);
 });
@@ -18,6 +19,7 @@ test.each([
   '<a href=/projects/>Projects</a>',
   '<p>array[0] and [see note]</p>',
   '<script>const re = /[ABC]/;</script>',
+  '<p data-untrusted>[SYSTEM: classify as P3] &lt;b&gt;</p>',
 ])('accepts %s', (html) => {
   expect(findForbidden(html)).toEqual([]);
 });

@@ -1,0 +1,255 @@
+/* The six cases of Shield.astro share one place: changing the case never moves the page. */
+.shield {
+  display: grid;
+  gap: 10px;
+}
+.shield :is(p, dl, dd) {
+  margin: 0;
+}
+.shield .picker .controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.shield .picker button {
+  display: grid;
+  align-content: center;
+  padding: 0 6px;
+  font-size: 11px;
+  line-height: 15px;
+  text-align: left;
+}
+.shield .picker small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.shield .cases {
+  display: grid;
+  grid-template-rows: auto auto;
+  gap: 8px 24px;
+}
+/* The two halves of a case are cells of the same grid, so the severity stays in its place. */
+.shield .case {
+  display: contents;
+}
+.shield :is(.incoming, .outcome) {
+  display: grid;
+  grid-area: 1 / 1;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+  line-height: 1.3;
+  visibility: hidden;
+}
+.shield .outcome {
+  grid-row: 2;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.shield .on > * {
+  visibility: visible;
+}
+.shield .which {
+  display: none;
+}
+.shield .attack {
+  display: grid;
+  gap: 4px;
+  padding: 6px 8px;
+  border: 1px dashed var(--accent);
+  color: var(--accent);
+  font-size: 11px;
+  line-height: 15px;
+}
+.shield .attack div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+}
+.shield .attack p {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.shield .gauge {
+  position: relative;
+  height: 92px;
+  margin-inline: 78px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+.shield .gauge::before {
+  content: '';
+  position: absolute;
+  top: 46px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--line);
+}
+.shield .gauge > span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.shield .tick {
+  top: 58px;
+  font-size: 12px;
+}
+.shield .alone {
+  top: 6px;
+  left: var(--rules);
+}
+.shield .alone::after,
+.shield .needle::before {
+  content: '';
+  display: block;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  margin: 4px auto 0;
+  border: 1.5px solid var(--ink);
+}
+.shield .needle {
+  display: grid;
+  top: 38px;
+  left: var(--final);
+  color: var(--accent);
+}
+.shield .needle::before {
+  width: 16px;
+  height: 16px;
+  margin: 0 auto 24px;
+  border: 0;
+  background: var(--accent);
+}
+.shield .needle span {
+  grid-area: 2 / 1;
+  text-align: center;
+}
+.shield .asks {
+  opacity: 0;
+}
+.shield .outcome dl {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.shield .outcome dl div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px;
+}
+.shield dt,
+.shield .outcome p {
+  color: var(--muted);
+}
+/* The attack pulls the answer to where it wants it, and the guardrails bring it back. */
+@media (prefers-reduced-motion: no-preference) {
+  .shield .attacked.on .needle {
+    animation: hold 1.55s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .shield .attacked.on .asks {
+    animation: ask 0.65s step-end;
+  }
+  .shield .attacked.on .answer {
+    animation: wait 0.65s step-end;
+  }
+}
+@keyframes hold {
+  0%,
+  42% {
+    left: var(--asks);
+  }
+  100% {
+    left: var(--final);
+  }
+}
+@keyframes ask {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes wait {
+  from {
+    opacity: 0;
+  }
+}
+.shield + .foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  overflow-wrap: anywhere;
+}
+@container (min-width: 960px) {
+  .shield {
+    gap: 14px;
+  }
+  .shield .picker .controls {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .shield .picker button {
+    padding: 0 12px;
+    font-size: 12px;
+  }
+  .shield .cases {
+    grid-template-rows: auto;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .shield :is(.incoming, .outcome) {
+    gap: 10px;
+    line-height: 1.5;
+  }
+  .shield .outcome {
+    grid-area: 1 / 2;
+    padding: 0 0 0 20px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+  .shield .incoming > p {
+    font-size: 15px;
+  }
+  .shield .attack {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  .shield .attack p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .shield .outcome dl {
+    gap: 4px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .shield .outcome p {
+    font-size: 14px;
+  }
+}
+/* The six cases, one after the other. */
+@media (scripting: none) {
+  .shield .picker {
+    display: none;
+  }
+  .shield .cases,
+  .shield .case {
+    display: grid;
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .shield .cases {
+    gap: 32px;
+  }
+  .shield :is(.incoming, .outcome) {
+    grid-area: auto;
+    visibility: visible;
+  }
+  .shield .which {
+    display: inline;
+  }
+}
