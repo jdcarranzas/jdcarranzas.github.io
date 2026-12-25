@@ -2,7 +2,7 @@
 
 Sitio estático en Astro, publicado en GitHub Pages. Concepto: "cuaderno de laboratorio", sobrio y con datos medibles de cada proyecto.
 
-**Estado:** WEB-06b terminada: el mapa del sistema en el teléfono. WEB-14, el logo de puntos, se adelantó. Sigue WEB-10 (`docs/historias/tanda-02.md`). Cómo se trabaja: `docs/historias/README.md`.
+**Estado:** WEB-10 terminada: las seis fichas están publicadas. WEB-14, el logo de puntos, se adelantó. Sigue cerrar la tanda 02 y ajustar la 03 (`docs/historias/tanda-03.md`). Cómo se trabaja: `docs/historias/README.md`.
 
 ## Reglas
 

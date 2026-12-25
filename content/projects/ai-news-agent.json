@@ -1,7 +1,7 @@
 {
   "title": "AI News Agent",
   "order": 3,
-  "draft": true,
+  "draft": false,
   "year": 2026,
   "pillar": "ai",
   "profile": "tool",

@@ -1,6 +1,7 @@
 import { globSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { expect, test } from 'vitest';
+import newsData from '../../src/data/ai-news-agent.json';
 import thesisData from '../../src/data/bayesian-cointegrated-panels.json';
 import incidentData from '../../src/data/incidentops.json';
 import journeyData from '../../src/data/journey-analytics.json';
@@ -84,6 +85,8 @@ test('a project page declares where its data come from, and repeats the figure o
   expect(journey.skills.Python).toContain(`${tests} tests`);
   const incident = projects.find(({ id }) => id === 'incidentops')!;
   expect(incident.figure!.value).toBe(`${held}/${incidentData.shield.length}`);
+  const news = projects.find(({ id }) => id === 'ai-news-agent')!;
+  expect(news.figure!.value).toBe(newsData.filterF1.toFixed(3));
   for (const file of globSync('src/sheets/*.astro')) {
     const data = JSON.parse(
       readFileSync(`src/data/${basename(file, '.astro')}.json`, 'utf8'),

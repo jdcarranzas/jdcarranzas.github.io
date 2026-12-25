@@ -1,6 +1,6 @@
 # Tanda 02 · Las otras cinco fichas
 
-**Estado:** en curso. WEB-05 a WEB-09 y WEB-06b terminadas (2026-12-24).
+**Estado:** WEB-05 a WEB-10 y WEB-06b terminadas (2026-12-24). Falta cerrarla: revisar el resultado y ajustar la tanda 03.
 
 **Objetivo de la tanda:** al cerrarla, los seis proyectos tienen su ficha publicada y las cards del Home enlazan todas.
 
@@ -360,12 +360,12 @@ revisor.
 **Criterios de aceptación**
 
 *Mapa*
-- [ ] Usa el componente de WEB-06: tres recorridos y cuatro fallas. Con el modelo abajo la corrida se detiene; con una fuente o el archivo abajo,
+- [x] Usa el componente de WEB-06: tres recorridos y cuatro fallas. Con el modelo abajo la corrida se detiene; con una fuente o el archivo abajo,
       sigue.
 
 *El corte del filtro*
-- [ ] 30 titulares, 16 relevantes. Al arrastrar, la línea de corte sigue al dedo y las cifras usan el valor entero más cercano.
-- [ ] Un test calcula, desde los 30 casos:
+- [x] 30 titulares, 16 relevantes. Al arrastrar, la línea de corte sigue al dedo y las cifras usan el valor entero más cercano.
+- [x] Un test calcula, desde los 30 casos:
 
       | Corte | F1 | Buenas que se pierden | Malas que entran |
       |---|---|---|---|
@@ -374,20 +374,35 @@ revisor.
       | 9 | 0.316 | 13 | 0 |
       | 10 | 0.118 | 15 | 0 |
 
-- [ ] Explica por qué bajar de 6 no cambia nada: el modelo también debe decir "relevant".
-- [ ] Tocar un titular muestra su puntaje y, en los casos trampa, la explicación.
+- [x] Explica por qué bajar de 6 no cambia nada: el modelo también debe decir "relevant".
+- [x] Tocar un titular muestra su puntaje y, en los casos trampa, la explicación.
 
 *Lo demás*
-- [ ] "Survival" se rotula como ilustración y queda en su estado final sin animarse solo.
-- [ ] Los runs que repiten un commit van atenuados y se explica por qué. El aviso de `scan` por LiteLLM se muestra, no se esconde.
-- [ ] §06 no existe en el tablero. Si Juan no ha dado el texto, la sección y su enlace no se muestran.
-- [ ] Conserva el crédito al currículo de BLEND360.
+- [x] "Survival" se rotula como ilustración y queda en su estado final sin animarse solo.
+- [x] Los runs que repiten un commit van atenuados y se explica por qué. El aviso de `scan` por LiteLLM se muestra, no se esconde.
+- [x] §06 no existe en el tablero. Se publica con el texto que aprobó Juan (2026-12-24), tal cual, y con su enlace en el índice.
+- [x] Conserva el crédito al currículo de BLEND360.
 
 *Móvil*
-- [ ] Mientras se mueve el corte, F1, precisión y exhaustividad siguen a la vista.
-- [ ] Los titulares se tocan sin acertarle a un punto pequeño: la zona táctil mide 44 px aunque la marca sea menor.
+- [x] Mientras se mueve el corte, F1, precisión y exhaustividad siguen a la vista.
+- [x] Los titulares se tocan sin acertarle a un punto pequeño: la zona táctil mide 44 px aunque la marca sea menor.
 
-**Depende de:** WEB-06.
+**Depende de:** WEB-06 y WEB-06b.
+
+**Notas**
+
+- **Lienzo:** versión `1798091361-7def`; al empezar se comprobó que era la vigente. Antes de construir se calculó desde el tablero: los 30 casos
+  dan la tabla de cortes, y los siete recorridos cuadran con sus relatos.
+- **Procedencia:** `src/data/ai-news-agent.json` anota el commit `ecb7d6f`. El pipeline y las 12 duraciones se comprobaron contra los runs del repo.
+- **Mapa solo con datos:** ningún cambio en el componente. *One reply is garbled* no tenía pieza en el tablero: va en *any LLM*, junto con
+  *the model is down*, porque es el modelo el que responde mal. Los agentes y sus archivos se agrupan para no pasar de nueve estaciones.
+- **El corte:** `lib/cutoff.ts` calcula las cifras. En el teléfono el orden es control, cifras, relato y carriles; el titular que se toca ocupa el lugar del relato
+  hasta que el corte se mueve. A 390 × 844 cabe todo; a 360 × 704, todo menos los últimos carriles.
+- **Cambios frente al tablero:** todo titular dice qué le pasa con el corte actual, también los que llevan explicación. Por eso "The only mistake"
+  pasa a "At 6, the only mistake", y "Labelled relevant, and kept" a "Labelled relevant. With this cutoff it is…": con otro corte serían
+  falsos. El pipeline suma 4:24, no 4:25: el tablero cuenta un segundo de cierre del run. El estado de "Survival" va al pie del mosaico.
+- **"Survival":** los puntos se generan al compilar, siempre iguales, y quedan en el estado final; el botón alterna entre los dos.
+- **Sin JavaScript:** el corte en 6, sus cifras y los 30 titulares con su puntaje y su explicación.
 
 ---
 
@@ -397,4 +412,4 @@ revisor.
 |---|---|---|
 | Leer §02 y §06 de Keycloak | WEB-05 | La ficha queda en `draft` |
 | Aprobar la captura móvil de cada juguete | todas | El PR espera |
-| Texto de §06 de AI News Agent | WEB-10 | Se publica sin esa sección |
+| Aprobar los textos cortos nuevos de las estaciones del mapa | WEB-10 | El PR espera |

@@ -5,6 +5,7 @@ import { toTop } from './screen';
 for (const { name, route, button, starts = false } of [
   { name: 'the map of Siembra Futuro', route: 'siembra-futuro', button: '#map-play' },
   { name: 'the map of Journey Analytics', route: 'journey-analytics', button: '#map-play' },
+  { name: 'the map of AI News Agent', route: 'ai-news-agent', button: '#map-play' },
   { name: 'the graders', route: 'siembra-futuro', button: '#grade', starts: true },
   { name: 'the check', route: 'journey-analytics', button: '#check', starts: true },
   { name: 'the network', route: 'journey-analytics', button: '#network-play' },

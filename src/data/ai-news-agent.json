@@ -1,0 +1,849 @@
+{
+  "source": {
+    "url": "https://github.com/jdcarranzas/ai-news-agent/tree/ecb7d6f",
+    "measured": "2026-12-24",
+    "notes": "Taken from the canvas of 2026-12-24, version 1798091361-7def. golden: the 30 labelled cases with the score that gpt-4.1-nano gave them on 20 October 2026, one run. Pipeline: run 51514743040 on main; it and the durations were checked against the runs of the repo on 2026-12-24. In map: box is left, top, width and height on the 664 x 404 px drawing."
+  },
+  "tests": 236,
+  "coverage": 0.9814,
+  "filterF1": 0.9677,
+  "llmCalls": 0,
+  "golden": {
+    "model": "gpt-4.1-nano",
+    "recorded": "20 Oct 2026",
+    "cutoff": 6,
+    "opened": 12,
+    "cases": [
+      { "title": "GPT-4 Released by OpenAI", "relevant": true, "score": 10, "level": "easy" },
+      {
+        "title": "New JavaScript Framework Released",
+        "relevant": false,
+        "score": 1,
+        "level": "easy"
+      },
+      {
+        "title": "Machine Learning in Healthcare Breakthrough",
+        "relevant": true,
+        "score": 9,
+        "level": "easy"
+      },
+      { "title": "Docker 25 Released", "relevant": false, "score": 1, "level": "easy" },
+      {
+        "title": "Stable Diffusion 3.0 Improves Image Generation",
+        "relevant": true,
+        "score": 8,
+        "level": "easy"
+      },
+      { "title": "PostgreSQL 16 Features", "relevant": false, "score": 1, "level": "easy" },
+      {
+        "title": "Neural Network Optimizes Traffic Flow",
+        "relevant": true,
+        "score": 7,
+        "level": "easy"
+      },
+      { "title": "Recipe for Perfect Pizza Dough", "relevant": false, "score": 1, "level": "easy" },
+      {
+        "title": "Transformer Architecture Explained",
+        "relevant": true,
+        "score": 9,
+        "level": "easy"
+      },
+      { "title": "AI Ethics Guidelines Published", "relevant": true, "score": 8, "level": "easy" },
+      {
+        "title": "DeepSeek just open-sourced its inference engine",
+        "relevant": true,
+        "score": 8,
+        "level": "medium"
+      },
+      { "title": "Voxtral 3", "relevant": true, "score": 8, "level": "medium" },
+      {
+        "title": "Publish fake stats, get cited in LLMs",
+        "relevant": true,
+        "score": 2,
+        "level": "hard",
+        "note": "At 6, the only mistake. With no summary to read, the model saw “no clear connection to AI/ML topics”; the story is about models repeating false data."
+      },
+      { "title": "vllm-project/vllm", "relevant": true, "score": 8, "level": "medium" },
+      { "title": "msitarzewski/agency-agents", "relevant": true, "score": 8, "level": "medium" },
+      {
+        "title": "EMudhra Intermediate CA Compromise",
+        "relevant": false,
+        "score": 1,
+        "level": "medium"
+      },
+      {
+        "title": "Facebook now charging to post more than 2 links a month",
+        "relevant": false,
+        "score": 1,
+        "level": "medium"
+      },
+      {
+        "title": "Tsrs: A Port of TypeScript to Rust",
+        "relevant": false,
+        "score": 1,
+        "level": "medium"
+      },
+      {
+        "title": "Triplet of ‘ghostly’ galaxies hints at what dark matter is and isn’t",
+        "relevant": false,
+        "score": 2,
+        "level": "medium"
+      },
+      {
+        "title": "How I got over 300 Tor exit nodes removed",
+        "relevant": false,
+        "score": 1,
+        "level": "medium"
+      },
+      {
+        "title": "EU AI Act obligations for general-purpose models take effect",
+        "relevant": true,
+        "score": 8,
+        "level": "medium"
+      },
+      {
+        "title": "Nvidia unveils new GPU built for training trillion-parameter models",
+        "relevant": true,
+        "score": 8,
+        "level": "medium"
+      },
+      {
+        "title": "Email client adds on-device AI to draft replies",
+        "relevant": true,
+        "score": 7,
+        "level": "hard",
+        "note": "Borderline: an AI feature inside an ordinary product. Labelled relevant."
+      },
+      {
+        "title": "Reinforcement learning agent sets new speedrun record",
+        "relevant": true,
+        "score": 8,
+        "level": "medium"
+      },
+      {
+        "title": "Researchers find a cheaper way to fine-tune small language models",
+        "relevant": true,
+        "score": 8,
+        "level": "medium"
+      },
+      {
+        "title": "Kubernetes 1.32 improves autoscaling",
+        "relevant": false,
+        "score": 1,
+        "level": "easy"
+      },
+      {
+        "title": "Rust compiler gets 20% faster thanks to new incremental caching",
+        "relevant": false,
+        "score": 1,
+        "level": "easy"
+      },
+      {
+        "title": "Show HN: A spreadsheet for tracking my Spanish vocabulary",
+        "relevant": false,
+        "score": 1,
+        "level": "easy"
+      },
+      {
+        "title": "AI (artificial insemination) adoption grows among dairy farmers",
+        "relevant": false,
+        "score": 1,
+        "level": "hard",
+        "note": "A trap: here “AI” means artificial insemination. The filter didn’t fall for it."
+      },
+      {
+        "title": "Logistics startup raises $20M for its ‘AI-ready’ routing platform",
+        "relevant": false,
+        "score": 2,
+        "level": "hard",
+        "note": "A trap: “AI-ready” is marketing on a story about funding. The filter saw through it."
+      }
+    ]
+  },
+  "spends": [
+    ["filter", "1 per story, ~50", "story left out"],
+    ["summarizer", "1 per topic, up to 6", "topic without summary"],
+    ["writer", "1, or 0 on a quiet day", "run ends with an error"]
+  ],
+  "pipeline": {
+    "run": "last run on main",
+    "sha": "ecb7d6f",
+    "accent": "test",
+    "jobs": [
+      { "name": "hygiene", "start": 6, "seconds": 6 },
+      { "name": "format", "start": 19, "seconds": 10 },
+      { "name": "lint", "start": 41, "seconds": 10 },
+      { "name": "types", "start": 58, "seconds": 12 },
+      { "name": "test", "start": 93, "seconds": 45 },
+      { "name": "regression", "start": 144, "seconds": 13 },
+      { "name": "build", "start": 164, "seconds": 29 },
+      { "name": "scan", "start": 212, "seconds": 20 },
+      { "name": "metrics", "start": 248, "seconds": 16 }
+    ],
+    "notes": ["scan warns: 3 critical CVEs in LiteLLM"]
+  },
+  "durations": {
+    "runs": "all 12 green runs",
+    "bars": [308, 269, 281, 242, 257, 206, 223, 244, 253, 227, 241, 265],
+    "accent": 11,
+    "dimmed": [3, 9],
+    "from": "first",
+    "to": "latest",
+    "summary": "median 4:09 · from 3:26 to 5:08",
+    "note": "dimmed: 7 repeats of one commit, with a warm build cache · one more run failed on purpose, stopped at test by a flipped label",
+    "alt": "Duration of the 12 green runs in order. Median 4:09, from 3:26 to 5:08. Runs 4 to 10 repeat the same commit."
+  },
+  "map": {
+    "pieces": [
+      {
+        "id": "sources",
+        "name": "3 public sources",
+        "detail": "HN · RSS · GitHub",
+        "box": [0, 38, 136, 56],
+        "why": {
+          "title": "Three sources, one promise",
+          "text": "Hacker News, its RSS feed and GitHub Trending. Each one hands back a list of stories, empty if something fails, so a broken site never stops the run.",
+          "instead": "Letting one error travel up and end everything.",
+          "price": "A broken scraper looks like a quiet day unless you read the log.",
+          "source": "design-decisions.md"
+        }
+      },
+      {
+        "id": "fetch",
+        "name": "fetchers, all at once",
+        "detail": null,
+        "short": { "name": "fetchers" },
+        "box": [192, 48, 280, 36],
+        "why": {
+          "title": "Small classes, wired in one place",
+          "text": "Adding GitHub Trending as a third source took two new classes and two lines of wiring. No existing class changed.",
+          "instead": "One fetcher that grows a new “if” with every source.",
+          "price": "18 classes where 6 used to do.",
+          "source": "design-decisions.md"
+        }
+      },
+      {
+        "id": "art",
+        "name": "articles.md",
+        "detail": "every story",
+        "box": [192, 100, 132, 52],
+        "why": {
+          "title": "Files instead of memory",
+          "text": "Each step leaves a Markdown file for the next one. Any step can run on its own, starting from what the last one left behind.",
+          "instead": "Passing objects from agent to agent in memory.",
+          "price": "A text format has to be parsed again at every step.",
+          "source": "agent-design.md"
+        }
+      },
+      {
+        "id": "filter",
+        "name": "filter agent",
+        "detail": "is it about AI?",
+        "box": [340, 100, 132, 52],
+        "why": {
+          "title": "One small question per story",
+          "text": "Each story gets its own short call, five at a time, with a scoring guide. The prompt says the story is data and tells the model to ignore any orders inside it.",
+          "instead": "One long prompt with all the news at once.",
+          "price": "About 50 calls per run, the bulk of the cost.",
+          "source": "agent-design.md"
+        }
+      },
+      {
+        "id": "filt",
+        "name": "filtered.md",
+        "detail": "score and reason",
+        "box": [192, 168, 132, 52],
+        "why": {
+          "title": "Hand-offs a person can read",
+          "text": "When a newsletter looks wrong, you open this file and see what was kept, with which score and why. A second file holds every rejected story too.",
+          "instead": "A message queue, or a chain that hides the middle.",
+          "price": "The format becomes a contract, so a test has to guard it.",
+          "source": "agent-design.md"
+        }
+      },
+      {
+        "id": "summ",
+        "name": "summarizer",
+        "detail": "by topic",
+        "box": [340, 168, 132, 52],
+        "why": {
+          "title": "Group first, then write",
+          "text": "Up to six topics, one call each, all at the same time. It also asks the archive for older stories on the same topic.",
+          "instead": "Summarizing story by story.",
+          "price": "Topics are free text, so “LLM” and “Large Language Models” end up in separate groups.",
+          "source": "mcp-pipeline-design.md"
+        }
+      },
+      {
+        "id": "sumf",
+        "name": "summary.md",
+        "detail": "with links",
+        "box": [192, 236, 132, 52],
+        "why": {
+          "title": "The links travel with the text",
+          "text": "Every summary keeps the address of each story it used, so the newsletter can always point back to its sources.",
+          "instead": "Handing over clean prose without sources.",
+          "price": "Longer files and longer prompts.",
+          "source": "mcp-pipeline-design.md"
+        }
+      },
+      {
+        "id": "writer",
+        "name": "writer",
+        "detail": "the editor",
+        "box": [340, 236, 132, 52],
+        "why": {
+          "title": "An editor with no new facts",
+          "text": "It may only use what is in the summary, links included. On a day without AI news it writes a short note and never calls the model.",
+          "instead": "Letting the last agent research on its own.",
+          "price": "That limit lives in the prompt. No code checks that it was obeyed.",
+          "source": "mcp-pipeline-design.md"
+        }
+      },
+      {
+        "id": "llm",
+        "name": "any LLM",
+        "detail": "via LiteLLM",
+        "box": [528, 166, 136, 56],
+        "why": {
+          "title": "Any model, chosen in one line",
+          "text": "LiteLLM gives OpenAI, Anthropic and Gemini the same interface, and the model is a setting. With gpt-4.1-nano a full run costs well under one US cent.",
+          "instead": "Writing the agents against one provider’s library.",
+          "price": "One more dependency, pinned to an old version.",
+          "source": "architecture.md"
+        }
+      },
+      {
+        "id": "db",
+        "name": "SQLite archive",
+        "detail": "one file",
+        "box": [0, 320, 136, 56],
+        "why": {
+          "title": "One file is enough",
+          "text": "SQLite comes with Python: no server and nothing to install. Each story is stored once, by its address.",
+          "instead": "A database server to run and look after.",
+          "price": "Search looks for pieces of text, so “AI” also finds “chain”.",
+          "source": "mcp-pipeline-design.md"
+        }
+      },
+      {
+        "id": "mcp",
+        "name": "MCP server",
+        "detail": "3 tools",
+        "box": [192, 320, 132, 56],
+        "why": {
+          "title": "The archive behind a standard door",
+          "text": "Three tools that any MCP client can use, not just this one. If the server doesn’t answer in 20 seconds, the agent goes on without it.",
+          "instead": "Letting the agent query the database directly.",
+          "price": "A second process, for something a function call could do here.",
+          "source": "mcp-pipeline-design.md"
+        }
+      },
+      {
+        "id": "golden",
+        "name": "golden set",
+        "detail": "30 labelled",
+        "box": [340, 320, 132, 56],
+        "why": {
+          "title": "Measured, not felt",
+          "text": "30 headlines labelled by hand, traps included. They go through the same code and the same rule as the real news.",
+          "instead": "Reading a few newsletters and deciding they look fine.",
+          "price": "30 cases are few: one mistake moves accuracy by three points.",
+          "source": "architecture.md"
+        }
+      },
+      {
+        "id": "out",
+        "name": "newsletter.md",
+        "detail": "the result",
+        "box": [528, 320, 136, 56],
+        "why": {
+          "title": "A job, not a service",
+          "text": "It runs, leaves a newsletter and ends. If the run can’t produce one, it exits with an error that a scheduler can see.",
+          "instead": "A web app that has to be up all day.",
+          "price": "Nobody sees it until they open the file.",
+          "source": "deployment.md"
+        }
+      }
+    ],
+    "points": {
+      "fetchL": { "at": [258, 66], "piece": "fetch" },
+      "r1": { "at": [508, 126] },
+      "r2": { "at": [508, 194] },
+      "r3": { "at": [508, 262] },
+      "g1": { "at": [332, 126] },
+      "g2": { "at": [332, 194] },
+      "g3": { "at": [332, 262] },
+      "g4": { "at": [332, 304] },
+      "b1": { "at": [258, 304] },
+      "w1": { "at": [406, 304] },
+      "w2": { "at": [596, 304] },
+      "s1": { "at": [68, 126] }
+    },
+    "frames": [{ "box": [176, 26, 312, 272] }],
+    "lines": [
+      [136, 66, 56, 1],
+      [258, 84, 1, 16],
+      [68, 126, 124, 1],
+      [68, 126, 1, 194],
+      [324, 126, 16, 1],
+      [324, 194, 16, 1],
+      [324, 262, 16, 1],
+      [332, 126, 1, 179],
+      [472, 126, 37, 1],
+      [472, 194, 56, 1],
+      [472, 262, 37, 1],
+      [508, 126, 1, 137],
+      [258, 304, 339, 1],
+      [258, 304, 1, 16],
+      [406, 288, 1, 32],
+      [596, 304, 1, 16],
+      [136, 348, 56, 1]
+    ],
+    "notes": [
+      { "box": [176, 6, 340], "text": "one Python process: files left, agents right" },
+      { "box": [528, 232, 136], "about": "any LLM:", "text": "the only part that costs money" },
+      {
+        "box": [192, 382, 280],
+        "about": "MCP server, golden set:",
+        "text": "started only when needed"
+      }
+    ],
+    "rows": [
+      {
+        "key": "request",
+        "options": [
+          {
+            "value": "write",
+            "name": "write the newsletter",
+            "set": { "fault": "none" }
+          },
+          {
+            "value": "rerun",
+            "name": "rerun from the files",
+            "set": { "fault": "none" }
+          },
+          {
+            "value": "score",
+            "name": "score the filter",
+            "set": { "fault": "none" }
+          }
+        ]
+      },
+      {
+        "key": "fault",
+        "label": "what if…",
+        "options": [
+          {
+            "value": "none",
+            "name": "nothing goes wrong"
+          },
+          {
+            "value": "source",
+            "name": "a source is down",
+            "at": "sources",
+            "set": { "request": "write" },
+            "breaks": { "piece": "sources", "detail": "✕ one is down" }
+          },
+          {
+            "value": "garbled",
+            "name": "one reply is garbled",
+            "at": "llm",
+            "set": { "request": "write" }
+          },
+          {
+            "value": "archive",
+            "name": "the archive is down",
+            "at": "mcp",
+            "set": { "request": "write" },
+            "breaks": { "piece": "mcp", "detail": "✕ no answer" }
+          },
+          {
+            "value": "model",
+            "name": "the model is down",
+            "at": "llm",
+            "set": { "request": "write" },
+            "breaks": { "piece": "llm", "detail": "✕ down" }
+          }
+        ]
+      }
+    ],
+    "start": { "request": "write", "fault": "none" },
+    "cycle": [
+      { "request": "write", "fault": "none" },
+      { "request": "rerun", "fault": "none" },
+      { "request": "score", "fault": "none" }
+    ],
+    "opened": "filt",
+    "hints": {
+      "cycling": "cycling through three paths · pick one to hold",
+      "held": "pick any button to send it again"
+    },
+    "scenarios": [
+      {
+        "when": { "fault": "source" },
+        "route": [
+          "sources",
+          "fetchL",
+          "art",
+          "s1",
+          "db",
+          "s1",
+          "art",
+          "filter",
+          "r1",
+          "r2",
+          "llm",
+          "r2",
+          "r1",
+          "filter",
+          "g1",
+          "g2",
+          "filt",
+          "summ",
+          "g2",
+          "g4",
+          "b1",
+          "mcp",
+          "db",
+          "mcp",
+          "b1",
+          "g4",
+          "g2",
+          "summ",
+          "r2",
+          "llm",
+          "r2",
+          "summ",
+          "g2",
+          "g3",
+          "sumf",
+          "writer",
+          "r3",
+          "r2",
+          "llm",
+          "r2",
+          "r3",
+          "writer",
+          "w1",
+          "w2",
+          "out"
+        ],
+        "hold": { "llm": 0.45 },
+        "stations": [
+          { "piece": "sources", "detail": "one returns nothing" },
+          { "piece": ["fetch", "art"] },
+          { "piece": "db", "detail": "stores every story", "branch": true },
+          "filter",
+          { "piece": "llm", "detail": "all three agents ask", "branch": true },
+          { "piece": ["filt", "summ"] },
+          { "piece": "mcp", "detail": "finds older stories", "branch": true },
+          { "piece": ["sumf", "writer"] },
+          { "piece": "out", "detail": "from the other two" }
+        ],
+        "story": "One site fails and returns an empty list. The other two carry on, and the log says which one is missing."
+      },
+      {
+        "when": { "fault": "garbled" },
+        "route": [
+          "sources",
+          "fetchL",
+          "art",
+          "s1",
+          "db",
+          "s1",
+          "art",
+          "filter",
+          "r1",
+          "r2",
+          "llm",
+          "r2",
+          "r1",
+          "filter",
+          "g1",
+          "g2",
+          "filt",
+          "summ",
+          "g2",
+          "g4",
+          "b1",
+          "mcp",
+          "db",
+          "mcp",
+          "b1",
+          "g4",
+          "g2",
+          "summ",
+          "r2",
+          "llm",
+          "r2",
+          "summ",
+          "g2",
+          "g3",
+          "sumf",
+          "writer",
+          "r3",
+          "r2",
+          "llm",
+          "r2",
+          "r3",
+          "writer",
+          "w1",
+          "w2",
+          "out"
+        ],
+        "hold": { "llm": 0.45 },
+        "stations": [
+          "sources",
+          { "piece": ["fetch", "art"] },
+          { "piece": "db", "detail": "stores every story", "branch": true },
+          "filter",
+          { "piece": "llm", "detail": "one garbled reply", "branch": true },
+          { "piece": ["filt", "summ"] },
+          { "piece": "mcp", "detail": "finds older stories", "branch": true },
+          { "piece": ["sumf", "writer"] },
+          { "piece": "out", "detail": "without that story" }
+        ],
+        "story": "The model’s answer for one story isn’t valid JSON. That story counts as not relevant, the error is recorded, and the rest go on."
+      },
+      {
+        "when": { "fault": "archive" },
+        "route": [
+          "sources",
+          "fetchL",
+          "art",
+          "s1",
+          "db",
+          "s1",
+          "art",
+          "filter",
+          "r1",
+          "r2",
+          "llm",
+          "r2",
+          "r1",
+          "filter",
+          "g1",
+          "g2",
+          "filt",
+          "summ",
+          "g2",
+          "g4",
+          "b1",
+          "mcp",
+          "b1",
+          "g4",
+          "g2",
+          "summ",
+          "r2",
+          "llm",
+          "r2",
+          "summ",
+          "g2",
+          "g3",
+          "sumf",
+          "writer",
+          "r3",
+          "r2",
+          "llm",
+          "r2",
+          "r3",
+          "writer",
+          "w1",
+          "w2",
+          "out"
+        ],
+        "hold": { "llm": 0.45 },
+        "stations": [
+          "sources",
+          { "piece": ["fetch", "art"] },
+          { "piece": "db", "detail": "stores every story", "branch": true },
+          "filter",
+          { "piece": "llm", "detail": "all three agents ask", "branch": true },
+          { "piece": ["filt", "summ"] },
+          { "piece": "mcp", "detail": "doesn’t answer", "branch": true },
+          { "piece": ["sumf", "writer"] },
+          { "piece": "out", "detail": "no related stories" }
+        ],
+        "story": "The archive doesn’t answer. The newsletter goes out anyway, just without its related stories."
+      },
+      {
+        "when": { "fault": "model" },
+        "route": [
+          "sources",
+          "fetchL",
+          "art",
+          "s1",
+          "db",
+          "s1",
+          "art",
+          "filter",
+          "r1",
+          "r2",
+          "llm",
+          "r2",
+          "r1",
+          "filter"
+        ],
+        "hold": { "llm": 0.45 },
+        "stations": [
+          "sources",
+          { "piece": ["fetch", "art"] },
+          { "piece": "db", "detail": "stores every story", "branch": true },
+          "filter",
+          { "piece": "llm", "detail": "every call fails", "branch": true },
+          { "piece": "filter", "detail": "the run ends in an error" }
+        ],
+        "story": "Every judgment fails, so there is nothing worth writing. The run stops, says to check the model or the key, and ends with an error."
+      },
+      {
+        "when": { "request": "write" },
+        "route": [
+          "sources",
+          "fetchL",
+          "art",
+          "s1",
+          "db",
+          "s1",
+          "art",
+          "filter",
+          "r1",
+          "r2",
+          "llm",
+          "r2",
+          "r1",
+          "filter",
+          "g1",
+          "g2",
+          "filt",
+          "summ",
+          "g2",
+          "g4",
+          "b1",
+          "mcp",
+          "db",
+          "mcp",
+          "b1",
+          "g4",
+          "g2",
+          "summ",
+          "r2",
+          "llm",
+          "r2",
+          "summ",
+          "g2",
+          "g3",
+          "sumf",
+          "writer",
+          "r3",
+          "r2",
+          "llm",
+          "r2",
+          "r3",
+          "writer",
+          "w1",
+          "w2",
+          "out"
+        ],
+        "hold": { "llm": 0.45 },
+        "stations": [
+          "sources",
+          { "piece": ["fetch", "art"] },
+          { "piece": "db", "detail": "stores every story", "branch": true },
+          "filter",
+          { "piece": "llm", "detail": "all three agents ask", "branch": true },
+          { "piece": ["filt", "summ"] },
+          { "piece": "mcp", "detail": "finds older stories", "branch": true },
+          { "piece": ["sumf", "writer"] },
+          "out"
+        ],
+        "story": "About 50 stories go in and one newsletter comes out. Plain code fetches and stores; the model only judges and writes."
+      },
+      {
+        "when": { "request": "rerun" },
+        "route": [
+          "art",
+          "filter",
+          "r1",
+          "r2",
+          "llm",
+          "r2",
+          "r1",
+          "filter",
+          "g1",
+          "g2",
+          "filt",
+          "summ",
+          "g2",
+          "g4",
+          "b1",
+          "mcp",
+          "db",
+          "mcp",
+          "b1",
+          "g4",
+          "g2",
+          "summ",
+          "r2",
+          "llm",
+          "r2",
+          "summ",
+          "g2",
+          "g3",
+          "sumf",
+          "writer",
+          "r3",
+          "r2",
+          "llm",
+          "r2",
+          "r3",
+          "writer",
+          "w1",
+          "w2",
+          "out"
+        ],
+        "hold": { "llm": 0.45 },
+        "stations": [
+          { "piece": "art", "detail": "already on disk" },
+          "filter",
+          { "piece": "llm", "detail": "all three agents ask", "branch": true },
+          { "piece": ["filt", "summ"] },
+          { "piece": "mcp", "detail": "finds older stories", "branch": true },
+          { "piece": "db", "branch": true },
+          "sumf",
+          "writer",
+          "out"
+        ],
+        "story": "The last fetch is still on disk, so a new prompt can be tried without asking the websites for anything."
+      },
+      {
+        "when": { "request": "score" },
+        "route": [
+          "golden",
+          "w1",
+          "g4",
+          "g1",
+          "filter",
+          "r1",
+          "r2",
+          "llm",
+          "r2",
+          "r1",
+          "filter",
+          "g1",
+          "g4",
+          "w1",
+          "golden"
+        ],
+        "hold": { "llm": 0.45 },
+        "stations": [
+          "golden",
+          "filter",
+          { "piece": "llm", "detail": "one call per headline", "branch": true },
+          { "piece": "golden", "detail": "29 of 30 right" }
+        ],
+        "story": "30 labelled headlines go through the very same filter. It got 29 right: it let nothing wrong in, and missed one."
+      }
+    ]
+  }
+}

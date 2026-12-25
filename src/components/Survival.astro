@@ -1,0 +1,75 @@
+---
+import Controls from './Controls.astro';
+import Tile from './Tile.astro';
+
+// An illustration, not data: the same dots on every build.
+const TOTAL = 240;
+let seed = 7;
+const random = () => {
+  seed = (seed * 9301 + 49297) % 233280;
+  return seed / 233280;
+};
+const dots = Array.from({ length: TOTAL }, (_, i) => ({
+  place: `left:${(random() * 98).toFixed(1)}%;top:${(random() * 95).toFixed(1)}%`,
+  kept: i % 31 === 0,
+}));
+const kept = dots.filter((dot) => dot.kept).length;
+---
+
+<Tile label="SURVIVAL, ILLUSTRATED" span={3}>
+  <Controls slot="aside">
+    <button type="button" class="mono" id="survival-run">
+      reset
+    </button>
+  </Controls>
+  <div class="survival filtered" id="survival" aria-hidden="true">
+    {dots.map((dot) => (
+      <i class:list={{ kept: dot.kept }} style={dot.place} />
+    ))}
+  </div>
+  <span class="mono note foot" id="survival-state" data-before={`${TOTAL} stories in`}>
+    {kept} of {TOTAL} kept
+  </span>
+</Tile>
+
+<script>
+  const button = document.getElementById('survival-run')!;
+  const state = document.getElementById('survival-state')!;
+  const [before, after] = [state.dataset['before']!, state.textContent];
+  button.addEventListener('click', () => {
+    const filtered = document.getElementById('survival')!.classList.toggle('filtered');
+    button.textContent = filtered ? 'reset' : 'run filter';
+    state.textContent = filtered ? after : before;
+  });
+</script>
+
+<style>
+  .survival {
+    position: relative;
+    height: 190px;
+    overflow: hidden;
+  }
+  i {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--ink);
+    opacity: 0.5;
+    transition: all 0.6s ease;
+  }
+  .filtered i {
+    opacity: 0.28;
+  }
+  .filtered .kept {
+    width: 12px;
+    height: 12px;
+    background: var(--accent);
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    i {
+      transition: none;
+    }
+  }
+</style>

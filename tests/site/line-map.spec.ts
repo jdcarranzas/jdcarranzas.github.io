@@ -1,34 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
+import { PAGES } from './line-pages';
 import { expectOnScreen, scroll, toTop } from './screen';
 
 // The narrow drawing of the map: a line with branches.
-const PAGES = [
-  {
-    slug: 'siembra-futuro',
-    requests: ['explain a procedure', 'timeline', 'schools'],
-    pieces: 11,
-    long: 'explain a procedure',
-    order: 'browser api profile db rules explainer db gemini browser',
-    faults: [
-      ['explain a procedure', 'PostgreSQL 16', 'every request ends in an error'],
-      ['timeline', 'PostgreSQL 16', 'every request ends in an error'],
-      ['explain a procedure', 'Gemini Flash', 'thrown away'],
-    ],
-  },
-  {
-    slug: 'journey-analytics',
-    requests: ['run a journey', 'add a new journey', 'check every number'],
-    pieces: 14,
-    long: 'check every number',
-    order: 'ci synth builder explore tables verify truth golden ci',
-    faults: [
-      ['run a journey', 'explore', '123 duplicated rows'],
-      ['check every number', 'second engine', 'gets a different number'],
-      ['check every number', 'fingerprints', 'no longer matches its fingerprint'],
-    ],
-  },
-] as const;
-
 const tile = (page: Page) => page.locator('.tile', { has: page.locator('#system-map') });
 const button = (page: Page, name: string) => tile(page).getByRole('button', { name, exact: true });
 const story = (page: Page) => page.locator('.path.on .tale');
@@ -358,6 +332,28 @@ for (const { slug, requests, pieces, long, order, faults } of PAGES)
       });
     });
   });
+
+test('AI News Agent: with the model down the run stops, and with an archive or a source down it goes on', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/projects/ai-news-agent/');
+  await button(page, 'break any LLM').click();
+  await expect(page.locator('.path.on .cases button')).toHaveText([
+    'one reply is garbled',
+    'the model is down',
+  ]);
+  await expect(station(page, 'out')).toBeVisible();
+  await button(page, 'the model is down').click();
+  await expect(story(page)).toContainText('The run stops');
+  await expect(page.locator('.path.on .stop [data-piece="out"]')).toHaveCount(0);
+  await button(page, 'fix any LLM').click();
+  for (const piece of ['3 public sources', 'MCP server']) {
+    await button(page, `break ${piece}`).click();
+    await expect(station(page, 'out')).toBeVisible();
+    await button(page, `fix ${piece}`).click();
+  }
+});
 
 test('Siembra Futuro: Gemini fails in three ways, and without a key it is not called', async ({
   page,

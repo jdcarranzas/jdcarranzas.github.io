@@ -1,0 +1,154 @@
+---
+import { golden } from '../data/ai-news-agent.json';
+import { SCORES, USED, cases, fate, figures, right, storyAt } from '../lib/cutoff';
+import '../styles/cutoff.css';
+import Slider from './Slider.astro';
+import Tile from './Tile.astro';
+
+// Drawn here too: without JavaScript, the cutoff is the one of the app and every headline can be read.
+const now = figures(USED);
+const labels = {
+  f1: 'F1',
+  precision: 'precision',
+  recall: 'recall',
+  lost: 'good stories lost',
+  wrong: 'wrong stories kept',
+};
+const numbered = cases.map((one, i) => ({ ...one, i }));
+---
+
+<Tile label={`THE EVAL · ${cases.length} LABELLED HEADLINES, MOVE THE CUTOFF`} span={6} live>
+  <div class="cutoff" id="cutoff">
+    <div class="control">
+      <Slider
+        id="cut"
+        label="score needed to get in"
+        min={1}
+        max={10}
+        step={1}
+        page={1}
+        value={USED}
+        text={String(USED)}
+      />
+      <span class="mono" id="cut-now">
+        {USED}
+      </span>
+    </div>
+    <dl class="mono">
+      {Object.entries(labels).map(([key, label]) => (
+        <div>
+          <dt>{label}</dt>
+          <dd data-figure={key}>{now[key as keyof typeof now]}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="serif story" id="cut-story">
+      {storyAt(USED)}
+    </p>
+    <div class="details">
+      {numbered.map((one) => (
+        <article class:list={['detail', { on: one.i === golden.opened }]} id={`headline-${one.i}`}>
+          <span class="mono note">
+            headline {one.i + 1} · {one.level} · scored {one.score}
+          </span>
+          <h2 class="serif">{one.title}</h2>
+          <p>
+            {one.note} <span class="fate">{fate(one, USED)}</span>
+          </p>
+        </article>
+      ))}
+    </div>
+    <div class="lanes">
+      {SCORES.map((score) => (
+        <div class="lane" data-score={score}>
+          <span class="mono score">{score}</span>
+          <div class="cells">
+            {numbered
+              .filter((one) => one.score === score)
+              .map((one) => (
+                <button
+                  type="button"
+                  class:list={['cell', { relevant: one.relevant, miss: !right(one, USED) }]}
+                  data-case={one.i}
+                  aria-label={one.title}
+                  aria-controls={`headline-${one.i}`}
+                  aria-pressed={String(one.i === golden.opened) as 'true' | 'false'}
+                >
+                  <i class="mono" aria-hidden="true" />
+                </button>
+              ))}
+          </div>
+          <span class="mono tag" aria-hidden="true" />
+        </div>
+      ))}
+      <i class="cut" id="cut-line" aria-hidden="true"></i>
+    </div>
+  </div>
+  <div class="mono note foot cutoff-foot">
+    <span>filled: relevant to AI · empty: not relevant · ✕: the filter got it wrong</span>
+    <span>
+      recorded with {golden.model} on {golden.recorded} · one run
+    </span>
+  </div>
+</Tile>
+
+<script>
+  import { cases, fate, figures, right, storyAt } from '../lib/cutoff';
+  import { Slider } from '../lib/slider';
+  import { write } from '../lib/toys';
+
+  const get = (id: string) => document.getElementById(id)!;
+  const toy = get('cutoff');
+  const lanes = [...toy.querySelectorAll<HTMLElement>('.lane')].reverse();
+  const cells = [...toy.querySelectorAll<HTMLElement>('[data-case]')];
+  const details = [...toy.querySelectorAll<HTMLElement>('.detail')];
+  const values = [...toy.querySelectorAll<HTMLElement>('[data-figure]')];
+  let shown = 0;
+
+  /** The line is at the exact position, between the ends of two lanes. */
+  function draw() {
+    const end = (score: number) => {
+      const lane = lanes[score - 1]!;
+      return lane.offsetTop + lane.offsetHeight;
+    };
+    const low = Math.floor(slider.value);
+    const from = end(low);
+    const y = from + (end(Math.min(10, low + 1)) - from) * (slider.value - low);
+    get('cut-line').style.transform = `translateY(${y - 2}px)`;
+  }
+  /** Texts and figures, for the nearest score. */
+  function render() {
+    draw();
+    const cutoff = Math.round(slider.value);
+    if (cutoff === shown) return;
+    shown = cutoff;
+    write(get('cut-now'), String(cutoff));
+    write(get('cut-story'), storyAt(cutoff));
+    const now = figures(cutoff);
+    for (const value of values)
+      write(value, String(now[value.dataset['figure'] as keyof typeof now]));
+    lanes.forEach((lane, i) => {
+      lane.classList.toggle('below', i + 1 < cutoff);
+      write(lane.querySelector('.tag')!, i + 1 === cutoff ? `cutoff ${cutoff}` : '');
+    });
+    for (const cell of cells)
+      cell.classList.toggle('miss', !right(cases[Number(cell.dataset['case'])]!, cutoff));
+    details.forEach((detail, i) => write(detail.querySelector('.fate')!, fate(cases[i]!, cutoff)));
+  }
+
+  const slider = new Slider(get('cut') as HTMLInputElement, String, () => {
+    toy.classList.remove('reading');
+    render();
+  });
+  for (const cell of cells)
+    cell.addEventListener('click', () => {
+      // On phones the headline takes the place of the story, until the cutoff moves.
+      toy.classList.add('reading');
+      for (const other of cells) other.ariaPressed = String(other === cell);
+      details.forEach((detail, i) =>
+        detail.classList.toggle('on', i === Number(cell.dataset['case'])),
+      );
+    });
+  new ResizeObserver(draw).observe(toy);
+  render();
+</script>
