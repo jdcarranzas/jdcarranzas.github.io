@@ -8,6 +8,8 @@ interface Props {
   bars: number[];
   /** Index of the bar in the accent color. */
   accent: number;
+  /** First and last index of the bars that repeat a commit. */
+  dimmed?: number[];
   from: string;
   to: string;
   summary: string;
@@ -15,14 +17,17 @@ interface Props {
   note: string;
   alt: string;
 }
-const { runs, bars, accent, from, to, summary, note, alt } = Astro.props;
+const { runs, bars, accent, dimmed = [], from, to, summary, note, alt } = Astro.props;
 const highest = Math.max(...bars);
 ---
 
 <Tile label={`DURATION · ${runs.toUpperCase()}`} span={2}>
   <div class="bars" role="img" aria-label={alt}>
     {bars.map((bar, i) => (
-      <div class:list={{ key: i === accent }} style={`height:${(bar / highest) * 100}%`} />
+      <div
+        class:list={{ key: i === accent, dimmed: i >= dimmed[0]! && i <= dimmed[1]! }}
+        style={`height:${(bar / highest) * 100}%`}
+      />
     ))}
   </div>
   <div class="mono note ends">
@@ -49,6 +54,9 @@ const highest = Math.max(...bars);
   }
   .bars .key {
     background: var(--accent);
+  }
+  .bars .dimmed {
+    opacity: 0.5;
   }
   .ends {
     display: flex;

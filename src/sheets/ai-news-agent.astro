@@ -1,0 +1,148 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Contract from '../components/Contract.astro';
+import Cutoff from '../components/Cutoff.astro';
+import Durations from '../components/Durations.astro';
+import Gates from '../components/Gates.astro';
+import Pipeline from '../components/Pipeline.astro';
+import Stack from '../components/Stack.astro';
+import Survival from '../components/Survival.astro';
+import SystemMap from '../components/SystemMap.astro';
+import Table from '../components/Table.astro';
+import Tile from '../components/Tile.astro';
+import data from '../data/ai-news-agent.json';
+import Sheet from '../layouts/Sheet.astro';
+import { USED, figures } from '../lib/cutoff';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+const profile = project.data.profile!;
+const { golden, llmCalls, tests } = data;
+const coverage = `${Math.round(data.coverage * 100)}%`;
+const { f1 } = figures(USED);
+const stack = [
+  'Python 3.12',
+  'asyncio',
+  'aiohttp',
+  'LiteLLM',
+  'MCP',
+  'SQLite',
+  'uv',
+  'Ruff',
+  'Pyright',
+  'pytest',
+  'Docker',
+];
+const gates = [
+  '✓ hygiene · gitleaks, file size',
+  '✓ format · lint · types',
+  '✓ tests · coverage ≥ 90%',
+  '✓ recorded eval, recomputed',
+  '✓ image build',
+  '△ scan · warns about LiteLLM',
+];
+const contract = `{ "schema": "portfolio-metrics/v1",
+  "quality": { "tests": ${tests},
+    "coverage": ${data.coverage}, "scan": "warn" },
+  "evals": [{ "name": "filter_f1",
+    "value": ${data.filterF1} }, … 4 more] }`;
+---
+
+<Sheet {project}>
+  <Fragment slot="lead">
+    Three chained agents pick a handful of stories out of a sea of news. The filter is scored
+    against a golden set, and no test ever calls a real LLM.
+  </Fragment>
+  <Fragment slot="note">Built on BLEND360's AI upskilling curriculum.</Fragment>
+
+  <Fragment slot="bento">
+    <Tile label="F1" span={1} tall>
+      <span class="mono big">{f1}</span>
+      <span class="mono note">filter vs golden set</span>
+    </Tile>
+    <Tile label="TESTS" span={1} half>
+      <span class="mono big">{tests}</span>
+    </Tile>
+    <Tile label="COVERAGE" span={1} half tone="accent">
+      <span class="mono big">{coverage}</span>
+    </Tile>
+    <Tile label="LLM CALLS IN TESTS" span={2} tone="surface">
+      <span class="mono big">{llmCalls}</span>
+    </Tile>
+
+    <SystemMap
+      label="THE SYSTEM, OPENED UP · FOLLOW A NEWSLETTER, THEN BREAK SOMETHING"
+      map={data.map}
+      note="paths follow the code · speed is illustrative · no model is called here"
+    />
+    <Cutoff />
+
+    <Pipeline {profile} {...data.pipeline} />
+    <Durations {...data.durations} />
+
+    <Tile label="WHAT ONE RUN SPENDS" span={3}>
+      <Table
+        columns={['step', 'model calls', 'if it fails']}
+        rows={data.spends}
+        widths={[30, 34, 36]}
+      />
+      <span class="mono note foot">
+        roughly 30,000 to 40,000 tokens per run, estimated · under one US cent with {golden.model}
+      </span>
+    </Tile>
+    <Survival />
+
+    <Stack names={stack} />
+    <Gates {profile} {gates} />
+    <Contract text={contract} />
+  </Fragment>
+
+  <Fragment slot="s01">
+    <p>
+      There is far more AI news every day than anyone can read, and most of it is noise. But the
+      digest was also an excuse: the real point was to learn by building. I wanted to understand
+      asyncio by fetching many pages at once, MCP by putting an archive behind it, and AI filters by
+      measuring one instead of trusting it. And since websites fail all the time, I wanted a
+      pipeline that keeps going when a page doesn't answer.
+    </p>
+  </Fragment>
+  <Fragment slot="s02">
+    <p>
+      Sole author, on top of BLEND360's curriculum. The course gave me the starting point; what I
+      added is everything that keeps it standing. I made the infrastructure decisions, built the
+      CI/CD pipeline, and set up the protection against changes: tests, a coverage floor and a
+      recorded eval that stop a bad one before it gets through.
+    </p>
+  </Fragment>
+  <Fragment slot="s03">
+    <p>
+      It is a batch job with a clear border: plain code does everything that has a right answer,
+      such as fetching, storing and searching, and the three agents do what needs judgment. Every
+      step leaves a file behind, so each agent can run on its own. When something fails, the result
+      gets smaller instead of disappearing; the run stops only when going on would be pointless.
+    </p>
+  </Fragment>
+  <Fragment slot="s04">
+    <p>
+      Agents hand work to each other as Markdown, so every step can be read and debugged by a human.
+      And no test calls a real LLM: the suite stays fast, free and deterministic.
+    </p>
+    <blockquote>Measure the filter before trusting the digest.</blockquote>
+  </Fragment>
+  <Fragment slot="s05">
+    <p>
+      F1 {f1} on the golden set, {tests} tests, {coverage} coverage.
+    </p>
+  </Fragment>
+  <Fragment slot="s06">
+    <p>
+      Today one model does everything: it judges the news, summarizes it and writes the newsletter.
+      I'd split those jobs. I'd look for a cheaper model, trying Mistral and DeepSeek first, and
+      compare them on the same 30 cases. A run already costs less than a cent, but that adds up with
+      more sources and more runs. And I'd give the judge its own model: with a single job, it's
+      easier to measure and to replace.
+    </p>
+  </Fragment>
+</Sheet>
