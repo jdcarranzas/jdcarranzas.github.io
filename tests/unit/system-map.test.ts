@@ -32,7 +32,8 @@ test.each(maps)('$file: every route uses pieces that exist, along the lines', ({
   for (const { route, hold = {}, story } of map.scenarios) {
     expect(story).not.toBe('');
     for (const step of route) expect([...ids, ...Object.keys(map.points)]).toContain(step);
-    for (const piece of Object.keys(hold)) expect(route).toContain(piece);
+    for (const piece of Object.keys(hold))
+      expect(route.map((step) => pieceOf(map, step))).toContain(piece);
     expect(pieceOf(map, route[0]!)).toBeDefined();
     const stops = wideStops(map, route);
     stops.slice(1).forEach(({ at: [x, y] }, i) => {

@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expectOnScreen, scroll, toTop } from './screen';
 
 const SIEMBRA = '/projects/siembra-futuro/';
 const tile = (page: Page, id: string) => page.locator('.tile', { has: page.locator(id) });
@@ -9,23 +10,11 @@ const patch = (page: Page, n: number) => page.locator('.patch').nth(n - 1);
 const detail = (page: Page) => page.locator('.detail:visible');
 const slider = (page: Page) => page.getByRole('slider', { name: 'age of the child' });
 const day = async (page: Page) => Number(await slider(page).inputValue());
-const scroll = (page: Page) => page.evaluate(() => scrollY);
-/** Leaves the top of a control right under the header. */
-const toTop = (one: Locator) =>
-  one.evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - 80));
 
 async function open(page: Page, reducedMotion: 'reduce' | 'no-preference' = 'reduce') {
   await page.emulateMedia({ reducedMotion });
   await page.goto(SIEMBRA);
   await page.evaluate(() => document.fonts.ready);
-}
-async function expectOnScreen(page: Page, all: Locator[], when: string) {
-  const header = (await page.locator('header').first().boundingBox())!;
-  for (const one of all) {
-    const { y, height } = (await one.boundingBox())!;
-    expect(y, `${when}: ${one}`).toBeGreaterThanOrEqual(header.y + header.height);
-    expect(y + height, `${when}: ${one}`).toBeLessThanOrEqual(844);
-  }
 }
 
 test('the totals wait until somebody asks for the planted ones', async ({ page }) => {
@@ -34,10 +23,17 @@ test('the totals wait until somebody asks for the planted ones', async ({ page }
   const texts = () => totals.evaluateAll((all) => all.map((e) => (e as HTMLElement).innerText));
   const clean = async () => (await texts()).map((text) => text.replace(/[\s·]+/g, ' ').trim());
   expect(await clean()).toEqual(['?', '?', '?']);
-  await expect(detail(page)).not.toContainText('planted defect', { useInnerText: true });
+  // A patch without a planted defect is open at first: it gives no answer away.
+  await expect(patch(page, 11)).toHaveAttribute('aria-pressed', 'true');
+  await expect(detail(page)).toHaveAttribute('id', 'patch-11');
+  await expect(detail(page)).not.toContainText('solved by', { useInnerText: true });
 
   await button(evals(page), 'show the planted 6').click();
   expect(await clean()).toEqual(['4 of 6', '6 of 6 1 false alarm', '1 of 6 1 false alarm']);
+  await expect(detail(page)).toContainText('patch 11 · solved by an AI agent', {
+    useInnerText: true,
+  });
+  await patch(page, 18).click();
   await expect(detail(page)).toContainText('patch 18 · planted defect', { useInnerText: true });
   await expect(evals(page).locator('.stories .answer')).toBeVisible();
   await button(evals(page), 'hide the planted').click();

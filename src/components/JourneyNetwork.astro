@@ -1,0 +1,315 @@
+---
+import { network } from '../data/journey-analytics.json';
+import Controls from './Controls.astro';
+import Tile from './Tile.astro';
+
+const { pages, links, goal, observed, elsewhere } = network;
+/** Both directions of a link share one line. */
+const lines = links.flatMap(({ from, to, count }) => {
+  const back = links.find((other) => other.from === to && other.to === from);
+  return back && to < from ? [] : [{ from, to, count: count + (back?.count ?? 0) }];
+});
+const most = Math.max(...lines.map(({ count }) => count));
+// Only what moves is on the canvas: the rest can be seen without JavaScript.
+const drawings = ['wide', 'tall'] as const;
+---
+
+<Tile label={'JOURNEY NETWORK · SYNTHETIC "EVENTS" JOURNEY · LIVE SIMULATION'} span={6} live>
+  <Controls slot="aside">
+    <button type="button" class="mono act play" id="network-play">
+      play
+    </button>
+    <button type="button" class="mono" id="network-reset">
+      reset
+    </button>
+  </Controls>
+  <div
+    class="network"
+    id="network"
+    role="img"
+    aria-label={`Journey network: ${pages.length} pages, from the events home to the registration confirmation. Sessions travel along the observed transition probabilities; ${observed.rate}% of them reach registration.`}
+  >
+    <div class="field">
+      {drawings.map((drawing) => (
+        <svg class={drawing} viewBox="0 0 1 1" preserveAspectRatio="none">
+          {lines.map(({ from, to, count }) => (
+            <path
+              class:list={{ goal: to === goal }}
+              d={`M${pages[from]![drawing].join(' ')}L${pages[to]![drawing].join(' ')}`}
+              style={`--flow:${Math.sqrt(count / most).toFixed(3)}`}
+            />
+          ))}
+        </svg>
+      ))}
+      {pages.map(({ name, wide, tall }, i) => (
+        <div
+          class:list={['place mono', { goal: i === goal }]}
+          style={`--wide-x:${wide[0]};--wide-y:${wide[1]};--tall-x:${tall[0]};--tall-y:${tall[1]}`}
+        >
+          <small>{i}</small>
+          <i />
+          <span>{name}</span>
+        </div>
+      ))}
+    </div>
+    <canvas></canvas>
+  </div>
+  <div class="mono note foot">
+    <span>
+      observed goal rate {observed.rate}% · 95% [{observed.low.toFixed(1)},{' '}
+      {observed.high.toFixed(1)}] · {observed.sessions.toLocaleString('en-US')} sessions ·
+      association, not causation
+    </span>
+    <span>
+      <span class="moving">dots: simulated sessions · </span>wider line: more sessions observed
+    </span>
+    <span>
+      the network shows {pages.length} pages and skips the others · {elsewhere} sessions saw none of
+      them, and count as not registered
+    </span>
+  </div>
+</Tile>
+
+<script>
+  import { Simulation, tally } from '../lib/journey';
+  import { alone } from '../lib/toys';
+
+  const network = document.getElementById('network')!;
+  const field = network.querySelector<HTMLElement>('.field')!;
+  const pages = [...network.querySelectorAll<HTMLElement>('.place')];
+  const goal = pages.findIndex((page) => page.classList.contains('goal'));
+  const canvas = network.querySelector('canvas')!;
+  const context = canvas.getContext('2d')!;
+  const play = document.getElementById('network-play')!;
+
+  let simulation = new Simulation();
+  let places: (readonly [x: number, y: number])[] = [];
+  /** Somebody pressed play: it no longer waits for the map to leave the screen. */
+  let started = false;
+  let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let onScreen = false;
+  let mapOnScreen = true;
+  let frame = 0;
+  let last = 0;
+
+  /** The place of a session: on its link, or falling out of the page where it left. */
+  function placeOf({ from, to, along, end, opacity, shift }: Simulation['dots'][number]) {
+    const [x1, y1] = places[from]!;
+    const [x2, y2] = places[to]!;
+    const eased = along < 0.5 ? 2 * along ** 2 : 1 - (2 - 2 * along) ** 2 / 2;
+    const t = end ? 1 : eased;
+    const fall = end === 'left' ? (1 - opacity) * 14 : 0;
+    return [x1 + (x2 - x1) * t + shift[0], y1 + (y2 - y1) * t + shift[1] + fall] as const;
+  }
+
+  /** All on the canvas, the counter too: no frame changes the page. */
+  function draw() {
+    const style = getComputedStyle(canvas);
+    const [ink, accent, muted] = [
+      style.color,
+      style.getPropertyValue('--accent'),
+      style.getPropertyValue('--muted'),
+    ];
+    const { clientWidth: width, clientHeight: height } = canvas;
+    context.clearRect(0, 0, width, height);
+    for (const dot of simulation.dots) {
+      const registered = dot.end === 'registered';
+      context.globalAlpha = dot.opacity;
+      context.fillStyle = registered ? accent : ink;
+      context.beginPath();
+      context.arc(...placeOf(dot), registered ? 3.4 : 2.4, 0, 2 * Math.PI);
+      context.fill();
+    }
+    context.globalAlpha = 1;
+    if (simulation.flash) {
+      const [x, y] = places[goal]!;
+      const side = 14 + simulation.flash * 6;
+      context.fillStyle = accent;
+      context.fillRect(x - side / 2, y - side / 2, side, side);
+    }
+    context.font = `11px ${style.fontFamily}`;
+    const [sessions, registered] = tally(simulation) as [string, string];
+    const start = `${sessions} · `;
+    const room = context.measureText(start).width;
+    const oneLine = room + context.measureText(registered).width <= width;
+    context.fillStyle = muted;
+    context.fillText(oneLine ? start : sessions, 0, height - (oneLine ? 4 : 20));
+    context.fillStyle = accent;
+    context.fillText(registered, oneLine ? room : 0, height - 4);
+  }
+
+  const moves = () => !paused && (started || !mapOnScreen);
+  function go() {
+    play.textContent = moves() ? 'pause' : 'play';
+    if (moves() && onScreen) frame ||= requestAnimationFrame(tick);
+  }
+  function tick(now: number) {
+    frame = 0;
+    if (!moves() || !onScreen) {
+      last = 0;
+      return;
+    }
+    simulation.step(Math.min(0.05, last ? (now - last) / 1000 : 1 / 60));
+    last = now;
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
+
+  const begin = alone(() => {
+    paused = true;
+    go();
+  });
+  play.addEventListener('click', () => {
+    if (moves()) paused = true;
+    else {
+      begin();
+      started = true;
+      paused = false;
+    }
+    go();
+  });
+  document.getElementById('network-reset')!.addEventListener('click', () => {
+    simulation = new Simulation();
+    draw();
+  });
+
+  new ResizeObserver(() => {
+    const scale = Math.min(devicePixelRatio, 2);
+    canvas.width = canvas.clientWidth * scale;
+    canvas.height = canvas.clientHeight * scale;
+    context.scale(scale, scale);
+    places = pages.map(
+      (page) => [field.offsetLeft + page.offsetLeft, field.offsetTop + page.offsetTop] as const,
+    );
+    draw();
+  }).observe(canvas);
+  document.fonts.ready.then(draw);
+  // A still drawing follows the theme too.
+  new MutationObserver(draw).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  document.documentElement.addEventListener('transitionend', draw);
+
+  new IntersectionObserver((entries) => {
+    onScreen = entries.at(-1)!.isIntersecting;
+    go();
+  }).observe(canvas);
+  // The map also moves by itself: with the margins of its own observer, only one of them does at a time.
+  new IntersectionObserver(
+    (entries) => {
+      mapOnScreen = entries.at(-1)!.isIntersecting;
+      go();
+    },
+    { rootMargin: '-70px 0px -90px' },
+  ).observe(document.getElementById('system-map')!);
+</script>
+
+<style>
+  /* Narrow: from top to bottom. */
+  .network {
+    position: relative;
+    height: 480px;
+    font: 11px/14px var(--mono);
+  }
+  .field {
+    position: absolute;
+    inset: 12px 0 58px;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--ink);
+    font-family: var(--mono);
+  }
+  svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-opacity: calc(0.18 + 0.4 * var(--flow));
+    stroke-width: calc(0.8px + 5px * var(--flow));
+    vector-effect: non-scaling-stroke;
+  }
+  path.goal {
+    stroke: var(--accent);
+    stroke-opacity: 0.8;
+  }
+  .wide,
+  small {
+    display: none;
+  }
+  .place {
+    position: absolute;
+    top: calc(100% * var(--tall-y));
+    left: calc(100% * var(--tall-x));
+  }
+  .place > * {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+  }
+  .place i {
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    border: 1px solid var(--ink);
+    background: var(--card);
+  }
+  .place :is(span, small) {
+    top: 17px;
+    font-size: 11px;
+    /* Keeps the lines away from the letters. */
+    text-shadow:
+      0 0 2px var(--card),
+      0 0 2px var(--card),
+      0 0 3px var(--card),
+      0 0 4px var(--card);
+  }
+  .place small {
+    top: -18px;
+    color: var(--muted);
+  }
+  .place.goal {
+    color: var(--accent);
+  }
+  .place.goal i {
+    width: 14px;
+    height: 14px;
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 10px;
+  }
+  @container (min-width: 600px) {
+    .network {
+      height: 300px;
+    }
+    .field {
+      inset: 30px 70px 62px;
+    }
+    .wide,
+    small {
+      display: block;
+    }
+    .tall {
+      display: none;
+    }
+    .place {
+      top: calc(100% * var(--wide-y));
+      left: calc(100% * var(--wide-x));
+    }
+  }
+  @media (scripting: none) {
+    .moving {
+      display: none;
+    }
+  }
+</style>
