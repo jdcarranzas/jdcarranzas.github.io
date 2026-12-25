@@ -146,7 +146,7 @@ const about = {
 </Tile>
 
 <script>
-  import { alone } from '../lib/toys';
+  import { alone, write } from '../lib/toys';
 
   const EVERY = 170;
   const get = (id: string) => document.getElementById(id)!;
@@ -165,8 +165,8 @@ const about = {
     root.classList.toggle('running', !done);
     items.forEach((item, i) => item.classList.toggle('pending', i >= graded));
     get('grading').textContent = String(Math.min(items.length, graded + 1));
-    grade.textContent = timer ? 'pause' : done ? 'run the graders' : 'play';
-    reveal.textContent = root.classList.contains('revealed') ? 'hide the planted' : show;
+    write(grade, timer ? 'pause' : done ? 'run the graders' : 'play');
+    write(reveal, root.classList.contains('revealed') ? 'hide the planted' : show);
   }
   function pause() {
     clearInterval(timer);

@@ -95,7 +95,7 @@ const ticks = [0, 3, 7, 14, 16, 18, 20];
 <script>
   import { END, START, ageAt, describeAge, statuses, storyAt, type Sex } from '../lib/life';
   import { Slider } from '../lib/slider';
-  import { alone } from '../lib/toys';
+  import { alone, write } from '../lib/toys';
 
   const get = (id: string) => document.getElementById(id)!;
   const life = get('life');
@@ -115,9 +115,6 @@ const ticks = [0, 3, 7, 14, 16, 18, 20];
     render();
   });
 
-  const write = (e: Element, text: string) => {
-    if (e.textContent !== text) e.textContent = text;
-  };
   /** The line is at the exact position; texts and states, at the nearest day. */
   function render() {
     life.style.setProperty('--p', String(slider.value / END));

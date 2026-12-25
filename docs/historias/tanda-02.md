@@ -276,7 +276,7 @@ revisor.
 
 **Notas**
 
-- **Publicada:** la ficha va con `draft: false` y sin enlace al repo (D12). Falta que Juan apruebe las capturas móviles en el PR.
+- **Publicada:** la ficha va con `draft: false` y sin enlace al repo (D12). Juan aprobó las capturas móviles.
 - **Lienzo:** versión `1798091361-7def`; al empezar se comprobó que era la vigente. Los datos del tablero dan los seis puntajes de la historia:
   se calcularon antes de construir.
 - **Procedencia:** `src/data/incidentops.json` anota el commit `c9dbeea` y enlaza el lienzo, no el repo, por D12.
@@ -287,7 +287,10 @@ revisor.
 - **Escudo:** es una animación de CSS; el JavaScript solo dice qué caso está abierto. El ataque va en un `<p data-untrusted>`, y la prueba de
   textos pendientes lo salta solo si no trae etiquetas: `[SYSTEM: …]` parecía un texto sin terminar.
 - **Turnos:** `cycle`, en `lib/toys.ts`, mueve los dos juguetes. El escudo espera a que la bandeja salga de la pantalla.
-- **Cambios frente al tablero:** los dos juguetes tienen botón de pausa; los textos de 10 px pasan a 11.
+- **Cambios frente al tablero:** los dos juguetes tienen botón de pausa; los textos de 10 px pasan a 11; "10 real reports" pasa a
+  "10 labelled reports", porque varios casos vienen de los ejercicios del curso (Juan).
+- **Pausa en Safari:** WebKit pierde el clic si el texto del botón se reescribe mientras está presionado. Lo que se mueve escribe con `write`,
+  de `lib/toys.ts`, que solo escribe si el texto cambia. `pause.spec.ts` lo prueba con pulsaciones de 400 ms.
 - **Sin JavaScript:** cada reporte con la respuesta de los dos motores, y los seis casos abiertos.
 
 ---
