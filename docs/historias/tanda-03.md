@@ -1,6 +1,6 @@
 # Tanda 03 · Pestañas, Home vivo y lanzamiento
 
-**Estado:** definida (2026-12-24). Se ejecuta al cerrar la tanda 02, salvo WEB-14, que se adelantó.
+**Estado:** en curso (2026-12-24). WEB-14 se adelantó. WEB-11, WEB-13 y WEB-12 van en una sola rama y un solo PR, por pedido de Juan.
 
 **Objetivo de la tanda:** al cerrarla, el sitio está completo, los buscadores lo encuentran y Juan lo puede compartir.
 

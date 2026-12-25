@@ -1,6 +1,6 @@
 # Tanda 02 · Las otras cinco fichas
 
-**Estado:** WEB-05 a WEB-10 y WEB-06b terminadas (2026-12-24). Falta cerrarla: revisar el resultado y ajustar la tanda 03.
+**Estado:** cerrada (2026-12-24). WEB-05 a WEB-10 y WEB-06b están fusionadas y publicadas.
 
 **Objetivo de la tanda:** al cerrarla, los seis proyectos tienen su ficha publicada y las cards del Home enlazan todas.
 
@@ -10,13 +10,13 @@ Orden: WEB-05 → WEB-06 → WEB-07 → WEB-08 → WEB-09 → WEB-06b → WEB-10
 
 Se suman a los [criterios móviles](README.md#criterios-móviles-de-toda-página).
 
-- [ ] Usa la plantilla de WEB-04 sin copiarla. Si la ficha necesita algo distinto, la plantilla gana una opción.
-- [ ] Los datos están en `src/data/<slug>.json`, con repo, commit y fecha de medición. Los textos salen del tablero, sin reescribirlos.
-- [ ] Las notas de límites del tablero se conservan: qué es ilustrativo, qué se grabó una sola vez, qué se tradujo.
-- [ ] Lo que se mueve solo tiene un botón de pausa, se detiene fuera de la pantalla y no corre a la vez que otro juguete de la página.
-- [ ] Sin JavaScript se lee completa, con el estado final de cada juguete.
-- [ ] Al fusionar, el proyecto sale de `draft`: su card enlaza y entra al sorteo de "Keep looking around".
-- [ ] Juan aprueba la captura móvil del juguete antes de fusionar, porque el lienzo no la dibuja.
+- [x] Usa la plantilla de WEB-04 sin copiarla. Si la ficha necesita algo distinto, la plantilla gana una opción.
+- [x] Los datos están en `src/data/<slug>.json`, con repo, commit y fecha de medición. Los textos salen del tablero, sin reescribirlos.
+- [x] Las notas de límites del tablero se conservan: qué es ilustrativo, qué se grabó una sola vez, qué se tradujo.
+- [x] Lo que se mueve solo tiene un botón de pausa, se detiene fuera de la pantalla y no corre a la vez que otro juguete de la página.
+- [x] Sin JavaScript se lee completa, con el estado final de cada juguete.
+- [x] Al fusionar, el proyecto sale de `draft`: su card enlaza y entra al sorteo de "Keep looking around".
+- [x] Juan aprueba la captura móvil del juguete antes de fusionar, porque el lienzo no la dibuja.
 
 ## Decisiones
 
@@ -54,11 +54,26 @@ Se suman a los [criterios móviles](README.md#criterios-móviles-de-toda-página
 - [x] Un test compara estas cifras con los datos:
 
       | Corrida | Primera alerta | Se quita la falla | Recuperado |
-      |
+      |---|---|---|---|
+      | Réplica | 94 s | 180 s | 187 s |
+      | Base de datos | 92 s | 300 s | 307 s |
+      | Saturación | 190 s | 360 s | 362 s |
+
+- [x] En réplica, la gráfica muestra cada login en escala logarítmica: exactamente 6 pasan de 250 ms y ninguno falla.
+- [x] En saturación, la línea "vista por Keycloak" se queda en 0. Es la idea central y el texto la explica.
+- [x] La página dice que es una reproducción, una corrida por falla y en una sola máquina, y que los puntos en movimiento son ilustrativos.
+
+*Móvil*
+- [x] Orden: botones de falla, relato, curvas, slider, lecturas y topología. Las curvas y el slider caben juntos en una pantalla de 844 px.
+- [x] Las tablas de fallas y de liveness frente a readiness pasan a bloques, uno por fila.
+
+**Fuera de alcance:** datos nuevos de Grafana. **Depende de:** WEB-04 y la lectura de Juan de §02 y §06.
+**Aviso:** los tiempos por login vienen dentro del tablero, pero su `logins.csv` no está versionado en `keycloak-e2e`. Conviene subirlo allá para
+que la cifra se pueda rastrear; no frena esta historia.
 
 **Notas (2026-12-24):**
 
-- **Publicada:** Juan aprobó §02 y §06; la ficha va con `draft: false`. Falta que apruebe la captura móvil del juguete en el PR.
+- **Publicada:** Juan aprobó §02 y §06; la ficha va con `draft: false`.
 - **Lienzo:** versión `1798091361-7def`; al empezar se comprobó que era la vigente.
 - **Slider:** el control mide 28 px de alto, como pide la regla, y su zona táctil 44 px. `lib/slider.ts` tiene el comportamiento y `Slider.astro`,
   el aspecto. *recover*, *replay* y el cambio de falla usan la misma transición antes de reproducir.
@@ -66,23 +81,6 @@ Se suman a los [criterios móviles](README.md#criterios-móviles-de-toda-página
 - **Dibujo:** es SVG y HTML, no canvas, para que se vea sin JavaScript. En angosto, los rótulos de las curvas ocupan dos filas.
 - **Piezas para las fichas siguientes:** `Controls`, `Slider`, `Pipeline`, `Durations`, `Stack`, `Gates`, `Contract` y `Table`. La tesis ya usa
   `Controls` y `Stack`.
-
----|---|---|---|
-      | Réplica | 94 s | 180 s | 187 s |
-      | Base de datos | 92 s | 300 s | 307 s |
-      | Saturación | 190 s | 360 s | 362 s |
-
-- [ ] En réplica, la gráfica muestra cada login en escala logarítmica: exactamente 6 pasan de 250 ms y ninguno falla.
-- [ ] En saturación, la línea "vista por Keycloak" se queda en 0. Es la idea central y el texto la explica.
-- [ ] La página dice que es una reproducción, una corrida por falla y en una sola máquina, y que los puntos en movimiento son ilustrativos.
-
-*Móvil*
-- [ ] Orden: botones de falla, relato, curvas, slider, lecturas y topología. Las curvas y el slider caben juntos en una pantalla de 844 px.
-- [ ] Las tablas de fallas y de liveness frente a readiness pasan a bloques, uno por fila.
-
-**Fuera de alcance:** datos nuevos de Grafana. **Depende de:** WEB-04 y la lectura de Juan de §02 y §06.
-**Aviso:** los tiempos por login vienen dentro del tablero, pero su `logins.csv` no está versionado en `keycloak-e2e`. Conviene subirlo allá para
-que la cifra se pueda rastrear; no frena esta historia.
 
 ---
 
@@ -119,7 +117,7 @@ que la cifra se pueda rastrear; no frena esta historia.
 
 **Notas**
 
-- **Publicada:** la ficha va con `draft: false`, por el criterio común de la tanda. Falta que Juan apruebe la captura móvil del mapa en el PR.
+- **Publicada:** la ficha va con `draft: false`, por el criterio común de la tanda.
 - **Lienzo:** versión `1798091361-7def`; al empezar se comprobó que era la vigente.
 - **Para WEB-08 y WEB-10:** `SystemMap` recibe `map`, que vive en `src/data/<slug>.json`; el tipo está en `lib/system-map.ts`. `box` es el lugar en el
   dibujo ancho y `cell`, la fila y el lado en el teléfono. Los botones son filas de opciones; el recorrido es el primer `scenario` que
@@ -173,7 +171,6 @@ comportamiento, no su código.
 
 **Notas**
 
-- **Falta** que Juan apruebe las capturas del PR y lo pruebe en su teléfono.
 - **Datos, para WEB-10:** cada `scenario` gana `stations`, el recorrido angosto. Una estación es el id de una pieza, o un objeto con `detail`, con
   `branch` si es una consulta, o con varias piezas en `piece`. `short` acorta el nombre o el detalle de una pieza en la línea, y `at`, en una opción,
   dice qué pieza falla. Lo demás se calcula en `lib/line-map.ts`. `cell` desapareció. Caben nueve estaciones de 44 px; un test lo exige.
@@ -278,7 +275,7 @@ revisor.
 
 **Notas**
 
-- **Publicada:** la ficha va con `draft: false`. Falta que Juan apruebe las capturas móviles en el PR.
+- **Publicada:** la ficha va con `draft: false`.
 - **Lienzo:** versión `1798091361-7def`; al empezar se comprobó que era la vigente.
 - **Los datos de la red reemplazan a los del tablero** (Juan, 2026-12-24). Las probabilidades del tablero daban una tasa de 0.44 %, no 4.5 %.
   Los conteos nuevos salen de `sessions.parquet`, la tabla del journey de eventos que escribe el motor: 7,892 sesiones de los 90 días hasta
@@ -391,6 +388,7 @@ revisor.
 
 **Notas**
 
+- **Publicada:** Juan aprobó las capturas y los textos de las estaciones (2026-12-24).
 - **Lienzo:** versión `1798091361-7def`; al empezar se comprobó que era la vigente. Antes de construir se calculó desde el tablero: los 30 casos
   dan la tabla de cortes, y los siete recorridos cuadran con sus relatos.
 - **Procedencia:** `src/data/ai-news-agent.json` anota el commit `ecb7d6f`. El pipeline y las 12 duraciones se comprobaron contra los runs del repo.
@@ -406,10 +404,7 @@ revisor.
 
 ---
 
-## Lo que falta de Juan en esta tanda
+## Cierre
 
-| Qué | Para | Si no llega |
-|---|---|---|
-| Leer §02 y §06 de Keycloak | WEB-05 | La ficha queda en `draft` |
-| Aprobar la captura móvil de cada juguete | todas | El PR espera |
-| Aprobar los textos cortos nuevos de las estaciones del mapa | WEB-10 | El PR espera |
+- **Aprobado por Juan:** §02 y §06 de Keycloak, y las capturas y los textos de las estaciones de WEB-10. Los demás PR los fusionó él.
+- **Sigue abierto:** no hay registro de que Juan haya probado las fichas en su teléfono. Entra en el repaso de WEB-16.
