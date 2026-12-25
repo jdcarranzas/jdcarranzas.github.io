@@ -2,6 +2,7 @@ import { globSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { expect, test } from 'vitest';
 import thesisData from '../../src/data/bayesian-cointegrated-panels.json';
+import journeyData from '../../src/data/journey-analytics.json';
 import keycloakData from '../../src/data/keycloak-e2e.json';
 import siembraData from '../../src/data/siembra-futuro.json';
 import { projectHref, projectSchema, skillSlug } from '../../src/lib/projects';
@@ -72,6 +73,13 @@ test('a project page declares where its data come from, and repeats the figure o
   const siembra = projects.find(({ id }) => id === 'siembra-futuro')!;
   const { rules, caught } = siembraData.mutation;
   expect(siembra.figure!.value).toBe(`${caught}/${rules}`);
+  const journey = projects.find(({ id }) => id === 'journey-analytics')!;
+  const { regression, ci, tests } = journeyData;
+  expect(journey.figure!.value).toBe(String(regression.differences));
+  expect(journey.skills['CI/CD']).toBe(
+    `${ci.green} of ${ci.runs} runs green, median ${ci.median}.`,
+  );
+  expect(journey.skills.Python).toContain(`${tests} tests`);
   for (const file of globSync('src/sheets/*.astro')) {
     const data = JSON.parse(
       readFileSync(`src/data/${basename(file, '.astro')}.json`, 'utf8'),

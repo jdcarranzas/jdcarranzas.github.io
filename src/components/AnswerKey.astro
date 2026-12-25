@@ -1,0 +1,185 @@
+---
+import { planted, regression } from '../data/journey-analytics.json';
+import { hiddenThings, journeys } from '../lib/planted';
+import '../styles/answer-key.css';
+import Controls from './Controls.astro';
+import Tile from './Tile.astro';
+
+const { opened, problems } = planted;
+const groups = [
+  { name: `${problems.length} problems in the data`, kind: 'data problem' },
+  { name: 'behaviour to discover', kind: 'behaviour' },
+];
+const id = (journey: number, item: number) => `hidden-${journey}-${item}`;
+const isOpen = (journey: number, item: number) =>
+  journey === opened.journey && item === opened.item;
+---
+
+<Tile label="THE ANSWER KEY · WHAT WE HID AND WHAT IT FOUND" span={6} live>
+  <Controls slot="aside">
+    <button type="button" class="mono act" id="check">
+      run the check
+    </button>
+  </Controls>
+  <div class="answer-key" id="answer-key">
+    <div class="head">
+      <div class="stories serif">
+        <p class="all">
+          Before running the engine, we hid {hiddenThings} things in synthetic data. It has to find
+          every one, or the change doesn’t pass.
+        </p>
+        <p class="checking">Checking what the engine found against the answer key…</p>
+      </div>
+      <span class="mono count">
+        <span id="found">{hiddenThings}</span> / {hiddenThings}
+      </span>
+    </div>
+    <div class="picker">
+      <Controls>
+        {journeys.map(({ name }, j) => (
+          <button
+            type="button"
+            class="mono"
+            data-journey={j}
+            aria-pressed={String(j === opened.journey) as 'true' | 'false'}
+          >
+            {name}
+          </button>
+        ))}
+      </Controls>
+    </div>
+    <div class="board mono">
+      <div class="names" aria-hidden="true">
+        <span>journey</span>
+        {groups.map(({ name }) => (
+          <span>{name}</span>
+        ))}
+      </div>
+      {journeys.map(({ name, items }, j) => (
+        <div class:list={['journey', { on: j === opened.journey }]}>
+          <span class="name">{name}</span>
+          {groups.map((group) => (
+            <div class="group" role="group" aria-label={`${name}: ${group.name}`}>
+              <span class="group-name" aria-hidden="true">
+                {group.name}
+              </span>
+              {items.map(
+                (item, i) =>
+                  item.kind === group.kind && (
+                    <button
+                      type="button"
+                      class="mono cell"
+                      data-cell={id(j, i)}
+                      aria-pressed={String(isOpen(j, i)) as 'true' | 'false'}
+                      aria-controls={id(j, i)}
+                      aria-label={`${name}: ${item.name}`}
+                    >
+                      ✓
+                    </button>
+                  ),
+              )}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+    <div class="details">
+      {journeys.flatMap(({ name, items }, j) =>
+        items.map((item, i) => (
+          <div class:list={['detail', { on: isOpen(j, i) }]} id={id(j, i)}>
+            <div>
+              <span class="mono note">
+                {name} · {item.kind}
+              </span>
+              <h2 class="serif">{item.name}</h2>
+            </div>
+            <div>
+              <span class="mono note">what we hid</span>
+              <p>{item.hidden}</p>
+            </div>
+            <div>
+              <span class="mono note says">what the engine says</span>
+              <p>{item.found}</p>
+            </div>
+          </div>
+        )),
+      )}
+    </div>
+  </div>
+  <div class="mono note foot key-foot">
+    <span>
+      last regression run, {regression.measured} · synthetic data · association, not causation
+    </span>
+    <span>page names translated from Spanish</span>
+  </div>
+</Tile>
+
+<script>
+  import { alone } from '../lib/toys';
+
+  const EVERY = 170;
+  const root = document.getElementById('answer-key')!;
+  const check = document.getElementById('check')!;
+  const found = document.getElementById('found')!;
+  const pickers = [...root.querySelectorAll<HTMLElement>('[data-journey]')];
+  const journeys = [...root.querySelectorAll('.journey')].map((journey) => ({
+    journey,
+    cells: [...journey.querySelectorAll<HTMLElement>('.cell')],
+  }));
+  const cells = journeys.flatMap((one) => one.cells);
+  const most = Math.max(...journeys.map((one) => one.cells.length));
+  /** The four journeys at once, one thing of each per step: on a phone only one of them is seen. */
+  let checked = most;
+  let timer = 0;
+  let onScreen = false;
+  let open = journeys[0]!.cells.findIndex((cell) => cell.ariaPressed === 'true');
+
+  function render() {
+    for (const one of journeys)
+      one.cells.forEach((cell, i) => cell.classList.toggle('pending', i >= checked));
+    const done = checked === most;
+    root.classList.toggle('running', !done);
+    found.textContent = String(cells.length - root.querySelectorAll('.pending').length);
+    check.textContent = timer ? 'pause' : done ? 'run the check' : 'play';
+  }
+  function pause() {
+    clearInterval(timer);
+    timer = 0;
+    render();
+  }
+  const begin = alone(pause);
+  check.addEventListener('click', () => {
+    if (timer) return pause();
+    begin();
+    if (checked === most) checked = 0;
+    timer = window.setInterval(() => {
+      if (!onScreen) return;
+      checked += 1;
+      if (checked === most) pause();
+      else render();
+    }, EVERY);
+    render();
+  });
+
+  function show(j: number, i: number) {
+    open = i;
+    const chosen = journeys[j]!.cells[i]!;
+    for (const cell of cells) cell.ariaPressed = String(cell === chosen);
+    for (const detail of root.querySelectorAll('.detail'))
+      detail.classList.toggle('on', detail.id === chosen.dataset['cell']);
+    journeys.forEach(({ journey }, other) => {
+      journey.classList.toggle('on', other === j);
+      pickers[other]!.ariaPressed = String(other === j);
+    });
+  }
+  journeys.forEach((one, j) =>
+    one.cells.forEach((cell, i) => cell.addEventListener('click', () => show(j, i))),
+  );
+  // The same thing in another journey, so that they can be compared.
+  pickers.forEach((picker, j) =>
+    picker.addEventListener('click', () => show(j, Math.min(open, journeys[j]!.cells.length - 1))),
+  );
+  new IntersectionObserver((entries) => {
+    onScreen = entries.at(-1)!.isIntersecting;
+  }).observe(root.querySelector('.board')!);
+</script>

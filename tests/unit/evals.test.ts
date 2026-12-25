@@ -12,6 +12,11 @@ test('26 patches, 6 of them with a planted defect', () => {
   }
 });
 
+test('the patch open at first has no planted defect', () => {
+  expect(data.evals.opened).toBe(11);
+  expect(patches[data.evals.opened - 1]!.planted).toBe(false);
+});
+
 test.each([
   ['script', 4, 0],
   ['judge', 6, 1],

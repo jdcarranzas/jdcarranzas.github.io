@@ -1,6 +1,6 @@
 # Tanda 02 · Las otras cinco fichas
 
-**Estado:** en curso. WEB-05, WEB-06 y WEB-07 terminadas (2026-12-24).
+**Estado:** en curso. WEB-05 a WEB-08 terminadas (2026-12-24).
 
 **Objetivo de la tanda:** al cerrarla, los seis proyectos tienen su ficha publicada y las cards del Home enlazan todas.
 
@@ -180,8 +180,8 @@ revisor.
   390 px y seis a 360.
 - **Militar:** con sexo femenino la fila desaparece y deja su hueco, para que nada se mueva. El tablero la deja, con "not shown"; manda el
   criterio.
-- **Antes de revelar:** como en el tablero, abrir un parche ya cuenta qué pasó, y el 18 está abierto desde el principio. Los totales, la
-  marca y la etiqueta "planted defect" sí esperan al botón.
+- **Antes de revelar:** como en el tablero, abrir un parche ya cuenta qué pasó. Desde WEB-08 el abierto al principio es el 11, que no tiene
+  defecto, y no el 18 del tablero, que daba una respuesta (Juan, 2026-12-24). Los totales, la marca y la etiqueta "planted defect" sí esperan al botón.
 - **Cambios frente al tablero:** *run the graders* se puede pausar y no va abriendo parches, porque en el teléfono el detalle saltaría de
   fila; hay una leyenda de las marcas; con `prefers-reduced-motion` no están *run the graders* ni *play*, y quedan las paradas y el slider.
 - **Un juguete a la vez:** `lib/toys.ts`. El que alguien pone en marcha pausa a los demás, también al mapa. Sirve para WEB-08 a WEB-10.
@@ -198,27 +198,45 @@ revisor.
 **Criterios de aceptación**
 
 *Mapa del motor*
-- [ ] Usa el componente de WEB-06 sin cambiarlo por dentro: tres recorridos y tres fallas.
+- [x] Usa el componente de WEB-06 sin cambiarlo por dentro: tres recorridos y tres fallas.
 
 *Red del journey (canvas)*
-- [ ] Diez páginas. Las sesiones entran y viajan con las probabilidades observadas; las que llegan a registro se encienden en acento.
-- [ ] *Pause* y *reset*. El contador compara lo simulado con lo observado: 4.5 %, IC 95 % [4.1, 5.0], 7,892 sesiones.
-- [ ] Un test simula muchas sesiones sin dibujar y obtiene una tasa cercana a la observada. La tolerancia se fija antes de correrlo.
-- [ ] Ningún cuadro actualiza el estado de la página: eso la rompió en el lienzo.
+- [x] Diez páginas. Las sesiones entran y viajan con las probabilidades observadas; las que llegan a registro se encienden en acento.
+- [x] *Pause* y *reset*. El contador compara lo simulado con lo observado: 4.5 %, IC 95 % [4.1, 5.0], 7,892 sesiones.
+- [x] Un test simula muchas sesiones sin dibujar y obtiene una tasa cercana a la observada. La tolerancia se fija antes de correrlo.
+- [x] Ningún cuadro actualiza el estado de la página: eso la rompió en el lienzo.
 
 *Verdad plantada*
-- [ ] Cuatro journeys con 15 problemas de datos cada uno, más 8, 6, 6 y 8 comportamientos: 88 en total, y un test los cuenta.
-- [ ] Cada casilla muestra qué se escondió y qué dijo el motor.
+- [x] Cuatro journeys con 15 problemas de datos cada uno, más 8, 6, 6 y 8 comportamientos: 88 en total, y un test los cuenta.
+- [x] Cada casilla muestra qué se escondió y qué dijo el motor.
 
 *Honestidad*
-- [ ] Dice "association, not causation", que los datos son sintéticos y que los nombres de páginas están traducidos.
-- [ ] El crédito por página muestra su intervalo del 95 %.
+- [x] Dice "association, not causation", que los datos son sintéticos y que los nombres de páginas están traducidos.
+- [x] El crédito por página muestra su intervalo del 95 %.
 
 *Móvil*
-- [ ] La red se dibuja a lo alto, con las diez etiquetas legibles (11 px o más; el lienzo usa 10) y sin encimarse.
-- [ ] La verdad plantada (820 px en el lienzo) muestra un journey a la vez, con sus casillas de 44 px.
+- [x] La red se dibuja a lo alto, con las diez etiquetas legibles (11 px o más; el lienzo usa 10) y sin encimarse.
+- [x] La verdad plantada (820 px en el lienzo) muestra un journey a la vez, con sus casillas de 44 px.
 
 **Fuera de alcance:** correr el motor en el navegador. **Depende de:** WEB-06.
+
+**Notas**
+
+- **Publicada:** la ficha va con `draft: false`. Falta que Juan apruebe las capturas móviles en el PR.
+- **Lienzo:** versión `1798091361-7def`; al empezar se comprobó que era la vigente.
+- **Los datos de la red reemplazan a los del tablero** (Juan, 2026-12-24). Las probabilidades del tablero daban una tasa de 0.44 %, no 4.5 %.
+  Los conteos nuevos salen de `sessions.parquet`, la tabla del journey de eventos que escribe el motor: 7,892 sesiones de los 90 días hasta
+  el 2026-07-31, 358 con registro. De cada recorrido quedan las diez páginas, se unen las repetidas seguidas y se corta en la primera
+  confirmación. 814 sesiones no pasan por ninguna y cuentan como sin registro. La tasa exacta es 4.536 %. El origen está en
+  `src/data/journey-analytics.json`; el parquet no se copió y tampoco está versionado en su repo.
+- **Tolerancia de la simulación:** el intervalo observado, [4.1, 5.0], con 200,000 sesiones. Se escribió antes de correrla y no se cambió.
+- **Canvas:** solo dibuja lo que se mueve y el contador. Páginas y líneas son HTML y SVG, para que se vean sin JavaScript; el ancho de una
+  línea es lo observado, no lo simulado, y las dos direcciones comparten línea.
+- **Mapa y red** se mueven solos: la red espera a que el mapa salga de la pantalla, o a que alguien pulse *play*.
+- **Una pantalla:** a 390 × 844 se ven a la vez opciones, relato y las 14 piezas del mapa; en la red, botones, dibujo, contador y tasa
+  observada; en la verdad plantada, contador, journeys, casillas y detalle.
+- **Cambios frente al tablero:** *run the check* se puede pausar y avanza en los cuatro journeys a la vez, porque en el teléfono se ve uno;
+  "what if…" gana la opción *nothing goes wrong*.
 
 ---
 

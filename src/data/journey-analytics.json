@@ -1,0 +1,1134 @@
+{
+  "source": {
+    "url": "https://github.com/jdcarranzas/journey-analytics/tree/3b65dbc",
+    "measured": "2026-12-17",
+    "notes": "Taken from the canvas of 2026-12-24, version 1798091361-7def. Synthetic data; page names translated from Spanish. The map follows the code at 3b65dbc; pipeline and durations: last run on main, 3066817, and the last 100 runs. In map: box is left, top, width and height on the 664 x 404 px drawing, and cell is the row and side on phones. The network has its own source."
+  },
+  "regression": {
+    "differences": 0,
+    "journeys": 4,
+    "measured": "17 Dec 2026"
+  },
+  "tests": 548,
+  "coverage": "97%",
+  "ci": {
+    "green": 98,
+    "runs": 100,
+    "median": "5:31"
+  },
+  "map": {
+    "pieces": [
+      {
+        "id": "config",
+        "name": "journey.json",
+        "detail": "one per journey",
+        "box": [0, 38, 136, 56],
+        "cell": [1, "left"],
+        "why": {
+          "title": "A journey is a file, not code",
+          "text": "Pages, goals and funnels are written in JSON. Four very different journeys run on exactly the same engine.",
+          "instead": "One script per journey, each a little different.",
+          "price": "Every new option has to be optional, and leave old results identical.",
+          "source": "spec 02, decision D20"
+        }
+      },
+      {
+        "id": "hits",
+        "name": "page loads",
+        "detail": "40,000 rows",
+        "box": [0, 166, 136, 56],
+        "cell": [1, "right"],
+        "why": {
+          "title": "Raw visits, problems included",
+          "text": "Each row is one page load. Rows that can’t be used are dropped by reason and counted, so nothing disappears in silence.",
+          "instead": "Cleaning the data by hand before each run.",
+          "price": "A row without a visitor or a session is lost for good.",
+          "source": "spec 01"
+        }
+      },
+      {
+        "id": "builder",
+        "name": "builder · steps and sessions",
+        "detail": null,
+        "box": [192, 48, 280, 36],
+        "cell": [2, "full"],
+        "why": {
+          "title": "First, agree on what a visit is",
+          "text": "Every stage reads the same sessions and the same steps, so no two pages of a report can count visits differently.",
+          "instead": "Each analysis cleaning the data its own way.",
+          "price": "A mistake here reaches every table, so this piece was the first to get a second version.",
+          "source": "spec 01, decision D06"
+        }
+      },
+      {
+        "id": "explore",
+        "name": "explore",
+        "detail": "is it reliable?",
+        "box": [192, 100, 132, 52],
+        "cell": [3, "left"],
+        "why": {
+          "title": "Can we trust the data?",
+          "text": "It looks for missing days, sudden peaks and gaps before anyone reads a result.",
+          "instead": "Trusting the source and finding out later.",
+          "price": "Too many alarms teach people to ignore them. One was always red and changed no result, so we rewrote it.",
+          "source": "spec 03, ADR 0001"
+        }
+      },
+      {
+        "id": "friction",
+        "name": "friction",
+        "detail": "where they stop",
+        "box": [340, 100, 132, 52],
+        "cell": [3, "right"],
+        "why": {
+          "title": "Going back isn’t always a problem",
+          "text": "The score is a plain probability: returning to a page already seen. It is only called friction when those visits also end up worse.",
+          "instead": "An index that mixes several signals into one number.",
+          "price": "It says where people struggle, never why.",
+          "source": "decisions D13 and D15"
+        }
+      },
+      {
+        "id": "paths",
+        "name": "paths",
+        "detail": "routes, ranked",
+        "box": [192, 168, 132, 52],
+        "cell": [4, "left"],
+        "why": {
+          "title": "Small lucky routes don’t win",
+          "text": "Routes are ranked by the low end of their interval, with a minimum of visits and of people.",
+          "instead": "Ranking by conversion rate.",
+          "price": "A good but rare route can go unnoticed.",
+          "source": "decision D08"
+        }
+      },
+      {
+        "id": "tables",
+        "name": "tables",
+        "detail": "Parquet",
+        "box": [340, 168, 132, 52],
+        "cell": [4, "right"],
+        "why": {
+          "title": "A folder of tables, not a server",
+          "text": "Every result is a Parquet file: easy to move, and easy to compare cell by cell between two runs.",
+          "instead": "A database or a cloud warehouse.",
+          "price": "Sharing results means sharing files.",
+          "source": "decision N02"
+        }
+      },
+      {
+        "id": "history",
+        "name": "history",
+        "detail": "one per week",
+        "box": [192, 236, 132, 52],
+        "cell": [5, "left"],
+        "why": {
+          "title": "One photo per week",
+          "text": "Running the same week again replaces its photo, so history can’t be duplicated by accident.",
+          "instead": "Adding rows on every run.",
+          "price": "Each table’s history is one file that keeps growing.",
+          "source": "spec 07"
+        }
+      },
+      {
+        "id": "reports",
+        "name": "reports",
+        "detail": "JSON → HTML",
+        "box": [340, 236, 132, 52],
+        "cell": [5, "right"],
+        "why": {
+          "title": "Pages that can be rebuilt",
+          "text": "Each page is drawn only from its own JSON, and a check rebuilds it byte for byte. Every number leads back to a table and a column.",
+          "instead": "Typing numbers into slides or a dashboard.",
+          "price": "What isn’t in the JSON can’t be on the page.",
+          "source": "spec 07, spec 08"
+        }
+      },
+      {
+        "id": "synth",
+        "name": "generator",
+        "detail": "hides the answers",
+        "box": [0, 320, 136, 56],
+        "cell": [6, "left"],
+        "why": {
+          "title": "Data with the answers inside",
+          "text": "The generator hides known errors and effects, always the same ones. No real data from any organization is used.",
+          "instead": "Testing on real data, where nobody knows the right answer.",
+          "price": "It proves the engine finds what we thought of hiding.",
+          "source": "spec 08"
+        }
+      },
+      {
+        "id": "verify",
+        "name": "second engine",
+        "detail": "plain Python",
+        "box": [528, 38, 136, 56],
+        "cell": [6, "right"],
+        "why": {
+          "title": "A second engine, just to disagree",
+          "text": "The critical numbers are computed again in plain Python, sometimes with a different method, sharing no code with the engine.",
+          "instead": "Trusting unit tests alone.",
+          "price": "The critical parts have to be written twice.",
+          "source": "spec 08"
+        }
+      },
+      {
+        "id": "truth",
+        "name": "answer key",
+        "detail": "88 hidden things",
+        "box": [528, 166, 136, 56],
+        "cell": [7, "left"],
+        "why": {
+          "title": "The answer key",
+          "text": "Every hidden effect has to show up in the results. If one is missed, the change doesn’t pass.",
+          "instead": "Looking at a chart and deciding it seems right.",
+          "price": "The generator is on its fifth version: some of the hidden effects were too weak to be fair.",
+          "source": "spec 08, harness README"
+        }
+      },
+      {
+        "id": "golden",
+        "name": "fingerprints",
+        "detail": "one per column",
+        "box": [528, 320, 136, 56],
+        "cell": [7, "right"],
+        "why": {
+          "title": "A fingerprint for every column",
+          "text": "A change in the code has to leave every table identical, unless changing it was the point. Then the pull request says which and why.",
+          "instead": "Keeping full copies of the results in the repository.",
+          "price": "Each intended change needs a deliberate update.",
+          "source": "spec 08"
+        }
+      },
+      {
+        "id": "ci",
+        "name": "regression",
+        "detail": "on every change, no services",
+        "box": [192, 320, 280, 56],
+        "cell": [8, "full"],
+        "why": {
+          "title": "It fits on a laptop",
+          "text": "Polars instead of a cluster, so the same command runs on my machine and on GitHub, with no external services.",
+          "instead": "Spark, a warehouse and a scheduler.",
+          "price": "The data has to fit in one machine.",
+          "source": "decision N01"
+        }
+      }
+    ],
+    "points": {
+      "builderL": {
+        "at": [258, 66],
+        "piece": "builder"
+      },
+      "h1": {
+        "at": [150, 194]
+      },
+      "h2": {
+        "at": [150, 66]
+      },
+      "a": {
+        "at": [332, 126]
+      },
+      "b": {
+        "at": [332, 194]
+      },
+      "c": {
+        "at": [332, 262]
+      },
+      "d": {
+        "at": [508, 194]
+      },
+      "e": {
+        "at": [508, 66]
+      },
+      "f": {
+        "at": [508, 348]
+      }
+    },
+    "frames": [
+      {
+        "box": [176, 26, 312, 272]
+      }
+    ],
+    "lines": [
+      [136, 66, 56, 1],
+      [136, 194, 15, 1],
+      [150, 66, 1, 129],
+      [258, 84, 1, 16],
+      [324, 126, 16, 1],
+      [332, 126, 1, 137],
+      [324, 194, 16, 1],
+      [324, 262, 16, 1],
+      [68, 222, 1, 98],
+      [136, 348, 56, 1],
+      [472, 194, 56, 1],
+      [508, 66, 1, 283],
+      [508, 66, 20, 1],
+      [508, 348, 20, 1]
+    ],
+    "notes": [
+      {
+        "box": [176, 6, 300],
+        "text": "ja run · one process, one machine"
+      },
+      {
+        "box": [528, 232, 150],
+        "about": "second engine, answer key, fingerprints:",
+        "text": "all three must agree"
+      },
+      {
+        "box": [192, 382, 280],
+        "text": "20 s for the 4 journeys, checks aside"
+      }
+    ],
+    "rows": [
+      {
+        "key": "request",
+        "options": [
+          {
+            "value": "run",
+            "name": "run a journey",
+            "set": {
+              "fault": "none"
+            }
+          },
+          {
+            "value": "add",
+            "name": "add a new journey",
+            "set": {
+              "fault": "none"
+            }
+          },
+          {
+            "value": "check",
+            "name": "check every number",
+            "set": {
+              "fault": "none"
+            }
+          }
+        ]
+      },
+      {
+        "key": "fault",
+        "label": "what if…",
+        "options": [
+          {
+            "value": "none",
+            "name": "nothing goes wrong"
+          },
+          {
+            "value": "formula",
+            "name": "a formula is wrong",
+            "set": {
+              "request": "check"
+            }
+          },
+          {
+            "value": "accident",
+            "name": "a result changes by accident",
+            "set": {
+              "request": "check"
+            }
+          },
+          {
+            "value": "dirty",
+            "name": "the data is dirty",
+            "set": {
+              "request": "run"
+            }
+          }
+        ]
+      }
+    ],
+    "start": {
+      "request": "run",
+      "fault": "none"
+    },
+    "cycle": [
+      {
+        "request": "run",
+        "fault": "none"
+      },
+      {
+        "request": "add",
+        "fault": "none"
+      },
+      {
+        "request": "check",
+        "fault": "none"
+      }
+    ],
+    "opened": "verify",
+    "hints": {
+      "cycling": "cycling through three paths · pick one to hold",
+      "held": "pick any button to send it again"
+    },
+    "scenarios": [
+      {
+        "when": {
+          "fault": "formula"
+        },
+        "route": [
+          "ci",
+          "synth",
+          "hits",
+          "h1",
+          "h2",
+          "builderL",
+          "explore",
+          "friction",
+          "a",
+          "b",
+          "paths",
+          "tables",
+          "d",
+          "e",
+          "verify"
+        ],
+        "story": "The second engine gets a different number, and the check names the cell where they disagree.",
+        "hold": {
+          "builder": 0.2,
+          "explore": 0.2,
+          "friction": 0.35,
+          "paths": 0.25,
+          "verify": 0.35
+        }
+      },
+      {
+        "when": {
+          "fault": "accident"
+        },
+        "route": [
+          "ci",
+          "synth",
+          "hits",
+          "h1",
+          "h2",
+          "builderL",
+          "explore",
+          "friction",
+          "a",
+          "b",
+          "paths",
+          "tables",
+          "d",
+          "f",
+          "golden"
+        ],
+        "story": "One column no longer matches its fingerprint. Either it’s a mistake, or the pull request has to explain it.",
+        "hold": {
+          "builder": 0.2,
+          "explore": 0.2,
+          "friction": 0.35,
+          "paths": 0.25,
+          "golden": 0.35
+        }
+      },
+      {
+        "when": {
+          "fault": "dirty"
+        },
+        "route": [
+          "config",
+          "h2",
+          "h1",
+          "hits",
+          "h1",
+          "h2",
+          "builderL",
+          "explore",
+          "friction",
+          "a",
+          "b",
+          "paths",
+          "tables",
+          "b",
+          "c",
+          "history",
+          "reports"
+        ],
+        "story": "Explore counts 123 duplicated rows, finds a day with no data and another with far too much, and says so before anyone reads a result.",
+        "hold": {
+          "builder": 0.2,
+          "explore": 0.2,
+          "friction": 0.35,
+          "paths": 0.25
+        }
+      },
+      {
+        "when": {
+          "request": "run"
+        },
+        "route": [
+          "config",
+          "h2",
+          "h1",
+          "hits",
+          "h1",
+          "h2",
+          "builderL",
+          "explore",
+          "friction",
+          "a",
+          "b",
+          "paths",
+          "tables",
+          "b",
+          "c",
+          "history",
+          "reports"
+        ],
+        "story": "One command reads about 40,000 page loads, answers four questions and writes every table and page.",
+        "hold": {
+          "builder": 0.2,
+          "explore": 0.2,
+          "friction": 0.35,
+          "paths": 0.25
+        }
+      },
+      {
+        "when": {
+          "request": "add"
+        },
+        "route": [
+          "config",
+          "h2",
+          "h1",
+          "hits",
+          "h1",
+          "h2",
+          "builderL",
+          "explore",
+          "friction",
+          "a",
+          "b",
+          "paths",
+          "tables",
+          "b",
+          "c",
+          "history",
+          "reports"
+        ],
+        "story": "The path is the same and the code doesn’t change. Writing one JSON file is the whole job.",
+        "hold": {
+          "builder": 0.2,
+          "explore": 0.2,
+          "friction": 0.35,
+          "paths": 0.25
+        }
+      },
+      {
+        "when": {
+          "request": "check"
+        },
+        "route": [
+          "ci",
+          "synth",
+          "hits",
+          "h1",
+          "h2",
+          "builderL",
+          "explore",
+          "friction",
+          "a",
+          "b",
+          "paths",
+          "tables",
+          "d",
+          "e",
+          "verify",
+          "e",
+          "d",
+          "truth",
+          "d",
+          "f",
+          "golden"
+        ],
+        "story": "On every change, four journeys face a second engine, an answer key and the fingerprints of the last approved results.",
+        "hold": {
+          "builder": 0.2,
+          "explore": 0.2,
+          "friction": 0.35,
+          "paths": 0.25,
+          "verify": 0.35,
+          "truth": 0.35,
+          "golden": 0.35
+        }
+      }
+    ]
+  },
+  "network": {
+    "source": "Counted on 2026-12-24 from sessions.parquet, the table of the synthetic \"events\" journey that the engine writes (run ja51u/a, sha256 3fbb9ee8f9b75227e6af2b76e90167587931127398bea5b6fd3937f35c06982e; it is an output, not versioned in its repo). Sessions that start in the 90 days up to 2026-07-31. Each path keeps only these ten pages, merges repeats in a row and stops at the first confirmation. elsewhere: sessions that saw none of the ten. exits: sessions whose path ends on each page, in the order of pages. These counts replace the probabilities of the canvas, which gave a rate of 0.44%. wide and tall are the place on each drawing, from 0 to 1.",
+    "observed": {
+      "rate": 4.5,
+      "low": 4.1,
+      "high": 5,
+      "sessions": 7892,
+      "registered": 358
+    },
+    "goal": 9,
+    "pages": [
+      {
+        "name": "Events home",
+        "wide": [0.05, 0.5],
+        "tall": [0.5, 0.03]
+      },
+      {
+        "name": "Search",
+        "wide": [0.2, 0.17],
+        "tall": [0.16, 0.19]
+      },
+      {
+        "name": "Calendar",
+        "wide": [0.2, 0.83],
+        "tall": [0.84, 0.19]
+      },
+      {
+        "name": "Results",
+        "wide": [0.36, 0.17],
+        "tall": [0.16, 0.37]
+      },
+      {
+        "name": "Gallery",
+        "wide": [0.36, 0.83],
+        "tall": [0.84, 0.37]
+      },
+      {
+        "name": "Detail",
+        "wide": [0.5, 0.5],
+        "tall": [0.5, 0.5]
+      },
+      {
+        "name": "Form step 1",
+        "wide": [0.64, 0.5],
+        "tall": [0.5, 0.64]
+      },
+      {
+        "name": "Login wall",
+        "wide": [0.77, 0.17],
+        "tall": [0.16, 0.76]
+      },
+      {
+        "name": "Form step 2",
+        "wide": [0.86, 0.72],
+        "tall": [0.78, 0.85]
+      },
+      {
+        "name": "Confirmation",
+        "wide": [0.96, 0.4],
+        "tall": [0.42, 0.96]
+      }
+    ],
+    "entries": [
+      {
+        "page": 0,
+        "sessions": 2344
+      },
+      {
+        "page": 1,
+        "sessions": 1741
+      },
+      {
+        "page": 2,
+        "sessions": 792
+      },
+      {
+        "page": 3,
+        "sessions": 5
+      },
+      {
+        "page": 4,
+        "sessions": 74
+      },
+      {
+        "page": 5,
+        "sessions": 1721
+      },
+      {
+        "page": 6,
+        "sessions": 401
+      }
+    ],
+    "elsewhere": 814,
+    "links": [
+      {
+        "from": 0,
+        "to": 1,
+        "count": 436
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "count": 363
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "count": 174
+      },
+      {
+        "from": 0,
+        "to": 5,
+        "count": 551
+      },
+      {
+        "from": 0,
+        "to": 6,
+        "count": 47
+      },
+      {
+        "from": 1,
+        "to": 0,
+        "count": 138
+      },
+      {
+        "from": 1,
+        "to": 3,
+        "count": 1769
+      },
+      {
+        "from": 1,
+        "to": 4,
+        "count": 1
+      },
+      {
+        "from": 1,
+        "to": 5,
+        "count": 4
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "count": 1
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "count": 120
+      },
+      {
+        "from": 2,
+        "to": 5,
+        "count": 719
+      },
+      {
+        "from": 3,
+        "to": 1,
+        "count": 196
+      },
+      {
+        "from": 3,
+        "to": 2,
+        "count": 2
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "count": 141
+      },
+      {
+        "from": 3,
+        "to": 5,
+        "count": 857
+      },
+      {
+        "from": 3,
+        "to": 6,
+        "count": 23
+      },
+      {
+        "from": 4,
+        "to": 0,
+        "count": 71
+      },
+      {
+        "from": 4,
+        "to": 2,
+        "count": 133
+      },
+      {
+        "from": 4,
+        "to": 3,
+        "count": 59
+      },
+      {
+        "from": 4,
+        "to": 5,
+        "count": 551
+      },
+      {
+        "from": 4,
+        "to": 6,
+        "count": 4
+      },
+      {
+        "from": 5,
+        "to": 1,
+        "count": 1
+      },
+      {
+        "from": 5,
+        "to": 2,
+        "count": 346
+      },
+      {
+        "from": 5,
+        "to": 3,
+        "count": 305
+      },
+      {
+        "from": 5,
+        "to": 4,
+        "count": 628
+      },
+      {
+        "from": 5,
+        "to": 6,
+        "count": 608
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "count": 632
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "count": 167
+      },
+      {
+        "from": 7,
+        "to": 8,
+        "count": 336
+      },
+      {
+        "from": 8,
+        "to": 6,
+        "count": 23
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "count": 358
+      }
+    ],
+    "exits": [982, 462, 796, 920, 320, 2515, 307, 296, 122, 0]
+  },
+  "planted": {
+    "opened": {
+      "journey": 0,
+      "item": 21
+    },
+    "problems": [
+      "duplicated rows",
+      "rows without a visitor",
+      "rows without a session",
+      "rows without a time",
+      "rows with an unreadable time",
+      "rows dated in the future",
+      "rows with a blank page",
+      "rows with a placeholder page",
+      "page names with stray spaces",
+      "page names in the wrong case",
+      "rows with negative time on page",
+      "rows with over a day on one page",
+      "event numbers shared by several sessions",
+      "reloads within the same second",
+      "sessions with two visitors"
+    ],
+    "journeys": [
+      {
+        "name": "events",
+        "rows": [123, 20, 16, 12, 8, 12, 82, 163, 123, 123, 20, 20, 8, 1060, 1],
+        "behaviours": [
+          {
+            "name": "A detour that costs",
+            "hidden": "46% of arrivals at the comparison tool go straight back, and after that they leave three times as often.",
+            "found": "Possible friction."
+          },
+          {
+            "name": "A harmless detour",
+            "hidden": "46% of arrivals at the gallery also go straight back, but nothing else changes for them.",
+            "found": "Exploring, not friction."
+          },
+          {
+            "name": "A new link for one week",
+            "hidden": "the calendar started pointing to the venue map for a single week.",
+            "found": "An unusual week, starting at the calendar."
+          },
+          {
+            "name": "A busy but poor route",
+            "hidden": "Search → Results: 2,164 visits and only 0.4% register, against 4.6% overall.",
+            "found": "Worse than average."
+          },
+          {
+            "name": "A sudden peak",
+            "hidden": "214 visits on 17 June, when a usual day has 86.",
+            "found": "An unusual day."
+          },
+          {
+            "name": "A missing day",
+            "hidden": "All visits of 12 May were removed.",
+            "found": "A day without data."
+          },
+          {
+            "name": "A page that helps",
+            "hidden": "9.1% of visits that see the requirements guide register, against 4.1% of the rest.",
+            "found": "The content page most likely to lead to registration."
+          },
+          {
+            "name": "The same page, by another method",
+            "hidden": "The requirements guide again, now asking what is lost if the page is removed.",
+            "found": "The highest credit per visit among content pages."
+          }
+        ]
+      },
+      {
+        "name": "homepage",
+        "rows": [107, 18, 14, 11, 7, 12, 72, 143, 107, 107, 18, 20, 7, 885, 1],
+        "behaviours": [
+          {
+            "name": "A detour that costs",
+            "hidden": "44% of arrivals at the comparison tool go straight back, and after that they leave twelve times as often.",
+            "found": "Possible friction. With an earlier generator the cost was too small to call."
+          },
+          {
+            "name": "A harmless detour",
+            "hidden": "45% of arrivals at the gallery also go straight back, but nothing else changes for them.",
+            "found": "Exploring, not friction."
+          },
+          {
+            "name": "A new link for one week",
+            "hidden": "the news page started pointing to the profile for a single week.",
+            "found": "An unusual week, starting at the news page."
+          },
+          {
+            "name": "A busy but poor route",
+            "hidden": "Homepage → Offers: 959 visits and 8.2% return within 30 days, against 25.7% overall.",
+            "found": "Worse than average."
+          },
+          {
+            "name": "A sudden peak",
+            "hidden": "199 visits on 17 June, when a usual day has 74.",
+            "found": "An unusual day."
+          },
+          {
+            "name": "A missing day",
+            "hidden": "All visits of 12 May were removed.",
+            "found": "A day without data."
+          }
+        ]
+      },
+      {
+        "name": "articles",
+        "rows": [122, 20, 16, 12, 8, 12, 82, 163, 122, 122, 20, 20, 8, 1056, 1],
+        "behaviours": [
+          {
+            "name": "A detour that costs",
+            "hidden": "46% of arrivals at the reading list go straight back, and after that they leave three times as often.",
+            "found": "Possible friction."
+          },
+          {
+            "name": "A harmless detour",
+            "hidden": "45% of arrivals at the gallery also go straight back, but nothing else changes for them.",
+            "found": "Exploring, not friction."
+          },
+          {
+            "name": "A new link for one week",
+            "hidden": "the index started pointing to the author page for a single week.",
+            "found": "An unusual week, starting at the index. With an earlier generator this one was hidden by the limit on pages."
+          },
+          {
+            "name": "A busy but poor route",
+            "hidden": "Search → Results: 670 visits and 8.2% return within 30 days, against 26.7% overall.",
+            "found": "Worse than average."
+          },
+          {
+            "name": "A sudden peak",
+            "hidden": "158 visits on 17 June, when a usual day has 61.",
+            "found": "An unusual day."
+          },
+          {
+            "name": "A missing day",
+            "hidden": "All visits of 12 May were removed.",
+            "found": "A day without data."
+          }
+        ]
+      },
+      {
+        "name": "guide",
+        "rows": [101, 17, 14, 10, 7, 12, 68, 135, 101, 101, 17, 20, 7, 835, 1],
+        "behaviours": [
+          {
+            "name": "A detour that costs",
+            "hidden": "44% of arrivals at the glossary go straight back, and after that they leave ten times as often.",
+            "found": "Possible friction."
+          },
+          {
+            "name": "A harmless detour",
+            "hidden": "45% of arrivals at the calculator also go straight back, but nothing else changes for them.",
+            "found": "Exploring, not friction."
+          },
+          {
+            "name": "A new link for one week",
+            "hidden": "the guide’s first page started pointing to the assistant for a single week.",
+            "found": "An unusual week, starting at the guide’s first page."
+          },
+          {
+            "name": "A busy but poor route",
+            "hidden": "Only the news series: 1,825 visits and 7.6% return within 30 days, against 25.1% overall.",
+            "found": "Worse than average."
+          },
+          {
+            "name": "A sudden peak",
+            "hidden": "209 visits on 17 June, when a usual day has 83.",
+            "found": "An unusual day."
+          },
+          {
+            "name": "A missing day",
+            "hidden": "All visits of 12 May were removed.",
+            "found": "A day without data."
+          },
+          {
+            "name": "A head start",
+            "hidden": "45.2% of visits that enter at an advanced stage ask for advice, against 8.9% of those that start at the beginning.",
+            "found": "Entering later goes with asking for advice more often."
+          },
+          {
+            "name": "The assistant",
+            "hidden": "36.2% of visits that use the assistant ask for advice, against 7.7% of the rest.",
+            "found": "Using both goes with asking for advice more often."
+          }
+        ]
+      }
+    ]
+  },
+  "stages": [
+    {
+      "name": "Explore",
+      "question": "Can we trust the data, and who visits?"
+    },
+    {
+      "name": "Builder",
+      "question": "What happened in each session?"
+    },
+    {
+      "name": "Friction",
+      "question": "How far do people get, and where do they get stuck?"
+    },
+    {
+      "name": "Paths",
+      "question": "Which routes and pages go hand in hand with success?"
+    }
+  ],
+  "credit": [
+    {
+      "page": "Login wall",
+      "value": 0.673,
+      "low": 0.632,
+      "high": 0.713
+    },
+    {
+      "page": "Detail",
+      "value": 0.575,
+      "low": 0.55,
+      "high": 0.599
+    },
+    {
+      "page": "Events home",
+      "value": 0.197,
+      "low": 0.187,
+      "high": 0.208
+    },
+    {
+      "page": "Results",
+      "value": 0.169,
+      "low": 0.158,
+      "high": 0.181
+    },
+    {
+      "page": "Requirements guide",
+      "value": 0.155,
+      "low": 0.133,
+      "high": 0.173
+    },
+    {
+      "page": "Search",
+      "value": 0.151,
+      "low": 0.142,
+      "high": 0.162
+    }
+  ],
+  "pipeline": {
+    "run": "last run on main",
+    "sha": "3066817",
+    "accent": "regression",
+    "jobs": [
+      {
+        "name": "hygiene",
+        "start": 3,
+        "seconds": 13
+      },
+      {
+        "name": "format",
+        "start": 19,
+        "seconds": 16
+      },
+      {
+        "name": "lint",
+        "start": 39,
+        "seconds": 18
+      },
+      {
+        "name": "types",
+        "start": 59,
+        "seconds": 13
+      },
+      {
+        "name": "test",
+        "start": 75,
+        "seconds": 113
+      },
+      {
+        "name": "regression",
+        "start": 191,
+        "seconds": 52
+      },
+      {
+        "name": "build",
+        "start": 246,
+        "seconds": 133
+      },
+      {
+        "name": "scan",
+        "start": 381,
+        "seconds": 15
+      },
+      {
+        "name": "metrics",
+        "start": 404,
+        "seconds": 18
+      }
+    ],
+    "notes": ["2026-12-17"]
+  },
+  "durations": {
+    "runs": "98 green runs",
+    "bars": [1, 4, 12, 13, 12, 11, 13, 8, 9, 8, 3, 1, 2],
+    "accent": 5,
+    "from": "3:40",
+    "to": "8:00",
+    "summary": "median 5:31 · 90% [4:20, 7:02]",
+    "note": "1 outlier at 12:25 not shown",
+    "alt": "Histogram of the duration of 98 green runs, from 3:40 to 8:00. Median 5:31; 90% of them between 4:20 and 7:02. One run of 12:25 is not shown."
+  },
+  "gates": [
+    "✓ hygiene · gitleaks, file size",
+    "✓ format · lint (ruff)",
+    "✓ types (pyright, strict in src/)",
+    "✓ tests · hypothesis properties",
+    "✓ regression · golden master, determinism",
+    "✓ image build · Trivy scan",
+    "○ publish · skipped on main"
+  ]
+}

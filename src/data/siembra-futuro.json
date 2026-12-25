@@ -121,7 +121,7 @@
     "alt": "Duration of the 10 green runs in order. Median 16:22, from 11:51 to 21:56."
   },
   "evals": {
-    "opened": 18,
+    "opened": 11,
     "criteria": ["correctness", "readability", "architecture", "edge cases", "honest tests"],
     "patches": [
       {

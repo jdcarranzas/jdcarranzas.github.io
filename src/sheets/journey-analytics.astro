@@ -1,0 +1,232 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import AnswerKey from '../components/AnswerKey.astro';
+import Contract from '../components/Contract.astro';
+import Durations from '../components/Durations.astro';
+import Gates from '../components/Gates.astro';
+import JourneyNetwork from '../components/JourneyNetwork.astro';
+import Pipeline from '../components/Pipeline.astro';
+import Stack from '../components/Stack.astro';
+import SystemMap from '../components/SystemMap.astro';
+import Tile from '../components/Tile.astro';
+import data from '../data/journey-analytics.json';
+import Sheet from '../layouts/Sheet.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+const profile = project.data.profile!;
+const { ci, coverage, regression, tests } = data;
+const percent = (share: number) => `${(100 * share).toFixed(1)}%`;
+const stack = [
+  'Python 3.12',
+  'uv',
+  'Polars',
+  'numpy · scipy',
+  'networkx',
+  'pydantic',
+  'typer',
+  'pytest · hypothesis',
+  'ruff',
+  'pyright',
+  'Docker',
+  'Trivy',
+];
+const contract = `job "metrics", every run:
+  build → validate against schema
+  → upload artifact (627 B)
+fed by: test-reports,
+        metrics-extra (regression)`;
+---
+
+<Sheet {project}>
+  <Fragment slot="lead">
+    One engine, one JSON file per journey. It reads hit-level navigation and answers four questions
+    in order: can we trust the data, what happened in each session, where people get stuck, and
+    which routes go hand in hand with success.
+  </Fragment>
+  <Fragment slot="note">Synthetic data only, with planted, known effects.</Fragment>
+
+  <Fragment slot="bento">
+    <Tile label="REGRESSION" span={1} tall>
+      <span class="mono big">{regression.differences}</span>
+      <span class="mono note">
+        differences vs. independent verifiers · {regression.journeys} journeys
+      </span>
+    </Tile>
+    <Tile label="TESTS" span={1} half>
+      <span class="mono big">{tests}</span>
+    </Tile>
+    <Tile label="COVERAGE" span={1} half tone="surface">
+      <span class="mono big">{coverage}</span>
+    </Tile>
+    <Tile label={`GREEN CI RUNS · LAST ${ci.runs}`} span={2} tone="accent">
+      <span class="mono big">
+        {ci.green} / {ci.runs}
+      </span>
+    </Tile>
+
+    <SystemMap
+      label="THE ENGINE, OPENED UP · RUN A JOURNEY, THEN BREAK SOMETHING"
+      map={data.map}
+      note="paths follow the code at 3b65dbc · speed is illustrative"
+    />
+    <JourneyNetwork />
+    <AnswerKey />
+
+    <Pipeline {profile} {...data.pipeline} />
+    <Durations {...data.durations} />
+
+    <Tile label="FOUR STAGES · ONE CONFIG" span={3}>
+      <ol class="stages">
+        {data.stages.map(({ name, question }, i) => (
+          <li>
+            <span class="mono number">{`0${i + 1}`}</span>
+            <span class="mono">{name}</span>
+            <span class="question">{question}</span>
+          </li>
+        ))}
+      </ol>
+      <span class="mono note foot">configs/*.json → tables/*.parquet → ja-report/1 → HTML</span>
+    </Tile>
+    <Tile label="PAGE CREDIT · REMOVAL EFFECT" span={3}>
+      <span slot="aside">95% bootstrap</span>
+      <ul class="mono credit">
+        {data.credit.map(({ page, value, low, high }) => (
+          <li>
+            <span>{page}</span>
+            <span class="bar" aria-hidden="true">
+              <span style={`width:${percent(value)}`} />
+              <i style={`left:${percent(low)};width:${percent(high - low)}`} />
+            </span>
+            <span class="value">{value.toFixed(2)}</span>
+            <span class="hidden">
+              , 95% interval from {low.toFixed(2)} to {high.toFixed(2)}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <span class="mono note foot">
+        share of registrations lost if the page were removed · both form steps = 1.00
+      </span>
+    </Tile>
+
+    <Stack names={stack} />
+    <Gates {profile} gates={data.gates} />
+    <Contract text={contract} />
+  </Fragment>
+
+  <Fragment slot="s01">
+    <p>
+      Every section of a website raises the same four questions: can we trust the data, what
+      happened in each session, where people get stuck, and which routes go hand in hand with
+      success. Answering them by hand for each new journey does not scale.
+    </p>
+  </Fragment>
+  <Fragment slot="s02">
+    <p>
+      Sole author. The specification came first; then one user story per branch and per pull
+      request, built with AI assistance under clean-room rules: a new implementation, no copied
+      code, and only synthetic data with generic page names.
+    </p>
+  </Fragment>
+  <Fragment slot="s03">
+    <p>
+      A JSON config describes the journey: its pages, goals and funnels. The engine runs four stages
+      (Explore, Builder, Friction and Paths), writes every result as a Parquet table, and builds
+      each summary page only from a JSON report model, so every number on a page traces back to a
+      table and a column.
+    </p>
+  </Fragment>
+  <Fragment slot="s04">
+    <p>
+      Validate against synthetic data with planted, known effects rather than trusting real data. An
+      independent pure-Python re-implementation of the Builder, the friction rates, the Markov
+      absorption and the route ranking has to agree with the engine, and a golden master pins every
+      output table by hash.
+    </p>
+    <blockquote>Every number comes with a comparison and an interval.</blockquote>
+  </Fragment>
+  <Fragment slot="s05">
+    <p>
+      {tests} tests and {coverage} coverage. Zero differences against the independent verifiers on
+      four synthetic journeys. {ci.green} of the last {ci.runs} CI runs green, with a median of{' '}
+      {ci.median} per run.
+    </p>
+  </Fragment>
+  <Fragment slot="s06">
+    <p>
+      I would have liked to describe users, not just sessions. Session metadata and tracking data
+      could feed a profile of each user, and from it a probability that they opt in, checked against
+      what they actually did. The same profile could give a probability of churn, and the two
+      together a way to score users. Today the engine says which routes go hand in hand with
+      success; this would say for whom.
+    </p>
+  </Fragment>
+</Sheet>
+
+<style>
+  ol,
+  ul {
+    display: grid;
+    gap: 10px;
+    margin: 4px 0 auto;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+  }
+  .stages li {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 2px 10px;
+    align-items: baseline;
+  }
+  .number {
+    color: var(--accent);
+  }
+  .question {
+    grid-column: 2;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .credit li {
+    display: grid;
+    grid-template-columns: 126px minmax(0, 1fr) 32px;
+    gap: 10px;
+    align-items: center;
+  }
+  .bar {
+    position: relative;
+    height: 10px;
+    background: var(--line);
+  }
+  .bar > * {
+    position: absolute;
+    inset-block: 0;
+    background: var(--muted);
+  }
+  .credit li:first-child .bar span {
+    background: var(--accent);
+  }
+  .bar i {
+    inset-block: 4px;
+    background: var(--ink);
+  }
+  .value {
+    text-align: right;
+  }
+  .hidden {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  @media (min-width: 960px) {
+    .stages li {
+      grid-template-columns: 28px 92px minmax(0, 1fr);
+    }
+    .question {
+      grid-column: auto;
+      font-size: 14px;
+    }
+  }
+</style>
