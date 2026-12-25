@@ -1,0 +1,295 @@
+/* Timeline.astro. The list without JavaScript has its own styles. */
+.travel .note {
+  color: var(--muted);
+  font-size: 12px;
+}
+.travel h3,
+.travel h4,
+.travel p {
+  margin: 0;
+}
+.travel .when {
+  color: var(--accent);
+  font-size: 12px;
+}
+
+/* On a phone: the chart, the row of milestones and the detail share one screen. */
+.travel {
+  display: grid;
+  gap: 8px;
+}
+.travel canvas {
+  display: block;
+  width: 100%;
+  height: 172px;
+  color: var(--ink);
+  cursor: ew-resize;
+  outline-offset: 4px;
+  /* A vertical gesture scrolls the page; a horizontal one travels. */
+  touch-action: pan-y pinch-zoom;
+}
+.travel .milestones {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.travel button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 11px / 1.2 var(--sans);
+  cursor: pointer;
+}
+.travel button .when {
+  color: inherit;
+}
+.travel button[data-ahead] {
+  color: var(--muted);
+}
+.travel button[aria-current] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Every text is in the same place, one on top of the other: the box has the height of the longest. */
+.travel .stack {
+  display: grid;
+}
+.travel .stack > * {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.travel .stack > .on {
+  visibility: visible;
+}
+.travel .logo {
+  display: block;
+  visibility: visible;
+  width: calc(var(--height) * var(--ratio));
+  max-width: 100%;
+  height: var(--height);
+  background: currentcolor;
+  -webkit-mask: var(--logo) left center / contain no-repeat;
+  mask: var(--logo) left center / contain no-repeat;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.travel .stack > .on .logo {
+  opacity: 1;
+}
+.travel article {
+  display: grid;
+  grid-template: auto auto auto 1fr / 104px minmax(0, 1fr);
+  gap: 0 12px;
+  align-items: center;
+}
+.travel article .logo {
+  --height: 32px;
+}
+.travel article :is(h3, p, .place) {
+  grid-column: 1 / -1;
+}
+.travel article h3 {
+  margin-top: 6px;
+  font-size: 22px;
+  line-height: 1.2;
+}
+.travel article p {
+  align-self: start;
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.travel .studying {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.travel h4 {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.travel .on > h4 {
+  opacity: 1;
+}
+.travel .studying .stack {
+  grid-template-rows: repeat(2, auto);
+  gap: 6px;
+  margin-top: 4px;
+}
+.travel .study {
+  display: grid;
+  grid-area: var(--line-of) / 1;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.travel .study .logo {
+  --height: 24px;
+}
+.travel .study .name,
+.travel .study .note {
+  display: block;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.travel .study .note {
+  font-size: 11px;
+}
+.travel .dates {
+  white-space: nowrap;
+}
+
+@media (max-width: 759.98px) {
+  .travel button :is(.when, .name) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .travel .milestones {
+    position: relative;
+  }
+}
+
+@media (min-width: 760px) {
+  .travel {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 28px 48px;
+    align-items: start;
+  }
+  .travel canvas {
+    grid-column: 1 / -1;
+    height: 240px;
+  }
+  .travel .detail {
+    grid-area: 2 / 1;
+    min-height: 470px;
+  }
+  .travel .milestones {
+    display: block;
+    grid-area: 2 / 2;
+  }
+  .travel button {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 14px;
+    width: 100%;
+    min-height: 0;
+    padding: 9px 0 9px 12px;
+    border-bottom: 1px solid var(--line);
+    border-left: 2px solid transparent;
+    font-size: 14px;
+    line-height: 1.55;
+    text-align: left;
+    transition:
+      opacity 0.25s ease,
+      color 0.25s ease;
+  }
+  .travel button[data-ahead] {
+    color: var(--ink);
+    opacity: 0.45;
+  }
+  .travel button[aria-current] {
+    border-bottom-color: var(--line);
+  }
+  .travel .tab {
+    display: none;
+  }
+
+  .travel article {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+  }
+  /* The box of 66 px of the board: each logo keeps its own height, centered in it. */
+  .travel article .logo {
+    align-self: flex-start;
+    height: 66px;
+    width: 200px;
+    margin-bottom: 6px;
+    -webkit-mask-size: auto var(--height);
+    mask-size: auto var(--height);
+  }
+  .travel article h3 {
+    min-height: 76px;
+    margin-top: 0;
+    font-size: 34px;
+    line-height: 1.1;
+  }
+  .travel article p {
+    min-height: 100px;
+    margin-top: 0;
+    max-width: 60ch;
+    line-height: inherit;
+  }
+  .travel article .unal {
+    --height: 43px;
+  }
+  .travel article .banrep {
+    --height: 66px;
+  }
+  .travel article .itau {
+    --height: 60px;
+  }
+  .travel article .kinesso {
+    --height: 30px;
+  }
+  .travel article .dentsu {
+    --height: 24px;
+  }
+  .travel article .blend {
+    --height: 28px;
+  }
+
+  .travel .studying {
+    margin-top: 28px;
+    padding-top: 14px;
+  }
+  .travel .studying .stack {
+    grid-template-rows: repeat(2, minmax(52px, auto));
+    gap: 0;
+    margin-top: 10px;
+  }
+  .travel .study {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .travel .slot {
+    display: flex;
+    align-items: center;
+    height: 40px;
+  }
+  .travel .study .name,
+  .travel .study .note {
+    line-height: 1.55;
+  }
+  .travel .study .unal {
+    --height: 30px;
+  }
+  .travel .study .coursera {
+    --height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .travel .logo,
+  .travel h4,
+  .travel button {
+    transition: none;
+  }
+}
+@media (scripting: none), print {
+  .travel {
+    display: none;
+  }
+}

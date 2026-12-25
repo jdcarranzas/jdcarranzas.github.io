@@ -1,0 +1,228 @@
+---
+import type { ImageMetadata } from 'astro';
+import '../styles/timeline.css';
+import TimelineList from './TimelineList.astro';
+import {
+  END,
+  START,
+  lineOf,
+  mainAt,
+  milestones,
+  monthOf,
+  studies,
+  studiesAt,
+} from '../lib/timeline';
+
+// The chart, the detail and the row of milestones need JavaScript. Without it, and on paper, there is a list.
+const files = import.meta.glob<{ default: ImageMetadata }>('../logos/*.webp', { eager: true });
+/** A mask: the logo takes the color of the text. */
+function mask(logo: string) {
+  const { src, width, height } = files[`../logos/${logo}.webp`]!.default;
+  return `--logo:url(${src});--ratio:${width / height}`;
+}
+
+const main = mainAt(END);
+const now = studiesAt(END);
+---
+
+<div class="travel">
+  <canvas
+    tabindex={0}
+    role="slider"
+    aria-label="Career timeline, 2015 to 2026"
+    aria-valuemin={START}
+    aria-valuemax={END}
+    aria-valuenow={END}
+    aria-valuetext={`${monthOf(END)}: ${main.title}, ${main.place}`}
+  ></canvas>
+  <div class="milestones">
+    {milestones.map((milestone) => (
+      <button type="button" aria-current={milestone === main ? 'true' : undefined}>
+        <span class="tab">{milestone.tab}</span>
+        <span class="mono when">{milestone.when}</span>
+        <span class="name">{milestone.title}</span>
+      </button>
+    ))}
+  </div>
+  <div class="detail">
+    <div class="stack">
+      {milestones.map((milestone) => (
+        <article class:list={{ on: milestone === main }}>
+          <i class={`logo ${milestone.logo}`} style={mask(milestone.logo)} />
+          <span class="mono when">{milestone.when}</span>
+          <h3 class="serif">{milestone.title}</h3>
+          <span class="mono note place">{milestone.place}</span>
+          <p>{milestone.description}</p>
+        </article>
+      ))}
+    </div>
+    <div class:list={['studying', { on: now.length }]}>
+      <h4 class="mono note">STUDYING AT THE SAME TIME</h4>
+      <div class="stack">
+        {studies.map((study) => (
+          <div
+            class:list={['study', { on: now.includes(study) }]}
+            style={`--line-of:${lineOf(study) + 1}`}
+          >
+            <span class="slot">
+              <i class={`logo ${study.logo}`} style={mask(study.logo)} />
+            </span>
+            <div>
+              <span class="name">{study.title}</span>
+              <span class="mono note">
+                {study.place} · <span class="dates">{study.when}</span>
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<TimelineList />
+
+<script>
+  import {
+    END,
+    QUARTER,
+    START,
+    clamp,
+    dateOf,
+    mainAt,
+    milestones,
+    monthOf,
+    nearest,
+    studies,
+    studiesAt,
+  } from '../lib/timeline';
+  import { dateAt, drawChart, type Chart } from '../lib/timeline-chart';
+
+  const travel = document.querySelector<HTMLElement>('.travel')!;
+  const canvas = travel.querySelector('canvas')!;
+  const buttons = [...travel.querySelectorAll('button')];
+  const articles = [...travel.querySelectorAll('article')];
+  const rows = [...travel.querySelectorAll('.study')];
+  const studying = travel.querySelector('.studying')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const chart: Chart = { context: canvas.getContext('2d')!, width: 0, height: 0, density: 1 };
+
+  let date = END;
+  let target = END;
+  let frame = 0;
+  let last = 0;
+  let fadeEnd = 0;
+
+  function show() {
+    const main = mainAt(date);
+    const index = milestones.indexOf(main);
+    const now = studiesAt(date);
+    articles.forEach((article, i) => article.classList.toggle('on', i === index));
+    buttons.forEach((button, i) => {
+      button.toggleAttribute('data-ahead', i > index);
+      if (i === index) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+    });
+    rows.forEach((row, i) => row.classList.toggle('on', now.includes(studies[i]!)));
+    studying.classList.toggle('on', now.length > 0);
+  }
+
+  /** Where it is going, not where the animation is: a screen reader hears it once. */
+  function say() {
+    const main = mainAt(target);
+    const also = studiesAt(target).map(({ title }) => title);
+    canvas.ariaValueNow = target.toFixed(2);
+    canvas.ariaValueText =
+      `${monthOf(target)}: ${main.title}, ${main.place}` +
+      (also.length ? `. Studying at the same time: ${also.join(', ')}` : '');
+  }
+
+  function tick(time: number) {
+    frame = 0;
+    const seconds = Math.min(0.05, last ? (time - last) / 1000 : 0.016);
+    last = time;
+    const rest = target - date;
+    date =
+      reduced.matches || Math.abs(rest) < 0.002 ? target : date + rest * Math.min(1, seconds * 9);
+    show();
+    if (chart.width) drawChart(chart, date);
+    if (date !== target || time < fadeEnd) wake();
+    else last = 0;
+  }
+  function wake() {
+    frame ||= requestAnimationFrame(tick);
+  }
+  function seek(to: number) {
+    target = clamp(to);
+    say();
+    wake();
+  }
+
+  const at = (event: PointerEvent) =>
+    dateAt(event.clientX - canvas.getBoundingClientRect().left, chart.width);
+  let finger: { x: number; y: number; travels: boolean } | null = null;
+  canvas.addEventListener('pointerdown', (event) => {
+    finger = { x: event.clientX, y: event.clientY, travels: false };
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'mouse') return seek(at(event));
+    if (!finger) return;
+    // Until the gesture is clearly horizontal it may be the start of a scroll.
+    const across = Math.abs(event.clientX - finger.x);
+    finger.travels ||= across > 6 && across > Math.abs(event.clientY - finger.y);
+    if (finger.travels) seek(at(event));
+  });
+  canvas.addEventListener('pointerup', (event) => {
+    if (finger && !finger.travels) {
+      // The squares of the milestones are small: a tap on their row goes to the nearest one.
+      const onSquares = canvas.getBoundingClientRect().bottom - event.clientY < 44;
+      const touched = event.pointerType !== 'mouse' && onSquares;
+      seek(touched ? dateOf(nearest(at(event))) : at(event));
+    }
+    finger = null;
+  });
+  canvas.addEventListener('pointercancel', () => (finger = null));
+
+  canvas.addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const to = {
+      ArrowRight: target + QUARTER,
+      ArrowUp: target + QUARTER,
+      ArrowLeft: target - QUARTER,
+      ArrowDown: target - QUARTER,
+      Home: START,
+      End: END,
+    }[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    seek(to);
+  });
+
+  buttons.forEach((button, i) => {
+    const go = () => seek(dateOf(milestones[i]!));
+    button.addEventListener('click', go);
+    button.addEventListener('pointerenter', ({ pointerType }) => {
+      if (pointerType === 'mouse') go();
+    });
+  });
+
+  // The colors fade for 0.45 s, also when the theme changed in another tab.
+  function repaint() {
+    fadeEnd = performance.now() + 600;
+    wake();
+  }
+  new MutationObserver(repaint).observe(document.documentElement, {
+    attributeFilter: ['data-theme'],
+  });
+  document.addEventListener('visibilitychange', repaint);
+  void document.fonts.load('11px "JetBrains Mono Variable"').then(wake);
+
+  new ResizeObserver(() => {
+    chart.width = canvas.offsetWidth;
+    chart.height = canvas.offsetHeight;
+    chart.density = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(chart.width * chart.density);
+    canvas.height = Math.round(chart.height * chart.density);
+    if (chart.width) drawChart(chart, date);
+  }).observe(canvas);
+</script>

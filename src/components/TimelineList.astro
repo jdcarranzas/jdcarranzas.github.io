@@ -1,0 +1,105 @@
+---
+import { courses, milestones } from '../lib/timeline';
+
+// The timeline without JavaScript and on paper: the latest first.
+---
+
+<div class="list">
+  <ol>
+    {milestones.toReversed().map(({ when, title, place, description }) => (
+      <li>
+        <span class="mono when">{when}</span>
+        <div>
+          <h3 class="serif">{title}</h3>
+          <span class="mono note">{place}</span>
+          <p>{description}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <div>
+    <h3 class="mono note">ALONG THE WAY</h3>
+    <ol class="courses">
+      {courses.toReversed().map(({ when, title, place }) => (
+        <li>
+          {title}
+          <span class="mono note">
+            {place} · {when}
+          </span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</div>
+
+<style>
+  .list {
+    display: none;
+  }
+  .note {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .when {
+    color: var(--accent);
+    font-size: 12px;
+  }
+  h3,
+  p {
+    margin: 0;
+  }
+  .list h3 {
+    font-size: 26px;
+    line-height: 1.2;
+  }
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    padding-block: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .list > ol > li {
+    display: grid;
+    gap: 4px 14px;
+  }
+  .list p {
+    margin-top: 8px;
+  }
+  .list h3.note {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--ink);
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .courses .note {
+    display: block;
+  }
+  @media (min-width: 760px) {
+    .list p,
+    .courses li {
+      font-size: 15px;
+    }
+    .list > ol > li {
+      grid-template-columns: 104px minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+  @media (scripting: none), print {
+    .list {
+      display: grid;
+      gap: 48px;
+    }
+  }
+  @media (min-width: 960px) {
+    .list {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      align-items: start;
+    }
+    .list > div {
+      padding-top: 18px;
+    }
+  }
+</style>

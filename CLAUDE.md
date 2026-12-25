@@ -2,7 +2,7 @@
 
 Sitio estático en Astro, publicado en GitHub Pages. Concepto: "cuaderno de laboratorio", sobrio y con datos medibles de cada proyecto.
 
-**Estado:** tanda 02 cerrada: las seis fichas están publicadas. En curso, la 03 (`docs/historias/tanda-03.md`); WEB-14, el logo de puntos, se adelantó; las pestañas (WEB-11 a WEB-13) están hechas y faltan WEB-15 y WEB-16. Cómo se trabaja: `docs/historias/README.md`.
+**Estado:** tanda 02 cerrada: las seis fichas están publicadas. En curso, la 03 (`docs/historias/tanda-03.md`); WEB-14, el logo de puntos, se adelantó; las pestañas (WEB-11 a WEB-13) y el timeline (WEB-15) están hechos y falta WEB-16. Cómo se trabaja: `docs/historias/README.md`.
 
 ## Reglas
 
