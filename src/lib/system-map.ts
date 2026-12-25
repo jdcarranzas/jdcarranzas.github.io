@@ -10,8 +10,8 @@ export interface SystemMap {
     detail: string | null;
     /** Left, top, width and height on the wide drawing, of 664 × 404 px. */
     box: number[];
-    /** Row and side on the narrow one: left, right or full. */
-    cell: (string | number)[];
+    /** On the narrow drawing, when the name or the detail are too long or missing. */
+    short?: { name?: string; detail?: string };
     why: { title: string; text: string; instead: string; price: string; source: string };
   }[];
   /** Corners of the wide drawing. With `piece`, another door of that piece. */
@@ -22,11 +22,12 @@ export interface SystemMap {
   rows: {
     key: string;
     label?: string;
-    /** `set`: what else a button changes. `breaks`: a piece out of service while it is chosen. */
+    /** `set`: what else a button changes. `at`: the piece where it goes wrong. `breaks`: a piece out of service while it is chosen. */
     options: {
       value: string;
       name: string;
       set?: Choice;
+      at?: string;
       breaks?: { piece: string; detail: string };
     }[];
   }[];
@@ -37,8 +38,16 @@ export interface SystemMap {
   opened: string;
   hints: { cycling: string; held: string };
   /** The first one whose `when` matches the choice. `hold`: seconds that the request waits in a piece. */
-  scenarios: { when: Choice; route: string[]; story: string; hold?: Record<string, number> }[];
+  scenarios: {
+    when: Choice;
+    route: string[];
+    hold?: Record<string, number>;
+    stations: Station[];
+    story: string;
+  }[];
 }
+/** Stop of the narrow drawing: a piece as it is, or with its own detail, or several in one. `branch`: a question to it, and back. */
+export type Station = string | { piece: string | string[]; detail?: string; branch?: boolean };
 
 export function scenarioOf({ scenarios }: Pick<SystemMap, 'scenarios'>, choice: Choice): number {
   return scenarios.findIndex(({ when }) =>
@@ -74,26 +83,6 @@ export const wideStops = (map: Drawing, route: string[]): Stop[] =>
       : map.points[step]!.at;
     return { at: [x!, y!], piece: pieceOf(map, step) };
   });
-
-/** The same pieces in the same order on the narrow drawing, always along the line in the middle. */
-export function narrowStops(
-  map: Drawing,
-  route: string[],
-  middle: number,
-  center: (piece: string) => Point,
-): Stop[] {
-  const stops: Stop[] = [];
-  let last: string | undefined;
-  for (const step of route) {
-    const piece = pieceOf(map, step);
-    if (!piece || piece === last) continue;
-    const at = center(piece);
-    if (last) stops.push({ at: [middle, center(last)[1]] }, { at: [middle, at[1]] });
-    stops.push({ at, piece });
-    last = piece;
-  }
-  return stops;
-}
 
 const SPEED = 430;
 

@@ -4,7 +4,6 @@ import siembra from '../../src/data/siembra-futuro.json';
 import {
   Trip,
   brokenBy,
-  narrowStops,
   pieceOf,
   scenarioOf,
   wideStops,
@@ -97,14 +96,4 @@ test('the request keeps its speed around corners, waits where told and enters in
   expect(trip.step(0.2 + 1e-6)).toEqual(['c']);
   expect(trip.done).toBe(true);
   expect(trip.at).toEqual([43, 86]);
-});
-
-test('the narrow drawing goes through the same pieces', () => {
-  for (const { route } of map.scenarios) {
-    const pieces = (stops: { piece?: string | undefined }[]) =>
-      stops.flatMap(({ piece }) => piece ?? []).filter((id, i, all) => id !== all[i - 1]);
-    const center = (id: string) =>
-      [50, map.pieces.findIndex((piece) => piece.id === id) * 60] as const;
-    expect(pieces(narrowStops(map, route, 100, center))).toEqual(pieces(wideStops(map, route)));
-  }
 });
