@@ -21,25 +21,40 @@ detrás de la tesis.
 **Criterios de aceptación**
 
 *Beta-binomial*
-- [ ] Cuatro sliders comunes: creencia (5 a 95 %, de 5 en 5), seguridad (2 a 60), visitas (0 a 100) y registros (0 hasta las visitas).
-- [ ] Bajar las visitas arrastra los registros: nunca hay más registros que visitas, tampoco a mitad del arrastre.
-- [ ] Las curvas siguen la posición exacta; los textos usan el valor válido.
-- [ ] Un test compara con la fórmula exacta. Con los valores iniciales (20 %, 10, 20 visitas, 9 registros): media 37 %, intervalo del 95 % de
+- [x] Cuatro sliders comunes: creencia (5 a 95 %, de 5 en 5), seguridad (2 a 60), visitas (0 a 100) y registros (0 hasta las visitas).
+- [x] Bajar las visitas arrastra los registros: nunca hay más registros que visitas, tampoco a mitad del arrastre.
+- [x] Las curvas siguen la posición exacta; los textos usan el valor válido.
+- [x] Un test compara con la fórmula exacta. Con los valores iniciales (20 %, 10, 20 visitas, 9 registros): media 37 %, intervalo del 95 % de
       21 a 54 %, y la creencia pesa 33 %.
-- [ ] Con 0 visitas no hay división por cero y el texto lo explica.
-- [ ] La gráfica tiene un texto alternativo que cambia con los valores.
+- [x] Con 0 visitas no hay división por cero y el texto lo explica.
+- [x] La gráfica tiene un texto alternativo que cambia con los valores.
 
 *Lo demás*
-- [ ] Semanas hasta estabilizarse (10, 4 y 7), marcadas como aproximadas.
-- [ ] 100 intervalos. Los que contienen el valor, según la tabla 1 del paper: 35, 92 y 94 en el corto plazo; 90, 98 y 98 en el largo, con 30, 100
+- [x] Semanas hasta estabilizarse (10, 4 y 7), marcadas como aproximadas.
+- [x] 100 intervalos. Los que contienen el valor, según la tabla 1 del paper: 35, 92 y 94 en el corto plazo; 90, 98 y 98 en el largo, con 30, 100
       y 300 semanas. Dice que la posición y el largo de cada línea son ilustrativos.
-- [ ] Enlaza el DOI, arXiv y la ficha de la tesis.
+- [x] Enlaza el DOI, arXiv y la ficha de la tesis.
 
 *Móvil*
-- [ ] La curva y el resultado quedan visibles mientras se mueve cualquiera de los cuatro sliders.
-- [ ] Los 100 intervalos caben a 360 px y se distinguen los que fallan, también sin depender del color.
+- [x] La curva y el resultado quedan visibles mientras se mueve cualquiera de los cuatro sliders.
+- [x] Los 100 intervalos caben a 360 px y se distinguen los que fallan, también sin depender del color.
 
 **Fuera de alcance:** Poisson-gamma. **Depende de:** WEB-05.
+
+**Notas (2026-12-24)**
+
+- **Lienzo:** versión `1798091361-7def`; al empezar se comprobó que era la vigente. Semanas y conteos coinciden con los de la ficha de la tesis y se
+  leen de su archivo.
+- **Cálculo exacto** (`lib/beta.ts`): beta incompleta por fracción continua y cuantiles por bisección. Se prueba contra la suma binomial y contra las
+  fórmulas cerradas.
+- **Textos que cambian frente a la rejilla del tablero:** los valores iniciales, no. De 4,655 combinaciones revisadas, 736 cambian algún extremo del
+  intervalo; 674 en un punto y 62 en más. Lo peor, con seguridad de 2 y sin visitas: creencia de 5 %, "0% and 61%" pasa a **"0% and 48%"**;
+  de 95 %, "39% and 100%" pasa a **"52% and 100%"**.
+- **Textos y arrastre:** el intervalo del texto sale de los valores válidos; en el tablero, de la posición exacta.
+- **Los 100 intervalos:** los que fallan llevan un triángulo debajo, con su leyenda, "it misses the truth", que es un texto nuevo. En el teléfono van
+  en dos filas de 50. Con 30 semanas, algunos fallidos del tablero eran tan largos que cruzaban el valor verdadero; ahora ninguno lo toca.
+- **Una pantalla:** a 360 × 704 se ven a la vez la curva, el texto, los pesos, los botones y los cuatro sliders. En angosto no se ven los rótulos
+  "before looking" y "what happened"; un lector de pantalla sí los oye.
 
 ---
 

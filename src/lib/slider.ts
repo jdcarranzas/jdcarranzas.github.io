@@ -61,7 +61,7 @@ export class Slider {
       });
     input.addEventListener('keydown', (event) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
-      const to = keyTarget(event.key, this.goal ?? nearest(this.value, this.range), this.range);
+      const to = keyTarget(event.key, this.target, this.range);
       if (to === undefined) return;
       event.preventDefault();
       this.glide(to);
@@ -76,6 +76,11 @@ export class Slider {
       step: Number(dataset['step']),
       page: Number(dataset['page']),
     };
+  }
+
+  /** The valid value where it is, or where it is going. */
+  get target() {
+    return this.goal ?? nearest(this.value, this.range);
   }
 
   /** Moves the thumb without telling the toy: for the toy that plays by itself. */

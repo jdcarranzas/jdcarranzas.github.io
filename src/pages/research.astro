@@ -1,0 +1,224 @@
+---
+import Belief from '../components/Belief.astro';
+import Coverage from '../components/Coverage.astro';
+import { leash } from '../data/bayesian-cointegrated-panels.json';
+import Base from '../layouts/Base.astro';
+
+const channels = leash.settle
+  .map((weeks, i) => ({ name: `channel ${i + 1}`, weeks }))
+  .sort((a, b) => a.weeks - b.weeks);
+---
+
+<Base
+  title="Research · Juan David Carranza-Sánchez"
+  description="Start with a guess and let the data change your mind: Bayesian statistics to try by hand, and the paper behind it."
+>
+  <h1 class="title">Start with a guess. Let the data change your mind.</h1>
+  <p class="lead">
+    That is Bayesian statistics in two sentences, and it’s what my research is about. Try it below
+    with a small question before reading about the big one.
+  </p>
+  <Belief />
+
+  <section class="pair">
+    <h2 class="heading">The same idea, with a harder question</h2>
+    <div class="text">
+      <p>
+        Raise the budget of a campaign and nothing moves in isolation. Impressions rise, then
+        clicks, then sessions, each at its own pace. Over months the four wander, but they never
+        wander far from each other, like a dog on a long leash.
+      </p>
+      <p>
+        Statisticians call that leash cointegration. My thesis measures it for several advertising
+        channels at once, and lets each channel have a leash of its own.
+      </p>
+      <p>
+        The question for a marketing team is simple:{' '}
+        <em class="serif">after we change the budget, how long until things settle?</em>
+      </p>
+    </div>
+  </section>
+
+  <section class="weeks">
+    <div class="head">
+      <h3 class="serif">Weeks until sessions settle</h3>
+      <span class="mono note">approx., read off the published figures</span>
+    </div>
+    <dl class="mono">
+      {channels.map(({ name, weeks }) => (
+        <div>
+          <dt>{name}</dt>
+          <dd>
+            <i style={`width:${weeks * 8}%`} />~{weeks}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section>
+    <div class="pair">
+      <h2 class="heading">When I say 95%, how often am I right?</h2>
+      <div class="text">
+        <p>
+          Before using real data, I invented campaigns whose answer I already knew and asked the
+          model to find it. Each line is one interval that claims to contain the truth. In blue, the
+          ones that miss it.
+        </p>
+      </div>
+    </div>
+    <Coverage />
+  </section>
+
+  <section class="pair">
+    <div>
+      <h2 class="heading">The paper</h2>
+      <p class="serif citation">
+        Carranza-Sánchez, J. D. & Sosa, J. (2025).{' '}
+        <em>Bayesian Cointegrated Panels in Digital Marketing.</em> Model Assisted Statistics and
+        Applications, 20(2), 93–109.
+      </p>
+      <div class="actions">
+        <a class="btn solid" href="https://doi.org/10.1177/15741699251336026">
+          Read the paper ↗
+        </a>
+        <a class="btn" href="https://arxiv.org/abs/2408.14012">
+          Free preprint ↗
+        </a>
+        <a class="btn" href="/projects/bayesian-cointegrated-panels/">
+          See how it was built
+        </a>
+      </div>
+    </div>
+    <div>
+      <h2 class="heading">What it doesn’t say</h2>
+      <div class="limits">
+        <p>
+          That one metric causes another in the everyday sense. It shows which one moves first and
+          helps predict the rest; it is not an experiment.
+        </p>
+        <p>
+          That it works with little data. The real campaigns had 70 weeks, enough for some answers
+          and too few for others.
+        </p>
+        <p>
+          That the numbers apply to your brand. They come from one Latin American food brand and
+          three campaigns.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lead {
+    max-width: 660px;
+    margin: 20px 0 0;
+    color: var(--muted);
+    font-size: 17px;
+  }
+  section {
+    margin-top: 72px;
+  }
+  .weeks {
+    margin-top: 48px;
+  }
+  .pair {
+    display: grid;
+    gap: 20px;
+  }
+  section.pair {
+    gap: 24px;
+  }
+  .pair p {
+    margin: 0;
+  }
+  .text {
+    display: grid;
+    gap: 16px;
+    max-width: 600px;
+    font-size: 17px;
+  }
+  .text em {
+    font-size: 20px;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+  }
+  h3 {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.2;
+  }
+  .note {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  dl {
+    display: grid;
+    gap: 14px;
+    margin: 20px 0 0;
+    font-size: 13px;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+  }
+  dd {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font-size: 20px;
+  }
+  dd i {
+    height: 20px;
+    background: var(--ink);
+  }
+  .pair .citation {
+    margin-top: 20px;
+    font-size: 22px;
+    line-height: 1.35;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .limits {
+    margin-top: 20px;
+  }
+  .limits p + p {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 760px) {
+    h1 {
+      max-width: 860px;
+    }
+  }
+  @media (min-width: 960px) {
+    section {
+      margin-top: 112px;
+    }
+    .weeks {
+      margin-top: 72px;
+    }
+    .pair,
+    section.pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 48px;
+    }
+    .pair .heading {
+      max-width: 480px;
+    }
+  }
+</style>

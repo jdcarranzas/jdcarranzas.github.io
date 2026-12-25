@@ -1,0 +1,202 @@
+---
+import { RUNS, WEEKS, alt, intervals, story, type Run } from '../lib/coverage';
+import Controls from './Controls.astro';
+
+// Drawn here too: without JavaScript, the first case can be read.
+const first = WEEKS[0]!;
+const run: Run = 'short';
+---
+
+<div class="tile" id="coverage">
+  <div class="choices">
+    <Controls>
+      {WEEKS.map((weeks) => (
+        <button
+          type="button"
+          class="mono"
+          data-weeks={weeks}
+          aria-pressed={String(weeks === first) as 'true' | 'false'}
+        >
+          {weeks} weeks
+        </button>
+      ))}
+    </Controls>
+    <Controls>
+      {Object.entries(RUNS).map(([key, name]) => (
+        <button
+          type="button"
+          class="mono"
+          data-run={key}
+          aria-pressed={String(key === run) as 'true' | 'false'}
+        >
+          {name}
+        </button>
+      ))}
+    </Controls>
+  </div>
+  <div class="intervals" role="img" aria-label={alt(first, run)}>
+    {[0, 50].map((from) => (
+      <div class="row">
+        {intervals(first, run)
+          .slice(from, from + 50)
+          .map(({ misses, top, height }) => (
+            <span class:list={{ misses }}>
+              <i style={`top:${top}%;height:${height}%`} />
+            </span>
+          ))}
+      </div>
+    ))}
+  </div>
+  <span class="mono key">it misses the truth</span>
+  <p class="serif">{story(first, run)}</p>
+  <span class="mono note">
+    counts from Table 1 of the paper · position and length of each line are illustrative
+  </span>
+</div>
+
+<script>
+  import { alt, intervals, story, type Run } from '../lib/coverage';
+  import { write } from '../lib/toys';
+
+  const toy = document.getElementById('coverage')!;
+  const drawing = toy.querySelector('.intervals')!;
+  const lines = [...toy.querySelectorAll<HTMLElement>('.row i')];
+  const buttons = [...toy.querySelectorAll<HTMLElement>('button')];
+  const chosen = (key: 'weeks' | 'run') =>
+    buttons.find((button) => button.ariaPressed === 'true' && key in button.dataset)!.dataset[key]!;
+
+  for (const button of buttons)
+    button.addEventListener('click', () => {
+      const key = 'weeks' in button.dataset ? 'weeks' : 'run';
+      for (const other of buttons)
+        if (key in other.dataset) other.ariaPressed = String(other === button);
+      const weeks = Number(chosen('weeks'));
+      const run = chosen('run') as Run;
+      intervals(weeks, run).forEach(({ misses, top, height }, i) => {
+        lines[i]!.style.cssText = `top:${top}%;height:${height}%`;
+        lines[i]!.parentElement!.classList.toggle('misses', misses);
+      });
+      drawing.ariaLabel = alt(weeks, run);
+      write(toy.querySelector('p')!, story(weeks, run));
+    });
+</script>
+
+<style>
+  .tile {
+    gap: 14px;
+    margin-top: 32px;
+    container-type: inline-size;
+  }
+  .choices {
+    display: grid;
+    gap: 8px;
+  }
+  .choices :global(button) {
+    flex-basis: 0;
+    padding: 0 4px;
+  }
+  /* Phones: two rows of fifty. An interval that misses has a mark under it, so that color is not the only sign. */
+  .intervals {
+    display: grid;
+    gap: 14px;
+  }
+  .row {
+    display: flex;
+    position: relative;
+    height: 110px;
+    padding-bottom: 10px;
+  }
+  .row::before {
+    content: '';
+    position: absolute;
+    top: 50px;
+    right: 0;
+    left: 0;
+    border-top: 1px solid var(--muted);
+  }
+  .row span {
+    position: relative;
+    flex: 1;
+  }
+  .row i {
+    position: absolute;
+    left: 25%;
+    width: 50%;
+    max-width: 4px;
+    background: var(--ink);
+    transition:
+      top 0.4s ease,
+      height 0.4s ease;
+  }
+  .misses i {
+    background: var(--accent);
+  }
+  .misses::after,
+  .key::before {
+    content: '';
+    border: solid transparent;
+    border-width: 0 2.5px 6px;
+    border-bottom-color: var(--accent);
+  }
+  .misses::after {
+    position: absolute;
+    bottom: -10px;
+    left: calc(25% + min(25%, 2px));
+    transform: translateX(-50%);
+  }
+  .key {
+    font-size: 11px;
+  }
+  .key::before {
+    display: inline-block;
+    margin-right: 8px;
+  }
+  p {
+    min-height: 4lh;
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.3;
+  }
+  .note {
+    color: var(--muted);
+    font-size: 11px;
+  }
+  @media (min-width: 760px) {
+    .tile {
+      padding: 32px;
+    }
+  }
+  @container (min-width: 700px) {
+    .choices {
+      display: flex;
+      gap: 32px;
+    }
+    .choices :global(button) {
+      flex: none;
+      padding: 0 14px;
+    }
+    .intervals {
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+    .row {
+      height: 180px;
+    }
+    .row::before {
+      top: 85px;
+    }
+    .misses::after {
+      border-width: 0 4px 8px;
+    }
+    p {
+      min-height: 2lh;
+      max-width: 960px;
+      font-size: 26px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .row i {
+      transition: none;
+    }
+  }
+</style>
