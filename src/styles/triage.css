@@ -1,0 +1,292 @@
+/* The inbox of Triage.astro. Both engines are in the page: `data-engine` says which one is seen.
+   Narrow: the lanes one under the other, so ten cards always take the same height. Wide: four columns. */
+.triage {
+  --head: 22px;
+  --pitch: 50px;
+  display: grid;
+  gap: 8px;
+}
+.triage :is(p, dl, dd, ul) {
+  margin: 0;
+  padding: 0;
+}
+.triage .head {
+  display: grid;
+  gap: 6px;
+}
+.triage .result {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 14px;
+}
+.triage b {
+  display: none;
+  color: var(--ink);
+  font-weight: 400;
+}
+.triage .result dl {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.triage dt {
+  font-weight: 400;
+}
+.triage .result dd {
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 24px;
+}
+.triage .agent div:not(:last-child) dd {
+  color: var(--accent);
+}
+.triage[data-engine='agent'] .rules,
+.triage[data-engine='rules'] .agent {
+  display: none;
+}
+.triage[data-engine='agent'] :is(.lane, .report) {
+  --row: var(--agent-row);
+  --in-lane: var(--agent-lane);
+  --slot: var(--agent-slot);
+}
+.triage[data-engine='rules'] :is(.lane, .report) {
+  --row: var(--rules-row);
+  --in-lane: var(--rules-lane);
+  --slot: var(--rules-slot);
+}
+.triage .inbox {
+  position: relative;
+  height: calc(4 * var(--head) + 10 * var(--pitch));
+}
+.triage .lane {
+  position: absolute;
+  top: calc(var(--lane) * var(--head) + var(--row) * var(--pitch));
+  right: 0;
+  left: 0;
+  font-size: 12px;
+  line-height: 18px;
+  transition: top 0.75s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.triage .lane > div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.triage .lane p {
+  display: none;
+}
+.triage :is(.target, .meanings dd) {
+  color: var(--muted);
+}
+.triage ul {
+  list-style: none;
+}
+.triage .report {
+  display: grid;
+  position: absolute;
+  top: calc((var(--in-lane) + 1) * var(--head) + var(--row) * var(--pitch));
+  right: 0;
+  left: 0;
+  grid-template-rows: 14px 1fr;
+  grid-template-columns: minmax(0, 1fr) 98px;
+  column-gap: 8px;
+  box-sizing: border-box;
+  height: calc(var(--pitch) - 3px);
+  padding: 1px 6px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 12px;
+  line-height: 14px;
+  transition:
+    top 0.75s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * 45ms),
+    left 0.75s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * 45ms),
+    border-color 0.3s ease;
+}
+.triage[data-engine='agent'] .agent-wrong,
+.triage[data-engine='rules'] .rules-wrong {
+  border-style: dashed;
+  border-color: var(--muted);
+}
+.triage .report.moves {
+  border-left: 3px solid var(--accent);
+}
+.triage .summary {
+  grid-row: 1 / -1;
+  align-self: center;
+}
+.triage :is(.id, .filed) {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 11px;
+}
+.triage .team {
+  display: block;
+  white-space: nowrap;
+}
+.triage .expected {
+  color: var(--ink);
+}
+.triage .hidden {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.triage .meanings {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.triage .meanings div {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+.triage .meanings dt {
+  font-size: 12px;
+}
+.triage .meanings dd {
+  line-height: 1.35;
+}
+.triage + .foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  overflow-wrap: anywhere;
+}
+@container (min-width: 960px) {
+  .triage {
+    gap: 14px;
+  }
+  .triage .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .triage .result {
+    display: flex;
+    flex: 1;
+    justify-content: space-between;
+    align-items: center;
+    margin-left: 20px;
+  }
+  .triage .result dl {
+    gap: 28px;
+    margin: 0;
+  }
+  .triage .result dd {
+    font-size: 28px;
+    line-height: 31px;
+  }
+  .triage .inbox {
+    height: 612px;
+  }
+  .triage .lane {
+    top: 0;
+    bottom: 0;
+    left: calc(var(--lane) * 25%);
+    width: calc(25% - 4px);
+    box-sizing: border-box;
+    padding: 0 10px;
+    border-left: 1px solid var(--line);
+  }
+  .triage .lane::after {
+    content: '';
+    position: absolute;
+    top: 104px;
+    right: 10px;
+    left: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .triage .lane > div {
+    border: 0;
+  }
+  .triage .lane p {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .triage .report {
+    top: calc(116px + var(--slot) * 82px);
+    right: auto;
+    left: calc(var(--in-lane) * 25% + 10px);
+    grid-template-rows: 14px minmax(0, 1fr) 14px;
+    grid-template-columns: auto auto;
+    width: calc(25% - 24px);
+    height: 74px;
+    padding: 6px 9px;
+    line-height: 16px;
+  }
+  .triage .id {
+    grid-area: 1 / 1;
+    line-height: 14px;
+  }
+  .triage .summary {
+    grid-area: 2 / 1 / auto / -1;
+  }
+  .triage .filed {
+    display: contents;
+    line-height: 14px;
+  }
+  .triage .team {
+    grid-area: 3 / 1 / auto / -1;
+  }
+  .triage .expected {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+  .triage .meanings {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .triage :is(.lane, .report) {
+    transition: none;
+  }
+}
+/* The ten reports one after the other, with the answer of both engines. */
+@media (scripting: none) {
+  .triage .head {
+    display: grid;
+  }
+  .triage b {
+    display: inline;
+  }
+  .triage .head .result {
+    display: block;
+    margin: 0;
+  }
+  .triage .inbox {
+    height: auto;
+  }
+  .triage .lane {
+    display: none;
+  }
+  .triage ul {
+    display: grid;
+    gap: 6px;
+  }
+  .triage .report {
+    display: block;
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 6px 9px;
+    border-style: solid;
+  }
+  .triage .report > span,
+  .triage .report > .filed {
+    display: block;
+  }
+  .triage .filed :is(.team, .hidden) {
+    display: inline;
+    position: static;
+    clip-path: none;
+  }
+  .triage .meanings {
+    display: grid;
+  }
+}

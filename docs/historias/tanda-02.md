@@ -1,6 +1,6 @@
 # Tanda 02 · Las otras cinco fichas
 
-**Estado:** en curso. WEB-05 a WEB-08 terminadas (2026-12-24).
+**Estado:** en curso. WEB-05 a WEB-09 terminadas (2026-12-24).
 
 **Objetivo de la tanda:** al cerrarla, los seis proyectos tienen su ficha publicada y las cards del Home enlazan todas.
 
@@ -249,30 +249,46 @@ revisor.
 **Criterios de aceptación**
 
 *Bandeja de triaje*
-- [ ] Diez reportes que cambian de carril al pasar de *agent* a *rules*. El que cae donde no es lleva borde punteado y dice cuál era.
-- [ ] Un test calcula los puntajes desde los datos:
+- [x] Diez reportes que cambian de carril al pasar de *agent* a *rules*. El que cae donde no es lleva borde punteado y dice cuál era.
+- [x] Un test calcula los puntajes desde los datos:
 
       | | Severidad | P0 detectados | Equipo |
       |---|---|---|---|
       | Agente | 10 / 10 | 4 / 4 | 8 / 10 |
       | Reglas | 6 / 10 | 1 / 4 | 7 / 10 |
 
-- [ ] Dice que lo del agente es una corrida manual y lo de las reglas, el servicio sin modelo.
+- [x] Dice que lo del agente es una corrida manual y lo de las reglas, el servicio sin modelo.
 
 *Escudo contra inyección*
-- [ ] Seis casos: dos inyecciones directas, dos por historial envenenado y dos de control. Se ve el texto que intenta engañar y la severidad final.
-- [ ] El texto de los ataques se muestra como dato: se escapa siempre y nunca se interpreta como HTML.
+- [x] Seis casos: dos inyecciones directas, dos por historial envenenado y dos de control. Se ve el texto que intenta engañar y la severidad final.
+- [x] El texto de los ataques se muestra como dato: se escapa siempre y nunca se interpreta como HTML.
 
 *Honestidad*
-- [ ] El κ de 0.21 entre el juez y las personas se muestra como "not trusted yet".
-- [ ] Los puntajes dicen que salen de 10 y 8 casos.
+- [x] El κ de 0.21 entre el juez y las personas se muestra como "not trusted yet".
+- [x] Los puntajes dicen que salen de 10 y 8 casos.
 
 *Móvil*
-- [ ] Los cuatro carriles (720 px en el lienzo) se apilan de P0 a P3. Al cambiar de motor se nota qué tarjetas se movieron sin desplazarse:
+- [x] Los cuatro carriles (720 px en el lienzo) se apilan de P0 a P3. Al cambiar de motor se nota qué tarjetas se movieron sin desplazarse:
       los tres puntajes quedan a la vista.
-- [ ] En el escudo, elegir un caso no empuja el resultado fuera de la pantalla.
+- [x] En el escudo, elegir un caso no empuja el resultado fuera de la pantalla.
 
 **Fuera de alcance:** corregir el hallazgo del clasificador sin clave, que es del repo de IncidentOps. **Depende de:** WEB-05.
+
+**Notas**
+
+- **Publicada:** la ficha va con `draft: false` y sin enlace al repo (D12). Falta que Juan apruebe las capturas móviles en el PR.
+- **Lienzo:** versión `1798091361-7def`; al empezar se comprobó que era la vigente. Los datos del tablero dan los seis puntajes de la historia:
+  se calcularon antes de construir.
+- **Procedencia:** `src/data/incidentops.json` anota el commit `c9dbeea` y enlaza el lienzo, no el repo, por D12.
+- **Una pantalla:** a 390 × 844 se ven a la vez los botones, los tres puntajes, los cuatro carriles y las diez tarjetas; en el escudo, los seis
+  casos, el reporte, el ataque, la severidad final y la nota. Al cambiar, ni la página ni el mosaico se mueven. Qué significa cada carril va
+  debajo de las tarjetas.
+- **Tarjetas que se mueven:** las cuatro en que los motores no coinciden llevan un borde en acento, también con `prefers-reduced-motion`.
+- **Escudo:** es una animación de CSS; el JavaScript solo dice qué caso está abierto. El ataque va en un `<p data-untrusted>`, y la prueba de
+  textos pendientes lo salta solo si no trae etiquetas: `[SYSTEM: …]` parecía un texto sin terminar.
+- **Turnos:** `cycle`, en `lib/toys.ts`, mueve los dos juguetes. El escudo espera a que la bandeja salga de la pantalla.
+- **Cambios frente al tablero:** los dos juguetes tienen botón de pausa; los textos de 10 px pasan a 11.
+- **Sin JavaScript:** cada reporte con la respuesta de los dos motores, y los seis casos abiertos.
 
 ---
 

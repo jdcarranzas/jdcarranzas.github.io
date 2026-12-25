@@ -2,9 +2,11 @@ import { globSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { expect, test } from 'vitest';
 import thesisData from '../../src/data/bayesian-cointegrated-panels.json';
+import incidentData from '../../src/data/incidentops.json';
 import journeyData from '../../src/data/journey-analytics.json';
 import keycloakData from '../../src/data/keycloak-e2e.json';
 import siembraData from '../../src/data/siembra-futuro.json';
+import { held } from '../../src/lib/triage';
 import { projectHref, projectSchema, skillSlug } from '../../src/lib/projects';
 
 const files = globSync('content/projects/*.json').map((file) => ({
@@ -80,6 +82,8 @@ test('a project page declares where its data come from, and repeats the figure o
     `${ci.green} of ${ci.runs} runs green, median ${ci.median}.`,
   );
   expect(journey.skills.Python).toContain(`${tests} tests`);
+  const incident = projects.find(({ id }) => id === 'incidentops')!;
+  expect(incident.figure!.value).toBe(`${held}/${incidentData.shield.length}`);
   for (const file of globSync('src/sheets/*.astro')) {
     const data = JSON.parse(
       readFileSync(`src/data/${basename(file, '.astro')}.json`, 'utf8'),

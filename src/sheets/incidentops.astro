@@ -1,0 +1,271 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Contract from '../components/Contract.astro';
+import Gates from '../components/Gates.astro';
+import Pipeline from '../components/Pipeline.astro';
+import Shield from '../components/Shield.astro';
+import Stack from '../components/Stack.astro';
+import Tile from '../components/Tile.astro';
+import Triage from '../components/Triage.astro';
+import data from '../data/incidentops.json';
+import Sheet from '../layouts/Sheet.astro';
+import { ENGINES, evals, held, reports, scores } from '../lib/triage';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+const profile = project.data.profile!;
+const { coverage, decisions, dedup, judge, layers, llmCalls, shield, tests } = data;
+const cases = shield.length;
+const wrong = reports.length - scores('rules').severity;
+const stack = [
+  'Python 3.12',
+  'uv',
+  'FastAPI',
+  'LangGraph',
+  'Gemini',
+  'PostgreSQL 16',
+  'pgvector',
+  'MCP stdio',
+  'MLflow',
+  'Typer',
+  'pytest',
+  'ruff',
+  'pyright',
+  'Docker',
+  'Trivy',
+];
+const gates = [
+  '✓ hygiene · format · lint (ruff)',
+  '✓ types (pyright, strict in domain)',
+  '✓ tests · BDD, coverage ≥ 80%',
+  '✓ regression · real PostgreSQL',
+  '✓ evals · deterministic thresholds',
+  '✓ image build · Trivy scan',
+  '○ publish to GHCR · main only',
+];
+const contract = `job "metrics", every run:
+  build → validate against schema
+  → upload artifact (1,029 B)
+fed by: test-reports,
+        metrics-extra (730 B:
+        evals + agent graph)`;
+---
+
+<Sheet {project}>
+  <Fragment slot="lead">
+    Free-text incident reports in; severity, component and responsible team out. A LangGraph agent
+    reads the report, a deterministic rule engine answers whenever the model can't, and a security
+    floor keeps the most critical cases at P0 whatever the model says.
+  </Fragment>
+  <Fragment slot="note">FastAPI · CLI · MCP server, one service behind all three.</Fragment>
+
+  <Fragment slot="bento">
+    <Tile label="LLM CALLS IN CI" span={1} tall>
+      <span class="mono big">{llmCalls}</span>
+      <span class="mono note">every test and CI job runs offline; agent evals run by hand</span>
+    </Tile>
+    <Tile label="TESTS" span={1} half>
+      <span class="mono big">{tests}</span>
+    </Tile>
+    <Tile label="COVERAGE" span={1} half tone="surface">
+      <span class="mono big">{coverage}</span>
+      <span class="mono note">domain + application</span>
+    </Tile>
+    <Tile label="PROMPT-INJECTION CASES HELD · CI" span={2} tone="accent">
+      <span class="mono big">
+        {held} / {cases}
+      </span>
+    </Tile>
+
+    <Triage />
+    <Shield />
+
+    <Pipeline {profile} {...data.pipeline} />
+    <Tile label="AGENT VS. RULES · MANUAL EVALS" span={2}>
+      <ul class="mono evals">
+        {evals.map(({ name, ...by }) => (
+          <li>
+            <span>{name}</span>
+            {ENGINES.map((engine) => (
+              <span class:list={['score', engine]}>
+                <span>{engine}</span>
+                <span class="bar">
+                  <span style={`width:${100 * by[engine]}%`} />
+                </span>
+                <span class="value">{by[engine].toFixed(2)}</span>
+              </span>
+            ))}
+          </li>
+        ))}
+      </ul>
+      <span class="mono note foot">
+        golden sets of {reports.length} and {dedup.cases} cases · Gemini via MLflow · LLM judge vs.
+        humans: κ {judge.kappa}, not trusted yet
+      </span>
+    </Tile>
+
+    <Tile label="HEXAGONAL · BOUNDARIES ENFORCED BY RUFF" span={3}>
+      <ol class="layers">
+        {layers.map(({ name, text }, i) => (
+          <li>
+            <span class="mono number">{`0${i + 1}`}</span>
+            <span class="mono">{name}</span>
+            <span class="what">{text}</span>
+          </li>
+        ))}
+      </ol>
+      <span class="mono note foot">
+        REST ↔ CLI ↔ MCP parity · OpenAPI contract pinned by a test
+      </span>
+    </Tile>
+    <Tile label={`DECISIONS · ${decisions.length} ADRs`} span={3}>
+      <span slot="aside">docs/adr/</span>
+      <ol class="mono decisions">
+        {decisions.map((title, i) => (
+          <li class:list={{ key: title.includes('behind a port') }}>
+            <span>{`00${i + 1}`}</span>
+            <span>{title}</span>
+          </li>
+        ))}
+      </ol>
+    </Tile>
+
+    <Stack names={stack} />
+    <Gates {profile} {gates} />
+    <Contract text={contract} />
+  </Fragment>
+
+  <Fragment slot="s01">
+    <p>
+      Incident reports arrive as free text, written in a hurry. A rule engine reads them reliably
+      but only literally: a paraphrased outage, or a data leak described without the expected words,
+      lands in the wrong queue. A language model reads them better, but it can be wrong, slow, out
+      of quota, or talked into a lower severity by the report itself.
+    </p>
+  </Fragment>
+  <Fragment slot="s02">
+    <p>
+      Built for the course <em>AI-Assisted Software Engineering</em>, spec first: seven specs, one
+      milestone each, written and implemented with AI agents under a project constitution.
+      Afterwards I moved it onto my shared quality standard, one user story per pull request.
+    </p>
+  </Fragment>
+  <Fragment slot="s03">
+    <p>
+      Hexagonal. The domain is pure standard library: severities, teams, the rule engine and the
+      business-hours SLA. The application layer holds ports and one service. Adapters plug in
+      FastAPI, a Typer CLI, an MCP server, SQLite or PostgreSQL with pgvector, and two LangGraph
+      agents: one for triage, one for duplicate detection. Ruff rules stop any layer from importing
+      the wrong way.
+    </p>
+  </Fragment>
+  <Fragment slot="s04">
+    <p>
+      Put the agent behind a port instead of inside the domain. The rule engine stays as the
+      baseline and the fallback, so a missing key, a timeout or an invalid answer never stops
+      triage; the agent's output is validated against the domain vocabulary before it is accepted;
+      and every answer says which strategy produced it.
+    </p>
+    <blockquote>The service works without an LLM.</blockquote>
+  </Fragment>
+  <Fragment slot="s05">
+    <p>
+      {tests} tests, {coverage} coverage of the domain and application layers, and no LLM call
+      anywhere in CI. On the golden set the agent matched every expected severity against{' '}
+      {scores('rules').severity} in {reports.length} for the rules; with the model offline, the six
+      prompt-injection cases still end where they should. A full CI run takes under five minutes.
+    </p>
+  </Fragment>
+  <Fragment slot="s06">
+    <p>
+      Give myself more time to validate more changes. The board above shows the rules alone getting{' '}
+      {wrong} of {reports.length} severities wrong, two of them payment outages filed as P3. I put
+      that down mainly to the sample: ten cases are too few to find where the rules break before
+      real reports do. In production, that could get expensive. I'd collect a larger golden set
+      first, and only then keep adjusting the rules.
+    </p>
+  </Fragment>
+</Sheet>
+
+<style>
+  ol,
+  ul {
+    display: grid;
+    gap: 10px;
+    margin: 4px 0 auto;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+  }
+  .evals li {
+    display: grid;
+    gap: 4px;
+  }
+  .score {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 40px;
+    gap: 8px;
+    align-items: center;
+    font-size: 11px;
+  }
+  .score > :first-child {
+    color: var(--fill);
+  }
+  .agent {
+    --fill: var(--accent);
+  }
+  .rules {
+    --fill: var(--muted);
+  }
+  .bar {
+    height: 10px;
+    background: var(--line);
+  }
+  .bar span {
+    display: block;
+    height: 100%;
+    background: var(--fill);
+  }
+  .value {
+    text-align: right;
+  }
+  .layers li {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 2px 10px;
+    align-items: baseline;
+  }
+  .number {
+    color: var(--accent);
+  }
+  .what {
+    grid-column: 2;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .decisions {
+    gap: 6px;
+  }
+  .decisions li {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .decisions li > :first-child {
+    color: var(--muted);
+  }
+  .decisions .key > * {
+    color: var(--accent);
+  }
+  @media (min-width: 960px) {
+    .layers li {
+      grid-template-columns: 28px 104px minmax(0, 1fr);
+    }
+    .what {
+      grid-column: auto;
+      font-size: 14px;
+    }
+  }
+</style>

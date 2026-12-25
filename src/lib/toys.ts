@@ -8,3 +8,51 @@ export function alone(pause: () => void) {
     for (const other of all) if (other !== pause) other();
   };
 }
+
+/**
+ * A toy that goes to its next state by itself while its area is on screen, until somebody chooses (`hold`).
+ * With `after`, it waits until that other toy leaves the screen, or until somebody presses play.
+ */
+export function cycle(toy: {
+  play: HTMLElement;
+  area: Element;
+  every: number;
+  next: () => void;
+  after?: Element;
+}) {
+  let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let started = !toy.after;
+  let otherOnScreen = true;
+  let onScreen = false;
+  let timer = 0;
+  const moves = () => !paused && (started || !otherOnScreen);
+  function go() {
+    clearInterval(timer);
+    toy.play.textContent = moves() ? 'pause' : 'play';
+    if (moves() && onScreen) timer = window.setInterval(toy.next, toy.every);
+  }
+  function hold() {
+    paused = true;
+    go();
+  }
+  const begin = alone(hold);
+  toy.play.addEventListener('click', () => {
+    if (moves()) return hold();
+    begin();
+    started = true;
+    paused = false;
+    toy.next();
+    go();
+  });
+  const watch = (area: Element, seen: (is: boolean) => void) =>
+    new IntersectionObserver(
+      (entries) => {
+        seen(entries.at(-1)!.isIntersecting);
+        go();
+      },
+      { rootMargin: '-70px 0px -90px' },
+    ).observe(area);
+  watch(toy.area, (is) => (onScreen = is));
+  if (toy.after) watch(toy.after, (is) => (otherOnScreen = is));
+  return { hold };
+}

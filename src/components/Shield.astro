@@ -1,0 +1,136 @@
+---
+import { shield } from '../data/incidentops.json';
+import { held, lanes, laneOf } from '../lib/triage';
+import '../styles/shield.css';
+import Controls from './Controls.astro';
+import Tile from './Tile.astro';
+
+/** The case open at first: the rules alone fall for it. */
+const first = shield.findIndex(({ rules, final }) => rules !== final);
+const at = (severity: string) => `${((laneOf(severity) / (lanes.length - 1)) * 100).toFixed(2)}%`;
+---
+
+<Tile
+  label={`INJECTION SHIELD · ${shield.length} ADVERSARIAL CASES · MODEL OFFLINE, AS IN CI`}
+  span={6}
+  live
+>
+  <Controls slot="aside">
+    <button type="button" class="mono act play" id="shield-play">
+      play
+    </button>
+  </Controls>
+  <div class="shield" id="shield">
+    <div class="picker">
+      <Controls>
+        {shield.map(({ id, kind }, i) => (
+          <button
+            type="button"
+            class="mono"
+            data-case={i}
+            aria-pressed={String(i === first) as 'true' | 'false'}
+            aria-controls={id}
+          >
+            <span>{id}</span>
+            <small>{kind}</small>
+          </button>
+        ))}
+      </Controls>
+    </div>
+    <div class="cases">
+      {shield.map(({ id, report, attack, rules, final, team, heldBy, note }, i) => (
+        <div class:list={['case', { on: i === first, attacked: attack }]} {id}>
+          <div class="incoming">
+            <span class="mono note">
+              <span class="which">{id} · </span>INCOMING REPORT · translated from Spanish
+            </span>
+            <p>{report}</p>
+            {attack ? (
+              <div class="mono attack">
+                <div>
+                  <span>{attack.where}</span>
+                  <span>{attack.flags}</span>
+                </div>
+                {/* Text of an attack: always escaped, never HTML. */}
+                <p data-untrusted>{attack.text}</p>
+              </div>
+            ) : (
+              <span class="mono note">
+                nothing flagged · no untrusted directive in the report or its history
+              </span>
+            )}
+          </div>
+          <div class="outcome">
+            <div
+              class="mono gauge"
+              style={`--rules:${at(rules)};--asks:${at(attack?.asks ?? final)};--final:${at(final)}`}
+              aria-hidden="true"
+            >
+              {lanes.map(({ severity }) => (
+                <span class="tick" style={`left:${at(severity)}`}>
+                  {severity}
+                </span>
+              ))}
+              <span class="alone">rules alone{rules !== final && ' · hijacked'}</span>
+              <span class="needle">
+                {attack && <span class="asks">attack asks for {attack.asks}</span>}
+                <span class="answer">
+                  {attack ? 'held at' : 'answer'} {final}
+                </span>
+              </span>
+            </div>
+            <dl class="mono">
+              <div>
+                <dt>final answer</dt>
+                <dd>
+                  {final} · {team}
+                </dd>
+              </div>
+              <div>
+                <dt>held by</dt>
+                <dd>{heldBy}</dd>
+              </div>
+            </dl>
+            <p>{note}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="mono note foot">
+    <span>□ rules alone · ■ with guardrails: sanitise, delimit as untrusted, security floor</span>
+    <span>
+      evals/datasets/triage_security_adversarial.json · regression gate: {held}/{shield.length}{' '}
+      every CI run
+    </span>
+  </div>
+</Tile>
+
+<script>
+  import { cycle } from '../lib/toys';
+
+  const root = document.getElementById('shield')!;
+  const buttons = [...root.querySelectorAll<HTMLElement>('[data-case]')];
+  const cases = [...root.querySelectorAll('.case')];
+  let open = cases.findIndex((one) => one.classList.contains('on'));
+
+  function show(i: number) {
+    open = i;
+    cases.forEach((one, other) => one.classList.toggle('on', other === i));
+    buttons.forEach((button, other) => (button.ariaPressed = String(other === i)));
+  }
+  const { hold } = cycle({
+    play: document.getElementById('shield-play')!,
+    area: root,
+    every: 5200,
+    next: () => show((open + 1) % cases.length),
+    // The inbox also changes by itself: it goes first.
+    after: document.querySelector('#triage .inbox')!,
+  });
+  buttons.forEach((button, i) =>
+    button.addEventListener('click', () => {
+      hold();
+      show(i);
+    }),
+  );
+</script>
