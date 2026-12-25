@@ -36,4 +36,4 @@ A change reaches the site only if every gate passes on `main`.
 
 ## Project status
 
-In progress. The home, the project list and the six project pages are ready. The site asks search engines not to index it until launch.
+In progress. The home, the project list, the six project pages, Research, How I work with AI, Now and About are ready. The site asks search engines not to index it until launch.

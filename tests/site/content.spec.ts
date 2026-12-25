@@ -44,7 +44,9 @@ for (const route of routes) {
       );
     const internal = [...new Set(links)].filter((link) => new URL(link).origin === baseURL);
     for (const link of internal) {
-      const response = await page.goto(link);
+      // The browser downloads a font instead of opening it.
+      const file = link.endsWith('.woff2');
+      const response = file ? await page.request.get(link) : await page.goto(link);
       expect.soft(response === null || response.ok(), link).toBe(true);
       const id = decodeURIComponent(new URL(link).hash.slice(1));
       if (id) await expect.soft(page.locator(`[id="${id}"]`), link).toHaveCount(1);

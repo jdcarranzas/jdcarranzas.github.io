@@ -1,0 +1,194 @@
+---
+import Likes from '../components/Likes.astro';
+import Playlist from '../components/Playlist.astro';
+import Base from '../layouts/Base.astro';
+import { PROFILE } from '../lib/profile';
+
+const facts = {
+  'based in': 'Bogotá, Colombia',
+  work: 'Senior Data Scientist, Blend360',
+  studied: 'B.Sc. Economics and M.Sc. Statistics, Universidad Nacional de Colombia',
+  languages: 'English, Spanish',
+  'open to': 'Learning more about software architecture',
+};
+---
+
+<Base
+  title="About · Juan David Carranza-Sánchez"
+  description="From economics to Bayesian statistics to AI engineering: who I am, what I like, and how to reach me."
+>
+  <section class="who">
+    <div class="story">
+      <h1 class="title">Hi, I’m Juan David.</h1>
+      <p>
+        I studied economics, and what stayed with me was a question: compared with what? It took me
+        to a master’s in statistics, mostly Bayesian, and to a thesis that became{' '}
+        <a href="/research/">a paper</a>.
+      </p>
+      <p>
+        Measuring things has been my job ever since. First it was bank debt and credit at Colombia’s
+        central bank. Then came advertising, at Kinesso and Dentsu, and now at Blend360: what a
+        campaign really changed, and how sure we can be.
+      </p>
+      <p>
+        These days I care as much about how software is built as about the model inside it. I like
+        breaking my own systems on purpose, writing down why we chose what we chose, and{' '}
+        <a href="/how-i-work-with-ai/">working with AI agents</a> under rules I can check.
+      </p>
+      <p>
+        Away from the keyboard, I listen to music, spoil my cats and play video games. I like films
+        and horror stories, and learning all sorts of things that don’t necessarily have anything to
+        do with academia.
+      </p>
+    </div>
+    <div>
+      <dl>
+        {Object.entries(facts).map(([name, fact]) => (
+          <div>
+            <dt class="mono">{name}</dt>
+            <dd>{fact}</dd>
+          </div>
+        ))}
+      </dl>
+      <div class="contact">
+        {PROFILE.cv && (
+          <a class="btn solid" href={PROFILE.cv}>
+            Download CV
+          </a>
+        )}
+        <a class="btn" href={PROFILE.github}>
+          GitHub ↗
+        </a>
+        {PROFILE.linkedin && (
+          <a class="btn" href={PROFILE.linkedin}>
+            LinkedIn ↗
+          </a>
+        )}
+        <a class="btn" href={`mailto:${PROFILE.email}`}>
+          {PROFILE.email}
+        </a>
+      </div>
+      <a class="mono timeline" href="/#timeline">
+        the full timeline, 2015 to today →
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="heading">Things I like, as a graph</h2>
+    <p class="lead">
+      Naturally. On the left, what I keep coming back to; on the right, the projects where it shows
+      up.
+    </p>
+    <Likes />
+  </section>
+
+  <section class="music">
+    <div>
+      <h2 class="heading">What I listen to while it runs</h2>
+      <p>
+        A sampler, a pipeline and a mutation test have one thing in common: you wait. This is the
+        playlist for that.
+      </p>
+    </div>
+    <Playlist height={352} />
+  </section>
+</Base>
+
+<style>
+  section + section {
+    margin-top: 72px;
+  }
+  .who,
+  .music {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .story {
+    display: grid;
+    gap: 18px;
+    max-width: 640px;
+    font-size: 17px;
+  }
+  .story h1 {
+    margin-bottom: 10px;
+  }
+  .story a {
+    text-underline-offset: 4px;
+  }
+  p {
+    margin: 0;
+  }
+  dl {
+    margin: 0;
+    border-top: 2px solid var(--ink);
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  dt {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 25px;
+  }
+  dd {
+    margin: 0;
+  }
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 24px;
+  }
+  .timeline {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 12px;
+    font-size: 12px;
+    text-underline-offset: 4px;
+  }
+  .lead {
+    max-width: 600px;
+    margin-top: 14px;
+    color: var(--muted);
+  }
+  .music p {
+    max-width: 480px;
+    margin-top: 16px;
+    font-size: 17px;
+  }
+  @media (hover: hover) {
+    :is(.story a, .timeline):hover {
+      color: var(--accent);
+    }
+  }
+  @media (min-width: 960px) {
+    section + section {
+      margin-top: 112px;
+    }
+    .who {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 80px;
+    }
+    .who > :last-child {
+      margin-top: 10px;
+    }
+    .story {
+      font-size: 18px;
+    }
+    dd {
+      font-size: 15px;
+      line-height: 25px;
+    }
+    .music {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 48px;
+    }
+  }
+</style>

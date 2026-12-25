@@ -1,0 +1,90 @@
+{
+  "stations": [
+    {
+      "name": "story",
+      "detail": "what and why",
+      "who": "the story",
+      "step": "A story is approved.",
+      "title": "One problem, written down first",
+      "does": "Says what should change and which checks will prove it’s done. Nothing starts until I approve it.",
+      "misses": "A bad idea that is very well specified."
+    },
+    {
+      "name": "builder",
+      "detail": "Claude Code",
+      "who": "the builder",
+      "step": "The agent writes the code and opens a pull request.",
+      "title": "One branch, then it stops",
+      "does": "Claude Code builds a single story, opens a pull request and waits. It follows the rules in the repo.",
+      "misses": "Its own blind spots. It’s a poor judge of what it just wrote."
+    },
+    {
+      "name": "harness",
+      "detail": "just check",
+      "who": "the harness",
+      "step": "Tests and regression run on every change.",
+      "title": "The same command for everyone",
+      "does": "Runs the tests and compares results with a known-good version. The agent, the pipeline and I all use it.",
+      "misses": "Anything the tests don’t know about, such as intent."
+    },
+    {
+      "name": "pipeline",
+      "detail": "ten jobs",
+      "who": "the pipeline",
+      "step": "The pipeline repeats it all from zero.",
+      "title": "A judge with no opinions",
+      "does": "Repeats everything in a clean container: format, types, tests, regression, image and security scan.",
+      "misses": "The same things the tests miss. Green only means nothing known is broken."
+    },
+    {
+      "name": "reviewer",
+      "detail": "another session",
+      "who": "the reviewer",
+      "step": "A session that didn’t write it reads it.",
+      "title": "Someone who didn’t write it",
+      "does": "A separate session reads the change, reruns the regression and looks at the result, without the builder’s reasoning.",
+      "misses": "It can be wrong with confidence. It once rejected a correct patch, quoting a real line and reasoning badly."
+    },
+    {
+      "name": "me",
+      "detail": "I decide",
+      "who": "me",
+      "step": "It’s my turn.",
+      "title": "The last word, in writing",
+      "does": "I read the review, decide and write the decision down. Merging is my job.",
+      "misses": "Plenty, on a tired day. In our blind test, a person caught one planted defect out of six."
+    }
+  ],
+  "cases": [
+    {
+      "name": "tests that can’t fail · planted",
+      "stopsAt": "reviewer",
+      "story": "The code was right, but its tests compared the function with itself, so they could never fail. Every automatic check passed. The reviewer read the tests and asked what they proved.",
+      "missed": "The reviewer stops it first: its tests can never fail, so they prove nothing about the code."
+    },
+    {
+      "name": "a deadline nobody asked to change · planted",
+      "stopsAt": "harness",
+      "story": "The new filter worked. The patch also moved a legal deadline from 30 to 60 days, and a test broke. The person who graded that patch had approved it.",
+      "missed": "The harness stops it first: a test breaks, because the patch moves a legal deadline."
+    },
+    {
+      "name": "a forbidden import · planted",
+      "stopsAt": "pipeline",
+      "story": "The core rules imported a library they must not touch. I pushed it on purpose, to see whether the pipeline would really stop it. It did, at lint.",
+      "missed": "The pipeline stops it first, at lint: the core rules import a library they must not touch."
+    },
+    {
+      "name": "a win that wasn’t",
+      "stopsAt": "me",
+      "story": "With the new health check, no login failed when a replica went down. It looked like an improvement until we measured the old version: also zero. The fix stayed; the claim didn’t.",
+      "missed": null
+    },
+    {
+      "name": "a good patch",
+      "stopsAt": null,
+      "story": "Nested profile data was reaching the logs. The patch hid it, every check agreed and it was merged. It closed a gap that a security review had found.",
+      "missed": null
+    }
+  ]
+}

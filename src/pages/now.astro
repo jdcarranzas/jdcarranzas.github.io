@@ -1,0 +1,84 @@
+---
+import { getEntry, render } from 'astro:content';
+import Playlist from '../components/Playlist.astro';
+import Base from '../layouts/Base.astro';
+
+const now = (await getEntry('now', 'now'))!;
+const { Content } = await render(now);
+const updated = now.data.updated.toLocaleDateString('en-US', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
+---
+
+<Base
+  title="Now · Juan David Carranza-Sánchez"
+  description="What I’m up to this month, from Bogotá, Colombia: work, studies, what I’m building and what I’m reading."
+>
+  <div class="now">
+    <div class="intro">
+      <h1 class="title">Now</h1>
+      <p>
+        What I’m up to this month, from Bogotá, Colombia.
+        <br />
+        Updated <time datetime={now.data.updated.toISOString().slice(0, 10)}>{updated}</time>.
+      </p>
+    </div>
+    <Content />
+    <h2>on repeat</h2>
+    <Playlist height={152} />
+    <p class="mono idea">
+      an idea borrowed from <a href="https://nownownow.com/about">nownownow.com</a>
+    </p>
+  </div>
+</Base>
+
+<style>
+  .now {
+    max-width: 560px;
+    margin-inline: auto;
+  }
+  .intro {
+    display: grid;
+    gap: 14px;
+    padding-bottom: 32px;
+    text-align: center;
+  }
+  .now :global(p) {
+    margin: 0;
+    font-size: 17px;
+  }
+  .now .intro p {
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .now :global(h2) {
+    margin: 26px 0 0;
+    padding: 26px 0 6px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font: 12px/1.55 var(--mono);
+  }
+  .now :global(a) {
+    text-underline-offset: 4px;
+  }
+  .now .idea {
+    margin-top: 32px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+  }
+  @media (hover: hover) {
+    .now :global(p a:hover) {
+      color: var(--accent);
+    }
+  }
+  @media (min-width: 960px) {
+    .now {
+      padding-top: 48px;
+    }
+    .intro {
+      padding-bottom: 30px;
+    }
+  }
+</style>

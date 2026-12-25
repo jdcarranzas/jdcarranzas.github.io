@@ -13,6 +13,8 @@ const background = (page: Page) =>
 const theme = (page: Page) => page.getByRole('switch', { name: 'Dark mode' });
 
 test('one theme for the whole site, also in tabs that are already open', async ({ context }) => {
+  // It opens every page of the site, twice: its time grows with them.
+  test.setTimeout(30_000);
   const pages = await Promise.all(
     routes.map(async (route) => {
       const page = await context.newPage();

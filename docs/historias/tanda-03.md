@@ -1,6 +1,7 @@
 # Tanda 03 · Pestañas, Home vivo y lanzamiento
 
-**Estado:** definida (2026-12-24). Se ejecuta al cerrar la tanda 02, salvo WEB-14, que se adelantó.
+**Estado:** en curso (2026-12-24). WEB-14 se adelantó. WEB-11, WEB-13 y WEB-12 van en una sola rama y un solo PR, por pedido de Juan. Faltan WEB-15 y
+WEB-16.
 
 **Objetivo de la tanda:** al cerrarla, el sitio está completo, los buscadores lo encuentran y Juan lo puede compartir.
 
@@ -21,25 +22,40 @@ detrás de la tesis.
 **Criterios de aceptación**
 
 *Beta-binomial*
-- [ ] Cuatro sliders comunes: creencia (5 a 95 %, de 5 en 5), seguridad (2 a 60), visitas (0 a 100) y registros (0 hasta las visitas).
-- [ ] Bajar las visitas arrastra los registros: nunca hay más registros que visitas, tampoco a mitad del arrastre.
-- [ ] Las curvas siguen la posición exacta; los textos usan el valor válido.
-- [ ] Un test compara con la fórmula exacta. Con los valores iniciales (20 %, 10, 20 visitas, 9 registros): media 37 %, intervalo del 95 % de
+- [x] Cuatro sliders comunes: creencia (5 a 95 %, de 5 en 5), seguridad (2 a 60), visitas (0 a 100) y registros (0 hasta las visitas).
+- [x] Bajar las visitas arrastra los registros: nunca hay más registros que visitas, tampoco a mitad del arrastre.
+- [x] Las curvas siguen la posición exacta; los textos usan el valor válido.
+- [x] Un test compara con la fórmula exacta. Con los valores iniciales (20 %, 10, 20 visitas, 9 registros): media 37 %, intervalo del 95 % de
       21 a 54 %, y la creencia pesa 33 %.
-- [ ] Con 0 visitas no hay división por cero y el texto lo explica.
-- [ ] La gráfica tiene un texto alternativo que cambia con los valores.
+- [x] Con 0 visitas no hay división por cero y el texto lo explica.
+- [x] La gráfica tiene un texto alternativo que cambia con los valores.
 
 *Lo demás*
-- [ ] Semanas hasta estabilizarse (10, 4 y 7), marcadas como aproximadas.
-- [ ] 100 intervalos. Los que contienen el valor, según la tabla 1 del paper: 35, 92 y 94 en el corto plazo; 90, 98 y 98 en el largo, con 30, 100
+- [x] Semanas hasta estabilizarse (10, 4 y 7), marcadas como aproximadas.
+- [x] 100 intervalos. Los que contienen el valor, según la tabla 1 del paper: 35, 92 y 94 en el corto plazo; 90, 98 y 98 en el largo, con 30, 100
       y 300 semanas. Dice que la posición y el largo de cada línea son ilustrativos.
-- [ ] Enlaza el DOI, arXiv y la ficha de la tesis.
+- [x] Enlaza el DOI, arXiv y la ficha de la tesis.
 
 *Móvil*
-- [ ] La curva y el resultado quedan visibles mientras se mueve cualquiera de los cuatro sliders.
-- [ ] Los 100 intervalos caben a 360 px y se distinguen los que fallan, también sin depender del color.
+- [x] La curva y el resultado quedan visibles mientras se mueve cualquiera de los cuatro sliders.
+- [x] Los 100 intervalos caben a 360 px y se distinguen los que fallan, también sin depender del color.
 
 **Fuera de alcance:** Poisson-gamma. **Depende de:** WEB-05.
+
+**Notas (2026-12-24)**
+
+- **Lienzo:** versión `1798091361-7def`; al empezar se comprobó que era la vigente. Semanas y conteos coinciden con los de la ficha de la tesis y se
+  leen de su archivo.
+- **Cálculo exacto** (`lib/beta.ts`): beta incompleta por fracción continua y cuantiles por bisección. Se prueba contra la suma binomial y contra las
+  fórmulas cerradas.
+- **Textos que cambian frente a la rejilla del tablero:** los valores iniciales, no. De 4,655 combinaciones revisadas, 736 cambian algún extremo del
+  intervalo; 674 en un punto y 62 en más. Lo peor, con seguridad de 2 y sin visitas: creencia de 5 %, "0% and 61%" pasa a **"0% and 48%"**;
+  de 95 %, "39% and 100%" pasa a **"52% and 100%"**.
+- **Textos y arrastre:** el intervalo del texto sale de los valores válidos; en el tablero, de la posición exacta.
+- **Los 100 intervalos:** los que fallan llevan un triángulo debajo, con su leyenda, "it misses the truth", que es un texto nuevo. En el teléfono van
+  en dos filas de 50. Con 30 semanas, algunos fallidos del tablero eran tan largos que cruzaban el valor verdadero; ahora ninguno lo toca.
+- **Una pantalla:** a 360 × 704 se ven a la vez la curva, el texto, los pesos, los botones y los cuatro sliders. En angosto no se ven los rótulos
+  "before looking" y "what happened"; un lector de pantalla sí los oye.
 
 ---
 
@@ -50,8 +66,8 @@ detrás de la tesis.
 **Ruta:** `/how-i-work-with-ai` · **Tablero:** `HowIWork`
 
 **Criterios de aceptación**
-- [ ] El infinito en 3D, con sus trazos copiados del tablero. No se recalculan ni se usa WebGL.
-- [ ] Un test comprueba dónde se detiene cada caso:
+- [x] El infinito en 3D, con sus trazos copiados del tablero. No se recalculan ni se usa WebGL.
+- [x] Un test comprueba dónde se detiene cada caso:
 
       | Caso | Se detiene en |
       |---|---|
@@ -61,18 +77,29 @@ detrás de la tesis.
       | Una mejora que no lo era | me |
       | Un buen parche | se fusiona |
 
-- [ ] *Play* y *pause*. Se puede tocar cualquier estación: si el cambio no llegó a ella, el texto explica por qué.
-- [ ] Cada estación dice qué hace y qué se le escapa.
-- [ ] Al cambiar de texto no salta el resto de la página, y los textos ocultos no los lee un lector de pantalla.
-- [ ] "Still on paper" se mantiene separado de lo que ya existe.
-- [ ] Las seis prácticas enlazan a la ficha que las demuestra.
+- [x] *Play* y *pause*. Se puede tocar cualquier estación: si el cambio no llegó a ella, el texto explica por qué.
+- [x] Cada estación dice qué hace y qué se le escapa.
+- [x] Al cambiar de texto no salta el resto de la página, y los textos ocultos no los lee un lector de pantalla.
+- [x] "Still on paper" se mantiene separado de lo que ya existe.
+- [x] Las seis prácticas enlazan a la ficha que las demuestra.
 
 *Móvil*
-- [ ] El infinito (900 px en el lienzo) se vuelve una línea vertical de seis estaciones, con el mismo recorrido, los mismos cinco casos y el
+- [x] El infinito (900 px en el lienzo) se vuelve una línea vertical de seis estaciones, con el mismo recorrido, los mismos cinco casos y el
       regreso cuando un cambio se rechaza.
-- [ ] El texto de la estación se abre junto a ella, no al final.
+- [x] El texto de la estación se abre junto a ella, no al final.
 
 **Depende de:** WEB-10, por los enlaces a las fichas.
+
+**Notas (2026-12-24)**
+
+- **Lienzo:** versión `1798091361-7def`. Los trazos, las medidas y los textos se extrajeron de `HowIWork` con un script, que comprobó que cada
+  trazo del dibujo es idéntico (`src/drawings/loop.svg`, `src/data/loop.json`, `src/data/how-i-work.json`).
+- **Teléfono:** los botones, la línea y el texto se ven a la vez a 360 × 704. Por eso el texto se abre justo debajo de la línea, en un espacio
+  reservado, y no entre dos estaciones: ahí movería la línea bajo el dedo. En reposo, ese espacio queda en parte vacío.
+- **Estilo de WEB-06b:** tramo recorrido en acento, × donde se detiene, y en punteado lo que no alcanzó. El regreso al builder va al lado. Del
+  mapa se reutiliza el aspecto, no el componente: aquel cambia de recorrido y este avanza por uno solo.
+- **Cifras:** los aciertos de cada evaluador salen de los datos de Siembra Futuro, y los "32" errores registrados viven ahora en ese archivo.
+- **Movimiento reducido:** cada caso aparece ya en su final y no hay *play*.
 
 ---
 
@@ -85,23 +112,37 @@ detrás de la tesis.
 **Criterios de aceptación**
 
 *Now*
-- [ ] El contenido vive en un solo archivo Markdown, con su fecha. Actualizarlo cada mes no exige tocar una plantilla.
-- [ ] La fecha visible sale de ese archivo, no del build.
+- [x] El contenido vive en un solo archivo Markdown, con su fecha. Actualizarlo cada mes no exige tocar una plantilla.
+- [x] La fecha visible sale de ese archivo, no del build.
 
 *About*
-- [ ] Historia, datos, contacto y enlace al timeline. CV y LinkedIn aparecen solo si existen.
-- [ ] Grafo de 8 gustos, 6 proyectos y 23 enlaces. Al elegir un nodo se resaltan sus vecinos y aparece su texto con enlaces a las fichas.
-- [ ] El grafo se recorre con teclado y tiene una versión en lista para lectores de pantalla y sin JavaScript.
+- [x] Historia, datos, contacto y enlace al timeline. CV y LinkedIn aparecen solo si existen.
+- [x] Grafo de 8 gustos, 6 proyectos y 23 enlaces. Al elegir un nodo se resaltan sus vecinos y aparece su texto con enlaces a las fichas.
+- [x] El grafo se recorre con teclado y tiene una versión en lista para lectores de pantalla y sin JavaScript.
 
 *Spotify, en las dos*
-- [ ] Hasta pulsar el botón hay 0 peticiones a Spotify, y una prueba lo comprueba. Al pulsarlo se abre el reproductor; al cerrarlo se quita.
+- [x] Hasta pulsar el botón hay 0 peticiones a Spotify, y una prueba lo comprueba. Al pulsarlo se abre el reproductor; al cerrarlo se quita.
 
 *Móvil*
-- [ ] El grafo (680 px en el lienzo, con hover) responde al toque y cabe a 360 px con nodos de 44 px. Si no se lee, se usa la lista: elegir un gusto
+- [x] El grafo (680 px en el lienzo, con hover) responde al toque y cabe a 360 px con nodos de 44 px. Si no se lee, se usa la lista: elegir un gusto
       muestra sus proyectos.
-- [ ] El correo y los enlaces se tocan sin acercar la pantalla.
+- [x] El correo y los enlaces se tocan sin acercar la pantalla.
 
 **Depende de:** WEB-10, por los enlaces a las fichas.
+
+**Notas (2026-12-24)**
+
+- **Lienzo:** versión `1798091361-7def`. Los 8 gustos, 6 proyectos, 23 enlaces y las posiciones se extrajeron del tablero con un script y viven en
+  `src/data/likes.json`.
+- **Now:** todo el texto está en `content/now.md`. Para actualizarlo se cambian ese archivo y su `updated`; sin fecha válida, el build falla.
+- **Grafo en el teléfono:** se lee, así que no se usó la lista. Va en dos columnas con nodos de 44 px. A 360 × 704 se ven a la vez el grafo, el texto
+  y los enlaces. En el computador es el dibujo del tablero.
+- **Spotify:** el espacio del reproductor está reservado desde el principio, para que abrirlo no mueva la página; por eso la tarjeta es más alta que
+  en el tablero.
+- **Contacto:** el CV sigue oculto (`cv: null`). LinkedIn aparece porque su dirección ya está en `lib/profile.ts`.
+- **Timeline:** el enlace lleva a `/#timeline`; en el tablero, al comienzo del Home.
+- **Fuente precargada en todo el sitio** (`Base.astro`): Lighthouse midió 0.87 en `/now`, porque Inter llegaba después del primer pintado y movía los
+  párrafos (0.253 de desplazamiento). Con la precarga da 1.
 
 ---
 

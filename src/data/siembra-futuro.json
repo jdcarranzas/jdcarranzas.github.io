@@ -5,6 +5,7 @@
     "notes": "Taken from the canvas of 2026-12-24, version 1798091361-7def. The judge and the person graded on 12 and 13 December 2026. Pipeline and durations: runs of the repo up to 813d097. In map: box is left, top, width and height on the 664 x 404 px drawing, and cell is the row and side on phones."
   },
   "release": "v1.0.0",
+  "loggedMistakes": 32,
   "tests": {
     "unit": 243,
     "integration": 35,

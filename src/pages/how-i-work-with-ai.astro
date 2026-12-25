@@ -1,0 +1,265 @@
+---
+import Flow from '../components/Flow.astro';
+import { loggedMistakes } from '../data/siembra-futuro.json';
+import Base from '../layouts/Base.astro';
+import { patches, tally } from '../lib/evals';
+
+const falseAlarms = (count: number) =>
+  count ? ` · ${count} false ${count === 1 ? 'alarm' : 'alarms'}` : '';
+const graders = (
+  [
+    ['judge', 'LLM judge'],
+    ['script', 'script'],
+    ['person', 'person, blind'],
+  ] as const
+).map(([key, name]) => ({ name, ...tally(key) }));
+
+const habits = [
+  {
+    title: 'Context lives in the repo',
+    text: 'Every repo has a CLAUDE.md that imports one shared standard. An agent starts with the rules, not with my memory of them.',
+    slug: 'journey-analytics',
+    project: 'Journey Analytics',
+  },
+  {
+    title: 'Specs before code',
+    text: 'I rebuilt a whole analytics engine from a written, generic spec. The agent never saw the original.',
+    slug: 'journey-analytics',
+    project: 'Journey Analytics',
+  },
+  {
+    title: 'One story, one pull request',
+    text: 'Small batches with their acceptance checks. The agent finishes one, proposes the next and waits.',
+    slug: 'keycloak-e2e',
+    project: 'Keycloak, end to end',
+  },
+  {
+    title: 'Decisions leave a trail',
+    text: 'What we chose, what we turned down and what it costs, in a short record beside the code.',
+    slug: 'siembra-futuro',
+    project: 'Siembra Futuro',
+  },
+  {
+    title: 'Measure before trusting',
+    text: 'Golden sets, planted effects and rules broken on purpose. A green check counts once I’ve seen it go red.',
+    slug: 'ai-news-agent',
+    project: 'AI News Agent',
+  },
+  {
+    title: 'Keep a log of AI mistakes',
+    text: `${loggedMistakes} real ones in a single project, each with its evidence and its fix. The worst broke the project’s central rule.`,
+    slug: 'siembra-futuro',
+    project: 'Siembra Futuro',
+  },
+];
+---
+
+<Base
+  title="How I work with AI · Juan David Carranza-Sánchez"
+  description="AI writes most of my code. It doesn’t get to approve it: send a change through my checks and see where it stops."
+>
+  <h1 class="title">AI writes most of my code. It doesn’t get to approve it.</h1>
+  <p class="lead">
+    Agents are fast and sure of themselves, including when they’re wrong. So every change passes
+    through checks that fail in different ways, and the last word is mine.
+  </p>
+  <Flow />
+
+  <section class="pair">
+    <div class="text">
+      <h2 class="heading">No single check is enough</h2>
+      <p>
+        In Siembra Futuro we hid six defects among {patches.length} patches written by AI. A script,
+        an LLM judge and a person looked for them, each on their own.
+      </p>
+      <p>
+        The judge won this round, and I still don’t let it approve anything: on{' '}
+        {patches.filter(({ person }) => person !== null).length} cases it agreed with the person no
+        more than chance would. A small test like this can’t tell which of the two to trust.
+      </p>
+    </div>
+    <div class="graders">
+      {graders.map(({ name, caught, planted, falseAlarms: alarms }) => (
+        <div>
+          <div class="mono count">
+            <span>{name}</span>
+            <span>
+              {caught} of {planted}
+              {falseAlarms(alarms)}
+            </span>
+          </div>
+          <div class="cells" role="img" aria-label={`${name} caught ${caught} of ${planted}`}>
+            {Array.from({ length: planted }, (_, i) => (
+              <i class:list={{ caught: i < caught }} />
+            ))}
+          </div>
+        </div>
+      ))}
+      <p class="mono note">
+        filled: planted defect caught · December 2026 ·{' '}
+        <a href="/projects/siembra-futuro/">see every patch</a>
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="heading">Six habits, and where to check them</h2>
+    <div class="habits">
+      {habits.map(({ title, text, slug, project }) => (
+        <div>
+          <h3 class="serif">{title}</h3>
+          <p>{text}</p>
+          <a class="mono" href={`/projects/${slug}/`}>
+            see {project} →
+          </a>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="text">
+      <h2 class="heading">What I don’t hand over</h2>
+      <p>
+        Which problem is worth solving. Which trade-off we accept. When something is ready to
+        publish, and what we say about it. An agent can argue each of these with me, and it often
+        should.
+      </p>
+    </div>
+    <div>
+      <h2 class="heading">Still on paper</h2>
+      <div class="paper">
+        <p>An agent that writes failure tests from the spec, without seeing the code.</p>
+        <p>Two agents that debate an approach before I choose, with a limit on the rounds.</p>
+        <p>
+          A reviewer scored against those {loggedMistakes} logged mistakes: how many would it have
+          caught?
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lead {
+    max-width: 660px;
+    margin: 20px 0 0;
+    color: var(--muted);
+    font-size: 17px;
+  }
+  section {
+    margin-top: 72px;
+  }
+  p {
+    margin: 0;
+  }
+  .pair {
+    display: grid;
+    gap: 32px;
+  }
+  .text {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    font-size: 17px;
+  }
+  .text p {
+    max-width: 520px;
+  }
+  .graders {
+    display: grid;
+    align-content: start;
+    gap: 22px;
+  }
+  .count {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .count :last-child,
+  .note {
+    color: var(--muted);
+  }
+  .note {
+    font-size: 11px;
+  }
+  .cells {
+    display: flex;
+    gap: 6px;
+  }
+  .cells i {
+    flex: 1;
+    box-sizing: border-box;
+    height: 34px;
+    border: 1px solid var(--muted);
+  }
+  .cells .caught {
+    background: var(--ink);
+  }
+  .habits {
+    display: grid;
+    gap: 32px;
+    margin-top: 32px;
+  }
+  .habits div {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 8px;
+    padding-top: 16px;
+    border-top: 2px solid var(--ink);
+  }
+  h3 {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.15;
+  }
+  .habits p {
+    color: var(--muted);
+  }
+  a {
+    text-underline-offset: 4px;
+  }
+  .habits a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 12px;
+  }
+  .paper {
+    margin-top: 16px;
+  }
+  .paper p + p {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  @media (hover: hover) {
+    a:hover {
+      color: var(--accent);
+    }
+  }
+  @media (min-width: 760px) {
+    h1 {
+      max-width: 900px;
+    }
+    .habits {
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 40px 32px;
+    }
+    .habits p {
+      font-size: 15px;
+    }
+  }
+  @media (min-width: 960px) {
+    section {
+      margin-top: 112px;
+    }
+    .pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 48px;
+    }
+  }
+</style>

@@ -1,0 +1,343 @@
+---
+import data from '../data/likes.json';
+
+// What I like on the left, the projects where it shows up on the right. Phones: two columns, with the same lines between them.
+const ROW = 44;
+const height = ROW * data.likes.length;
+const START = 'graphs';
+
+const likes = data.likes.map((like, i) => ({ ...like, y: ROW * (i + 0.5) }));
+const projects = data.projects.map((project, i) => ({
+  ...project,
+  y: (height / data.projects.length) * (i + 0.5),
+  likes: likes.filter((like) => like.projects.includes(project.slug)),
+}));
+const projectOf = (slug: string) => projects.find((project) => project.slug === slug)!;
+const links = likes.flatMap((like) => like.projects.map((slug) => ({ like, to: projectOf(slug) })));
+
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const nodes = [
+  ...likes.map((like) => ({
+    id: like.name,
+    summary: `shows up in ${count(like.projects.length, 'project', 'projects')}`,
+    title: like.name[0]!.toUpperCase() + like.name.slice(1),
+    text: like.text,
+    links: like.projects.map(projectOf),
+  })),
+  ...projects.map((project) => ({
+    id: project.name,
+    summary: `${count(project.likes.length, 'thing', 'things')} I like in one project`,
+    title: project.name,
+    text: project.text,
+    links: [project],
+  })),
+];
+const button = (id: string) => ({
+  type: 'button' as const,
+  class: 'mono node',
+  'data-node': id,
+  'aria-pressed': String(id === START) as 'true' | 'false',
+});
+const at = ([x, y]: number[]) => `--x:${x}px;--y:${y}px`;
+---
+
+<div class="likes" id="likes">
+  <div class="graph">
+    <svg class="wide" viewBox="0 0 680 430" aria-hidden="true">
+      {links.map(({ like, to }) => (
+        <path
+          data-link={`${like.name}|${to.name}`}
+          d={`M${like.at}C${like.pull} ${to.pull} ${to.at}`}
+        />
+      ))}
+    </svg>
+    <ul>
+      {likes.map(({ name, at: place }) => (
+        <li>
+          <button {...button(name)} style={at(place)}>
+            <span>{name}</span>
+            <i />
+          </button>
+        </li>
+      ))}
+    </ul>
+    <svg class="narrow" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden="true">
+      {links.map(({ like, to }) => (
+        <path
+          data-link={`${like.name}|${to.name}`}
+          d={`M0 ${like.y}C50 ${like.y} 50 ${to.y} 100 ${to.y}`}
+        />
+      ))}
+    </svg>
+    <ul>
+      {projects.map(({ name, at: place }) => (
+        <li>
+          <button {...button(name)} style={at(place)}>
+            <i />
+            <span>{name}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <ul class="as-list" aria-label="The same graph, as a list">
+    {likes.map((like) => (
+      <li>
+        {like.name}: {like.projects.map((slug) => projectOf(slug).name).join(', ')}
+      </li>
+    ))}
+  </ul>
+  <div class="details" role="status">
+    {nodes.map(({ id, summary, title, text, links }) => (
+      <article data-detail={id} class:list={{ on: id === START }}>
+        <span class="mono">{summary}</span>
+        <h3 class="serif">{title}</h3>
+        <p>{text}</p>
+        <div>
+          {links.map(({ slug, name }) => (
+            <a class="mono" href={`/projects/${slug}/`}>
+              {name} →
+            </a>
+          ))}
+        </div>
+      </article>
+    ))}
+  </div>
+</div>
+
+<script>
+  const graph = document.getElementById('likes')!;
+  const nodes = [...graph.querySelectorAll<HTMLElement>('[data-node]')];
+  const links = [...graph.querySelectorAll<SVGElement>('[data-link]')].map((line) => ({
+    line,
+    ends: line.dataset['link']!.split('|'),
+  }));
+  const details = [...graph.querySelectorAll<HTMLElement>('[data-detail]')];
+
+  function choose(id: string) {
+    const near = new Set(links.flatMap(({ ends }) => (ends.includes(id) ? ends : [])));
+    for (const { line, ends } of links) line.classList.toggle('on', ends.includes(id));
+    for (const node of nodes) {
+      node.ariaPressed = String(node.dataset['node'] === id);
+      node.classList.toggle('near', near.has(node.dataset['node']!));
+    }
+    for (const detail of details) detail.classList.toggle('on', detail.dataset['detail'] === id);
+  }
+  for (const node of nodes) {
+    node.addEventListener('click', () => choose(node.dataset['node']!));
+    node.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') choose(node.dataset['node']!);
+    });
+  }
+  choose(nodes.find((node) => node.ariaPressed === 'true')!.dataset['node']!);
+</script>
+
+<style>
+  .likes {
+    container-type: inline-size;
+    margin-top: 24px;
+  }
+  ul {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .graph {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .node {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+  ul:first-of-type li {
+    display: flex;
+    justify-content: flex-end;
+  }
+  ul:first-of-type .node {
+    text-align: right;
+  }
+  .node span {
+    max-width: 92px;
+  }
+  .node i {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .node.near {
+    color: var(--ink);
+  }
+  .node[aria-pressed='true'] {
+    color: var(--accent);
+  }
+  svg {
+    overflow: visible;
+  }
+  .narrow {
+    width: calc(100% + 12px);
+    height: 100%;
+    margin-inline: -6px;
+  }
+  .wide {
+    display: none;
+  }
+  path {
+    fill: none;
+    stroke: var(--muted);
+    opacity: 0.4;
+    vector-effect: non-scaling-stroke;
+    transition: opacity 0.25s ease;
+  }
+  path.on {
+    stroke: var(--accent);
+    stroke-width: 2;
+    opacity: 1;
+  }
+
+  .as-list {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  /* All the texts share one place, so that choosing never moves the page. */
+  .details {
+    display: grid;
+    margin-top: 12px;
+  }
+  article {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  article.on {
+    visibility: visible;
+  }
+  article > span {
+    color: var(--accent);
+    font-size: 12px;
+  }
+  h3 {
+    margin: 2px 0 6px;
+    font-size: 26px;
+    line-height: 1.1;
+  }
+  p {
+    margin: 0;
+    line-height: 1.45;
+  }
+  article div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    margin-top: 4px;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 12px;
+    text-underline-offset: 4px;
+  }
+
+  @container (min-width: 680px) {
+    .graph {
+      display: block;
+      position: relative;
+      width: 680px;
+      height: 430px;
+    }
+    .graph ul {
+      display: contents;
+    }
+    .narrow {
+      display: none;
+    }
+    .wide {
+      display: block;
+      position: absolute;
+    }
+    .node {
+      position: absolute;
+      top: calc(var(--y) - 16px);
+      left: calc(var(--x) - 6px);
+      gap: 10px;
+      min-height: 32px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    ul:first-of-type .node {
+      right: calc(100% - var(--x) - 6px);
+      left: auto;
+    }
+    .node span {
+      max-width: none;
+    }
+  }
+  @container (min-width: 1020px) {
+    .graph {
+      float: left;
+    }
+    .details {
+      align-content: center;
+      min-height: 430px;
+      margin: 0 0 0 720px;
+    }
+    h3 {
+      margin: 12px 0;
+      font-size: 34px;
+    }
+    p {
+      font-size: 17px;
+      line-height: 1.55;
+    }
+    article div {
+      margin-top: 8px;
+    }
+  }
+  @media (hover: hover) {
+    a:hover {
+      color: var(--accent);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .node,
+    path {
+      transition: none;
+    }
+  }
+  /* Every text, one after the other: that is the list. */
+  @media (scripting: none) {
+    .graph,
+    .as-list {
+      display: none;
+    }
+    .details {
+      gap: 28px;
+      margin-left: 0;
+    }
+    article {
+      grid-area: auto;
+      visibility: visible;
+    }
+  }
+</style>

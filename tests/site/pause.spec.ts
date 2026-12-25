@@ -9,10 +9,11 @@ for (const { name, route, button, starts = false } of [
   { name: 'the graders', route: 'siembra-futuro', button: '#grade', starts: true },
   { name: 'the check', route: 'journey-analytics', button: '#check', starts: true },
   { name: 'the network', route: 'journey-analytics', button: '#network-play' },
+  { name: 'the change', route: '/how-i-work-with-ai/', button: '#flow-play' },
 ])
   test(`${name} pauses with a press of 400 ms`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto(`/projects/${route}/`);
+    await page.goto(route.startsWith('/') ? route : `/projects/${route}/`);
     await page.evaluate(() => document.fonts.ready);
     const play = page.locator(button);
     await toTop(play);

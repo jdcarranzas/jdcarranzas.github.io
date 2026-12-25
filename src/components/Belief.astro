@@ -1,0 +1,364 @@
+---
+import { RANGES, START, draw, labels, words, type Belief } from '../lib/belief';
+import Controls from './Controls.astro';
+import Slider from './Slider.astro';
+
+// Drawn here too: without JavaScript, the example of the first values can be read.
+const now = words(START);
+const groups: { title: string; sliders: { key: keyof Belief; name: string }[] }[] = [
+  {
+    title: 'before looking',
+    sliders: [
+      { key: 'guess', name: 'your guess' },
+      { key: 'sure', name: 'how sure you are' },
+    ],
+  },
+  {
+    title: 'what happened',
+    sliders: [
+      { key: 'visitors', name: 'visitors' },
+      { key: 'signUps', name: 'sign-ups' },
+    ],
+  },
+];
+---
+
+<section class="tile">
+  <div class="belief" id="belief">
+    <h2 class="serif">You redesigned a page. How many visitors will sign up?</h2>
+    <div class="buttons">
+      <Controls>
+        <button type="button" class="mono act" data-visitor="signs up">
+          +1 signs up
+        </button>
+        <button type="button" class="mono" data-visitor="leaves">
+          +1 leaves
+        </button>
+        <button type="button" class="mono" id="belief-reset">
+          reset
+        </button>
+      </Controls>
+    </div>
+    <div class="sliders">
+      {groups.map(({ title, sliders }) => (
+        <div role="group" aria-label={title}>
+          <span class="mono group">{title}</span>
+          {sliders.map(({ key, name }) => (
+            <div class="field">
+              <Slider
+                id={`belief-${key}`}
+                label={name}
+                {...RANGES[key]}
+                value={START[key]}
+                text={labels[key](START[key])}
+              />
+              <span class="mono" data-value={key} aria-hidden="true">
+                {labels[key](START[key])}
+              </span>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+    <div class="chart">
+      <div id="belief-curves" role="img" aria-label={now.alt} set:html={draw(START)} />
+      <div class="mono axis" aria-hidden="true">
+        {[0, 25, 50, 75, 100].map((tick) => (
+          <span>{tick}%</span>
+        ))}
+      </div>
+      <div class="mono key">
+        <span class="prior">your guess</span>
+        <span class="data">the data alone</span>
+        <span class="posterior">what to believe now</span>
+      </div>
+    </div>
+    <p class="serif story" id="belief-story">
+      {now.story}
+    </p>
+    <div class="weights">
+      <div class="bar" aria-hidden="true">
+        <i
+          id="belief-weight"
+          style={`width:${(START.sure / (START.sure + START.visitors)) * 100}%`}
+        ></i>
+      </div>
+      <div class="mono">
+        <span id="belief-guess-weighs">{now.guess}</span>
+        <span id="belief-data-weigh">{now.data}</span>
+      </div>
+    </div>
+  </div>
+</section>
+<p class="mono note">made-up example · beta-binomial model, computed exactly in your browser</p>
+
+<script>
+  import { START, draw, labels, result, valid, words, type Belief } from '../lib/belief';
+  import { Slider } from '../lib/slider';
+  import { write } from '../lib/toys';
+
+  const get = (id: string) => document.getElementById(id)!;
+  const keys = Object.keys(START) as (keyof Belief)[];
+  const input = (key: keyof Belief) => get(`belief-${key}`) as HTMLInputElement;
+  const values = keys.map((key) => document.querySelector(`#belief [data-value="${key}"]`)!);
+
+  /** The curves use the exact position of each slider; the words, the nearest valid values. */
+  function render() {
+    const at = Object.fromEntries(
+      keys.map((key) => [key, sliders[key].value]),
+    ) as unknown as Belief;
+    get('belief-curves').innerHTML = draw(at);
+    get('belief-weight').style.width = `${result(at).weight * 100}%`;
+    const near = valid(at);
+    const now = words(near);
+    get('belief-curves').ariaLabel = now.alt;
+    write(get('belief-story'), now.story);
+    write(get('belief-guess-weighs'), now.guess);
+    write(get('belief-data-weigh'), now.data);
+    keys.forEach((key, i) => write(values[i]!, labels[key](near[key])));
+  }
+  /** There are never more sign-ups than visitors, not even halfway through a drag. */
+  function limit() {
+    const { visitors, signUps } = sliders;
+    input('signUps').max = String(visitors.value);
+    signUps.place(Math.min(signUps.value, visitors.value));
+    render();
+  }
+  const make = (key: keyof Belief, move: () => void) => new Slider(input(key), labels[key], move);
+  const sliders = {
+    guess: make('guess', render),
+    sure: make('sure', render),
+    visitors: make('visitors', limit),
+    signUps: make('signUps', limit),
+  };
+  // The visitors can leave the sign-ups between two values: they settle together.
+  for (const release of ['change', 'pointerup', 'touchend'])
+    input('visitors').addEventListener(release, () => {
+      const { visitors, signUps } = sliders;
+      signUps.glide(Math.min(Math.round(signUps.value), visitors.target));
+    });
+
+  function go(to: Belief) {
+    for (const key of keys) sliders[key].glide(to[key]);
+  }
+  for (const button of document.querySelectorAll<HTMLElement>('#belief [data-visitor]'))
+    button.addEventListener('click', () => {
+      const { guess, sure, visitors, signUps } = sliders;
+      if (visitors.target >= 100) return;
+      go({
+        guess: guess.target,
+        sure: sure.target,
+        visitors: visitors.target + 1,
+        signUps: signUps.target + Number(button.dataset['visitor'] === 'signs up'),
+      });
+    });
+  get('belief-reset').addEventListener('click', () => go(START));
+  limit();
+</script>
+
+<style>
+  section {
+    margin-top: 32px;
+    container-type: inline-size;
+  }
+  h2 {
+    margin: 0 0 8px;
+    font-size: 26px;
+    line-height: 1.15;
+  }
+  .note {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  /* Phones: the curves and the words first and the sliders under them, all on one screen. */
+  .belief {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .buttons,
+  .sliders {
+    order: 1;
+  }
+  .group {
+    display: none;
+  }
+  .field {
+    display: grid;
+  }
+  .field > :global(*) {
+    grid-area: 1 / 1;
+  }
+  .field :global(label) {
+    flex-basis: 100%;
+    margin-bottom: -7px;
+    color: var(--ink);
+    font: 14px/19px var(--sans);
+  }
+  .field > [data-value] {
+    justify-self: end;
+    font-size: 14px;
+    line-height: 19px;
+  }
+
+  #belief-curves {
+    height: 130px;
+    border-bottom: 1px solid var(--ink);
+  }
+  #belief-curves :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #belief-curves :global(rect) {
+    fill: var(--accent);
+    opacity: 0.12;
+  }
+  #belief-curves :global(path) {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  #belief-curves :global(.prior) {
+    stroke: var(--muted);
+    stroke-width: 2;
+    stroke-dasharray: 5 5;
+  }
+  #belief-curves :global(.posterior) {
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+  .axis,
+  .weights .mono {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 16px;
+  }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    font-size: 11px;
+    line-height: 16px;
+  }
+  .key span::before {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    margin-right: 6px;
+    border-top: 2px solid var(--ink);
+    vertical-align: middle;
+  }
+  .key .prior::before {
+    border-top: 2px dashed var(--muted);
+  }
+  .key .posterior {
+    color: var(--accent);
+  }
+  .key .posterior::before {
+    border-top: 3px solid var(--accent);
+  }
+  .story {
+    min-height: 5lh;
+    margin: 0;
+    font-size: 17px;
+    line-height: 21px;
+  }
+  .bar {
+    display: flex;
+    height: 8px;
+    background: var(--accent);
+  }
+  .bar i {
+    background: var(--muted);
+  }
+
+  @media (min-width: 760px) {
+    section {
+      margin-top: 48px;
+      padding: 32px;
+    }
+  }
+  @container (min-width: 700px) {
+    .belief {
+      grid-template:
+        'title title' auto 'sliders chart' auto 'story story' auto 'weights weights' auto /
+        minmax(0, 300px) minmax(0, 1fr);
+      gap: 24px 48px;
+    }
+    h2 {
+      grid-area: title;
+      font-size: 28px;
+    }
+    .buttons {
+      grid-area: title;
+      justify-self: end;
+    }
+    .buttons :global(button) {
+      flex: none;
+    }
+    .sliders {
+      display: flex;
+      flex-direction: column;
+      grid-area: sliders;
+      gap: 18px;
+    }
+    .sliders > div {
+      display: grid;
+      gap: 10px;
+    }
+    .sliders > * + * {
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .group {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .chart {
+      grid-area: chart;
+    }
+    #belief-curves {
+      height: 280px;
+    }
+    .axis {
+      padding-top: 6px;
+    }
+    .key {
+      gap: 8px 24px;
+      margin-top: 14px;
+      font-size: 12px;
+    }
+    .story {
+      grid-area: story;
+      max-width: 960px;
+      min-height: 2lh;
+      font-size: 26px;
+      line-height: 1.3;
+    }
+    .weights {
+      grid-area: weights;
+    }
+    .weights .mono {
+      padding-top: 8px;
+      font-size: 12px;
+    }
+    .bar {
+      height: 12px;
+    }
+  }
+  @media (scripting: none) {
+    .sliders {
+      order: 0;
+    }
+    .field {
+      display: flex;
+      justify-content: space-between;
+    }
+  }
+</style>
