@@ -139,8 +139,8 @@ detrás de la tesis.
 - **Now:** todo el texto está en `content/now.md`. Para actualizarlo se cambian ese archivo y su `updated`; sin fecha válida, el build falla.
 - **Grafo en el teléfono:** se lee, así que no se usó la lista. Va en dos columnas con nodos de 44 px. A 360 × 704 se ven a la vez el grafo, el texto
   y los enlaces. En el computador es el dibujo del tablero.
-- **Spotify:** el espacio del reproductor está reservado desde el principio, para que abrirlo no mueva la página; por eso la tarjeta es más alta que
-  en el tablero.
+- **Spotify:** antes de cargar, la caja mide lo que ocupan su texto y sus botones. El reproductor se abre debajo de ellos, así que solo se mueve lo que
+  está después (Juan, 2026-12-25; antes su espacio estaba reservado).
 - **Contacto:** el CV sigue oculto (`cv: null`). LinkedIn aparece porque su dirección ya está en `lib/profile.ts`.
 - **Timeline:** el enlace lleva a `/#timeline`; en el tablero, al comienzo del Home.
 - **Fuente precargada en todo el sitio** (`Base.astro`): Lighthouse midió 0.87 en `/now`, porque Inter llegaba después del primer pintado y movía los

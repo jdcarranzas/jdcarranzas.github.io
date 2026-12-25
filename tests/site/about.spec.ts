@@ -43,17 +43,32 @@ for (const route of ['/now/', '/about/'])
     await card.getByRole('link').hover();
     await page.waitForLoadState('networkidle');
     expect(asked).toEqual([]);
-    const before = [await card.boundingBox(), await scroll(page)];
+    const button = card.getByRole('button');
+    // offsetTop leaves out the 4 px that a button rises under the pointer.
+    const place = async () => [
+      await scroll(page),
+      (await card.boundingBox())!.y,
+      await button.evaluate((e) => (e as HTMLElement).offsetTop),
+    ];
+    const height = async () => (await card.boundingBox())!.height;
+    // Before, the card is only its text, its buttons and its padding.
+    const small = await height();
+    const actions = (await card.locator('.actions').boundingBox())!;
+    const top = (await card.boundingBox())!.y;
+    expect(small - (actions.y + actions.height - top)).toBeLessThan(24);
+    const before = await place();
 
     await card.getByRole('button', { name: 'Load the player' }).click();
     await expect(card.locator('iframe')).toBeVisible();
     await expect.poll(() => asked.length).toBe(1);
     expect(asked[0]).toMatch(/^https:\/\/open\.spotify\.com\/embed\/playlist\/\w+$/);
-    expect([await card.boundingBox(), await scroll(page)]).toEqual(before);
+    expect(await height()).toBeGreaterThan(small + 150);
+    expect(await place(), 'nothing above the player moves').toEqual(before);
 
     await card.getByRole('button', { name: 'Close' }).click();
     await expect(card.locator('iframe')).toHaveCount(0);
     await expect(card).toContainText('Nothing loads from Spotify');
+    expect(await height()).toBe(small);
     expect(asked).toHaveLength(1);
   });
 
