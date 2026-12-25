@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { touchingLabels } from './labels';
+import { expectStops } from './screen';
 
 const KEYCLOAK = '/projects/keycloak-e2e/';
 const slider = (page: Page) => page.getByRole('slider', { name: 'time since the fault' });
@@ -22,8 +23,7 @@ test('plays only on screen, and stops with pause or reduced motion', async ({ pa
     return (await value(page)) !== before;
   };
   await page.locator('#s06').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
-  expect(await moves(), 'off screen').toBe(false);
+  await expectStops(moves);
   await page.locator('#curves').scrollIntoViewIfNeeded();
   await expect.poll(moves, 'on screen').toBe(true);
   await button(page, 'pause').click();

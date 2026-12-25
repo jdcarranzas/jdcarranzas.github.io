@@ -240,7 +240,7 @@ Va primero la tesis porque su juguete tiene los problemas de canvas ya conocidos
 
 - Juan aprobó §02, §04 y §06 (2026-12-24) y la ficha pasó a `draft: false`.
 - **Fichas en `draft`:** el sitio publicado no las tiene. `just serve drafts` las muestra en local, y `just regression` prueba las dos versiones,
-  así que una ficha pasa todos los gates antes de publicarse.
+  así que una ficha pasa todos los gates antes de publicarse. Desde el 2026-12-25, si no hay borradores se prueba una sola vez.
 - **SVG en vez de canvas.** Los colores salen del CSS: el cambio de modo, el tamaño, la impresión y la vuelta a la pestaña no piden repintar. Las
   etiquetas son texto HTML, no se encogen, y sin JavaScript el juguete se ve ya asentado.
 - **Una ficha nueva** es `src/sheets/<slug>.astro`, con los mosaicos y las secciones, más `src/data/<slug>.json`. La plantilla es

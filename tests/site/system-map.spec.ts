@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectStops } from './screen';
 
 // The wide drawing. The narrow one has its own tests, in line-map.spec.ts.
 
@@ -33,8 +34,7 @@ test('goes through the requests by itself, only on screen, until it is touched',
   };
   await expect.poll(moves, 'on screen').toBe(true);
   await page.locator('#s06').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
-  expect(await moves(), 'off screen').toBe(false);
+  await expectStops(moves);
   await page.locator('#system-map').scrollIntoViewIfNeeded();
   await button(page, 'pause').click();
   await page.locator('#system-map').scrollIntoViewIfNeeded();

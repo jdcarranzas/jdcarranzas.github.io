@@ -1,7 +1,7 @@
 # Tanda 03 · Pestañas, Home vivo y lanzamiento
 
-**Estado:** en curso (2026-12-24). WEB-14 se adelantó. WEB-11, WEB-13 y WEB-12 van en una sola rama y un solo PR, por pedido de Juan. Faltan WEB-15 y
-WEB-16.
+**Estado:** en curso (2026-12-24). WEB-14 se adelantó. WEB-11, WEB-13 y WEB-12 van en una sola rama y un solo PR, por pedido de Juan. WEB-15
+está hecha. Falta WEB-16.
 
 **Objetivo de la tanda:** al cerrarla, el sitio está completo, los buscadores lo encuentran y Juan lo puede compartir.
 
@@ -56,6 +56,7 @@ detrás de la tesis.
   en dos filas de 50. Con 30 semanas, algunos fallidos del tablero eran tan largos que cruzaban el valor verdadero; ahora ninguno lo toca.
 - **Una pantalla:** a 360 × 704 se ven a la vez la curva, el texto, los pesos, los botones y los cuatro sliders. En angosto no se ven los rótulos
   "before looking" y "what happened"; un lector de pantalla sí los oye.
+- **Aprobado por Juan (2026-12-25):** las capturas y el texto "it misses the truth".
 
 ---
 
@@ -100,6 +101,7 @@ detrás de la tesis.
   mapa se reutiliza el aspecto, no el componente: aquel cambia de recorrido y este avanza por uno solo.
 - **Cifras:** los aciertos de cada evaluador salen de los datos de Siembra Futuro, y los "32" errores registrados viven ahora en ese archivo.
 - **Movimiento reducido:** cada caso aparece ya en su final y no hay *play*.
+- **Aprobado por Juan (2026-12-25):** las capturas y la posición del texto, bajo la línea.
 
 ---
 
@@ -137,12 +139,13 @@ detrás de la tesis.
 - **Now:** todo el texto está en `content/now.md`. Para actualizarlo se cambian ese archivo y su `updated`; sin fecha válida, el build falla.
 - **Grafo en el teléfono:** se lee, así que no se usó la lista. Va en dos columnas con nodos de 44 px. A 360 × 704 se ven a la vez el grafo, el texto
   y los enlaces. En el computador es el dibujo del tablero.
-- **Spotify:** el espacio del reproductor está reservado desde el principio, para que abrirlo no mueva la página; por eso la tarjeta es más alta que
-  en el tablero.
+- **Spotify:** antes de cargar, la caja mide lo que ocupan su texto y sus botones. El reproductor se abre debajo de ellos, así que solo se mueve lo que
+  está después (Juan, 2026-12-25; antes su espacio estaba reservado).
 - **Contacto:** el CV sigue oculto (`cv: null`). LinkedIn aparece porque su dirección ya está en `lib/profile.ts`.
 - **Timeline:** el enlace lleva a `/#timeline`; en el tablero, al comienzo del Home.
 - **Fuente precargada en todo el sitio** (`Base.astro`): Lighthouse midió 0.87 en `/now`, porque Inter llegaba después del primer pintado y movía los
   párrafos (0.253 de desplazamiento). Con la precarga da 1.
+- **Aprobado por Juan (2026-12-25):** las capturas.
 
 ---
 
@@ -188,23 +191,39 @@ detrás de la tesis.
 **Ruta:** `/` · **Tablero:** `Main`
 
 **Criterios de aceptación**
-- [ ] De 2015 a diciembre de 2026, con 7 hitos y 11 estudios y cursos, leídos del mismo archivo que la lista de WEB-03.
-- [ ] Si hay un empleo activo, va en el panel principal y el estudio queda en *Studying at the same time*. Un test lo comprueba en 2019, 2020, 2021,
+- [x] De 2015 a diciembre de 2026, con 7 hitos y 11 estudios y cursos, leídos del mismo archivo que la lista de WEB-03.
+- [x] Si hay un empleo activo, va en el panel principal y el estudio queda en *Studying at the same time*. Un test lo comprueba en 2019, 2020, 2021,
       2024 y 2026.
-- [ ] Flechas para avanzar un trimestre, Inicio y Fin. Elegir un hito de la lista lleva a su fecha.
-- [ ] El panel de detalle tiene alto fijo: recorrerlo no mueve la página.
-- [ ] Ocho logos que toman el color del tema, cada uno con el nombre de la institución en texto. El de Banco de la República baja de 180 KB a 20 KB
+- [x] Flechas para avanzar un trimestre, Inicio y Fin. Elegir un hito de la lista lleva a su fecha.
+- [x] El panel de detalle tiene alto fijo: recorrerlo no mueve la página.
+- [x] Ocho logos que toman el color del tema, cada uno con el nombre de la institución en texto. El de Banco de la República baja de 180 KB a 20 KB
       o menos.
-- [ ] Un curso sin fecha de inicio conocida dice cuándo se completó, como en el tablero.
-- [ ] Kinesso empieza en **noviembre de 2020** (Juan, 2026-12-24), no en octubre como dice el tablero (`2020.75`). Se corrige en el hito, en la
+- [x] Un curso sin fecha de inicio conocida dice cuándo se completó, como en el tablero.
+- [x] Kinesso empieza en **noviembre de 2020** (Juan, 2026-12-24), no en octubre como dice el tablero (`2020.75`). Se corrige en el hito, en la
       lista de empleos y en la barra del gráfico.
 
 *Móvil*
-- [ ] Se recorre deslizando en horizontal o tocando un hito, y el desplazamiento vertical sigue funcionando.
-- [ ] El gráfico y el detalle del hito caben juntos en una pantalla. Las etiquetas de los años no se enciman: se muestran menos.
-- [ ] La indicación dice cómo usarlo con el dedo, no `hover to travel`.
+- [x] Se recorre deslizando en horizontal o tocando un hito, y el desplazamiento vertical sigue funcionando.
+- [x] El gráfico y el detalle del hito caben juntos en una pantalla. Las etiquetas de los años no se enciman: se muestran menos.
+- [x] La indicación dice cómo usarlo con el dedo, no `hover to travel`.
 
 **Depende de:** WEB-03.
+
+**Notas (2026-12-25)**
+
+- **Lienzo:** versión `1798091361-7def`, la vigente al empezar. El gráfico se comparó con el código de `Main` cada trimestre, en oscuro y en claro, con
+  Kinesso en noviembre: idéntico en 47 de 48 fechas; en diciembre de 2026 cambian unos 15 píxeles.
+- **Datos:** hitos, orden, estudios y textos cuadran con `timeline.json`, salvo dos cosas. El tablero dice 2024 en el año del artículo de la tesis;
+  queda **2025**, el de la cita publicada. Y Kinesso, que ya estaba decidido: su fecha vive en un solo número.
+- **Fechas:** `timeline.json` no traía dónde empieza y termina cada barra; se copiaron del tablero. En los tres cursos de Bayesian Statistics solo se
+  conoce cuándo se completaron: el inicio de su barra es el que dibujó el tablero.
+- **La maestría nunca sale en el panel principal,** igual que en el tablero: siempre hubo un empleo, y ella aparece en *Studying at the same time*. Por
+  eso su descripción solo se lee en la lista sin JavaScript.
+- **Teléfono:** la lista de hitos es una fila de siete botones entre el gráfico y el detalle, con nombres cortos que son **texto nuevo**: B.Sc., Itaú,
+  BanRep, Kinesso, M.Sc., Dentsu y Blend. También son nuevos "swipe or tap to travel" y mostrar un año de cada dos. Los nombres de los cursos no van
+  sobre el gráfico, porque el detalle los dice justo debajo.
+- **La lista de WEB-03** se ve sin JavaScript y al imprimir.
+- **Logos:** los ocho pesan 60 KB en total; el de Banco de la República, 16 KB.
 
 ---
 

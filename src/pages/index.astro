@@ -1,7 +1,7 @@
 ---
 import DotLogo from '../components/DotLogo.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import timeline from '../data/timeline.json';
+import Timeline from '../components/Timeline.astro';
 import Base from '../layouts/Base.astro';
 import { getProjects } from '../lib/content';
 import { PROFILE } from '../lib/profile';
@@ -27,11 +27,6 @@ const pillars = [
   },
 ];
 const featured = (await getProjects()).filter(({ data }) => data.card);
-// The file is chronological; the page starts with the latest. Both degrees are already milestones.
-const milestones = timeline.milestones.toReversed();
-const courses = timeline.studies
-  .filter(({ title }) => !milestones.some((milestone) => milestone.title === title))
-  .toReversed();
 ---
 
 <Base title="Juan David Carranza-Sánchez" description={description}>
@@ -94,35 +89,13 @@ const courses = timeline.studies
   <section id="timeline">
     <div class="head">
       <h2 class="heading">Timeline</h2>
-      <span class="mono note">03 / timeline</span>
+      <span class="mono note">
+        03 / <span class="with-mouse">hover to travel</span>
+        <span class="with-finger">swipe or tap to travel</span>
+        <span class="as-list">timeline</span>
+      </span>
     </div>
-    <div class="timeline">
-      <ol>
-        {milestones.map(({ when, title, place, description }) => (
-          <li>
-            <span class="mono when">{when}</span>
-            <div>
-              <h3 class="serif">{title}</h3>
-              <span class="mono note">{place}</span>
-              <p>{description}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-      <div>
-        <h3 class="mono note">ALONG THE WAY</h3>
-        <ol class="courses">
-          {courses.map(({ when, title, place }) => (
-            <li>
-              {title}
-              <span class="mono note">
-                {place} · {when}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </div>
+    <Timeline />
   </section>
 </Base>
 
@@ -205,38 +178,26 @@ const courses = timeline.studies
     font-size: 12px;
   }
 
-  .timeline {
-    display: grid;
-    gap: 48px;
+  .as-list,
+  .with-mouse {
+    display: none;
   }
-  ol {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  @media (hover: hover) {
+    .with-mouse {
+      display: inline;
+    }
+    .with-finger {
+      display: none;
+    }
   }
-  li {
-    padding-block: 16px;
-    border-bottom: 1px solid var(--line);
-  }
-  .timeline > ol > li {
-    display: grid;
-    gap: 4px 14px;
-  }
-  .timeline p {
-    margin-top: 8px;
-    color: inherit;
-  }
-  .when {
-    color: var(--accent);
-    font-size: 12px;
-  }
-  h3.note {
-    font-weight: 400;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--ink);
-  }
-  .courses .note {
-    display: block;
+  @media (scripting: none), print {
+    .with-mouse,
+    .with-finger {
+      display: none;
+    }
+    .as-list {
+      display: inline;
+    }
   }
 
   @media (min-width: 600px) {
@@ -258,14 +219,8 @@ const courses = timeline.studies
     .panel {
       padding: 32px;
     }
-    .pillar p,
-    .timeline p,
-    .courses li {
+    .pillar p {
       font-size: 15px;
-    }
-    .timeline > ol > li {
-      grid-template-columns: 104px minmax(0, 1fr);
-      align-items: baseline;
     }
   }
   @media (min-width: 960px) {
@@ -275,13 +230,6 @@ const courses = timeline.studies
     .hero {
       display: grid;
       grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    }
-    .timeline {
-      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-      align-items: start;
-    }
-    .timeline > div {
-      padding-top: 18px;
     }
   }
 </style>
