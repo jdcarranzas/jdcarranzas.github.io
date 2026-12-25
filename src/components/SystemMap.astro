@@ -166,7 +166,7 @@ const forScript = JSON.stringify({
     wideStops,
     type SystemMap,
   } from '../lib/system-map';
-  import { alone } from '../lib/toys';
+  import { alone, write } from '../lib/toys';
 
   const get = (id: string) => document.getElementById(id)!;
   const map = JSON.parse(get('map-data').textContent) as SystemMap;
@@ -225,7 +225,7 @@ const forScript = JSON.stringify({
       piece.classList.remove('here', 'lit');
       piece.classList.toggle('broken', broken.has(id));
       const text = piece.querySelector('small');
-      if (text) text.textContent = broken.get(id) ?? detail;
+      if (text) write(text, broken.get(id) ?? detail);
     }
     if (reduced.matches) {
       trip = null;
@@ -247,7 +247,7 @@ const forScript = JSON.stringify({
   /** Keeps moving what has to move: the request, or the wait for the next one. */
   function go() {
     clearTimeout(timer);
-    play.textContent = moves() ? 'pause' : 'play';
+    write(play, moves() ? 'pause' : 'play');
     get('map-hint').textContent = held ? map.hints.held : map.hints.cycling;
     if (!onScreen || !moves() || reduced.matches) return;
     if (trip) frame ||= requestAnimationFrame(tick);

@@ -115,7 +115,7 @@ const isOpen = (journey: number, item: number) =>
 </Tile>
 
 <script>
-  import { alone } from '../lib/toys';
+  import { alone, write } from '../lib/toys';
 
   const EVERY = 170;
   const root = document.getElementById('answer-key')!;
@@ -140,7 +140,7 @@ const isOpen = (journey: number, item: number) =>
     const done = checked === most;
     root.classList.toggle('running', !done);
     found.textContent = String(cells.length - root.querySelectorAll('.pending').length);
-    check.textContent = timer ? 'pause' : done ? 'run the check' : 'play';
+    write(check, timer ? 'pause' : done ? 'run the check' : 'play');
   }
   function pause() {
     clearInterval(timer);

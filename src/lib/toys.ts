@@ -1,3 +1,8 @@
+/** Writes a text only if it changes: WebKit drops the click on a button whose text is written again while it is pressed. */
+export function write(e: Element, text: string | null) {
+  if (e.textContent !== text) e.textContent = text;
+}
+
 /** Only one toy of a page moves at a time: the last one that somebody started. */
 const all = new Set<() => void>();
 
