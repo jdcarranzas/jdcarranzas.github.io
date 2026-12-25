@@ -166,6 +166,7 @@ const forScript = JSON.stringify({
     wideStops,
     type SystemMap,
   } from '../lib/system-map';
+  import { alone } from '../lib/toys';
 
   const get = (id: string) => document.getElementById(id)!;
   const map = JSON.parse(get('map-data').textContent) as SystemMap;
@@ -271,7 +272,12 @@ const forScript = JSON.stringify({
     go();
   }
 
+  const begin = alone(() => {
+    paused = true;
+    go();
+  });
   function choose(key: string, value: string) {
+    begin();
     const option = map.rows
       .find((row) => row.key === key)!
       .options.find((other) => other.value === value)!;
@@ -289,6 +295,7 @@ const forScript = JSON.stringify({
   play.addEventListener('click', () => {
     if (moves()) paused = true;
     else {
+      begin();
       paused = false;
       if (!trip && held) {
         held = false;

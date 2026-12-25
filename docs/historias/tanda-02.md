@@ -1,6 +1,6 @@
 # Tanda 02 · Las otras cinco fichas
 
-**Estado:** en curso. WEB-05 y WEB-06 terminadas (2026-12-24).
+**Estado:** en curso. WEB-05, WEB-06 y WEB-07 terminadas (2026-12-24).
 
 **Objetivo de la tanda:** al cerrarla, los seis proyectos tienen su ficha publicada y las cards del Home enlazan todas.
 
@@ -143,14 +143,14 @@ revisor.
 **Criterios de aceptación**
 
 *Evals de 26 parches*
-- [ ] Al principio los totales dicen `?`. Solo se revelan al pulsar *show the planted 6*.
-- [ ] Al revelar: script 4 de 6; juez 6 de 6 con una falsa alarma; persona 1 de 6 con una falsa alarma. Un test los calcula de los datos.
-- [ ] La persona calificó 12 parches a ciegas; los demás se marcan como no calificados, no como aprobados.
-- [ ] Cada parche se puede abrir y muestra su tarea, los puntajes del juez y qué pasó.
+- [x] Al principio los totales dicen `?`. Solo se revelan al pulsar *show the planted 6*.
+- [x] Al revelar: script 4 de 6; juez 6 de 6 con una falsa alarma; persona 1 de 6 con una falsa alarma. Un test los calcula de los datos.
+- [x] La persona calificó 12 parches a ciegas; los demás se marcan como no calificados, no como aprobados.
+- [x] Cada parche se puede abrir y muestra su tarea, los puntajes del juez y qué pasó.
 
 *Una vida, ocho reglas*
-- [ ] El slider común recorre de 0 a 20 años, con *play* y seis paradas. El control se mueve en cada cuadro sin pasar por el estado.
-- [ ] Un test comprueba las paradas, con sexo registrado masculino:
+- [x] El slider común recorre de 0 a 20 años, con *play* y seis paradas. El control se mueve en cada cuadro sin pasar por el estado.
+- [x] Un test comprueba las paradas, con sexo registrado masculino:
 
       | Edad | Por vencer | Vencidas | Por venir |
       |---|---|---|---|
@@ -161,14 +161,31 @@ revisor.
       | 16 años | 1 | 5 | 2 |
       | 18 años | 2 | 6 | 0 |
 
-- [ ] Con sexo femenino, la situación militar no aparece, a cualquier edad.
-- [ ] Dice que `overdue` significa que pasó la edad, no que no se hizo, y que no es asesoría legal.
+- [x] Con sexo femenino, la situación militar no aparece, a cualquier edad.
+- [x] Dice que `overdue` significa que pasó la edad, no que no se hizo, y que no es asesoría legal.
 
 *Móvil*
-- [ ] Los parches (920 px en el lienzo) pasan a una cuadrícula que se toca. Cada celda mide 44 px y el detalle se abre debajo de su fila.
-- [ ] Cada regla ocupa su propia fila, con nombre, estado y barra. El slider y la edad quedan a la vista mientras se recorren las ocho.
+- [x] Los parches (920 px en el lienzo) pasan a una cuadrícula que se toca. Cada celda mide 44 px y el detalle se abre debajo de su fila.
+- [x] Cada regla ocupa su propia fila, con nombre, estado y barra. El slider y la edad quedan a la vista mientras se recorren las ocho.
 
 **Fuera de alcance:** cambiar las reglas o el catálogo. **Depende de:** WEB-06.
+
+**Notas**
+
+- **Lienzo:** versión `1798091361-7def`; al empezar se comprobó que era la vigente.
+- **Una pantalla:** a 390 × 844 se ven a la vez los botones, el relato, los totales, los 26 parches y el detalle abierto; y en las reglas, las
+  paradas, el relato, las diez filas, el slider y la edad. Al tocar, ni la página ni el mosaico cambian de sitio o de alto. En una pantalla
+  más baja, el slider y la edad se quedan pegados abajo mientras pasan las reglas.
+- **Celdas:** en el teléfono las tres marcas van en fila (script, juez, persona) y los totales hacen de leyenda. Siete parches por fila a
+  390 px y seis a 360.
+- **Militar:** con sexo femenino la fila desaparece y deja su hueco, para que nada se mueva. El tablero la deja, con "not shown"; manda el
+  criterio.
+- **Antes de revelar:** como en el tablero, abrir un parche ya cuenta qué pasó, y el 18 está abierto desde el principio. Los totales, la
+  marca y la etiqueta "planted defect" sí esperan al botón.
+- **Cambios frente al tablero:** *run the graders* se puede pausar y no va abriendo parches, porque en el teléfono el detalle saltaría de
+  fila; hay una leyenda de las marcas; con `prefers-reduced-motion` no están *run the graders* ni *play*, y quedan las paradas y el slider.
+- **Un juguete a la vez:** `lib/toys.ts`. El que alguien pone en marcha pausa a los demás, también al mapa. Sirve para WEB-08 a WEB-10.
+- **Sin JavaScript:** los 26 parches abiertos con las respuestas, y las reglas a los 18 años.
 
 ---
 

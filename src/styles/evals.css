@@ -1,0 +1,336 @@
+/* The board of Evals.astro: 26 patches, three verdicts each, and the detail of the open one. */
+.evals p,
+.evals h2,
+.evals dl,
+.evals dd,
+.evals ul {
+  margin: 0;
+  padding: 0;
+}
+.evals {
+  display: grid;
+  gap: 10px;
+}
+.evals:not(.revealed) .board .answer,
+.evals.revealed .board .question {
+  display: none;
+}
+/* The stories share one place, so that changing them never moves the page. */
+.evals .stories {
+  display: grid;
+  max-width: 920px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.evals .stories p {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.evals:not(.running, .revealed) .stories .question,
+.evals.running .stories .grading,
+.evals.revealed .stories .answer {
+  visibility: visible;
+}
+/* Narrow: cells of 44 px or more. `dense` fills the row of the open patch, so its detail falls right below it. */
+.evals .board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  grid-auto-flow: dense;
+  font-size: 11px;
+  line-height: 16px;
+  /* The rows below the detail move: the browser must not scroll after them. */
+  overflow-anchor: none;
+}
+.evals .names,
+.evals .totals-title {
+  display: none;
+}
+.evals .totals {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-height: 48px;
+  margin-bottom: 8px;
+}
+.evals .totals dt {
+  color: var(--muted);
+}
+.evals .totals .answer > * {
+  display: block;
+}
+.evals .totals .answer > .separator {
+  display: none;
+}
+/* Which of the three marks of a cell belongs to each grader. */
+.evals .key {
+  display: inline-flex;
+  gap: 1px;
+  margin-right: 5px;
+}
+.evals .key i {
+  width: 5px;
+  height: 8px;
+  border: 1px solid var(--muted);
+}
+.evals .key .on {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.evals ul,
+.evals li {
+  display: contents;
+  list-style: none;
+}
+.evals .patch {
+  display: grid;
+  position: relative;
+  grid-template-columns: repeat(3, 12px);
+  align-content: center;
+  justify-content: center;
+  gap: 3px 1px;
+  min-width: 0;
+  height: 46px;
+  padding: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 14px;
+  cursor: pointer;
+}
+.evals .patch > span {
+  grid-column: 1 / -1;
+}
+.evals .patch i {
+  display: grid;
+  place-content: center;
+  box-sizing: border-box;
+  height: 14px;
+  border: 1px solid var(--muted);
+  font-style: normal;
+  line-height: 1;
+}
+.evals .patch .ungraded {
+  border-color: transparent;
+}
+.evals .patch .rejected {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--onacc);
+}
+.evals .pending .patch i {
+  border-color: var(--line);
+  background: none;
+  color: transparent;
+}
+.evals .patch:active {
+  border-color: var(--accent);
+}
+.evals .picked .patch {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.evals.revealed .planted .patch::after {
+  content: '';
+  position: absolute;
+  right: 25%;
+  bottom: 1px;
+  left: 25%;
+  height: 3px;
+  background: var(--accent);
+}
+.evals .detail {
+  display: none;
+  grid-column: 1 / -1;
+  gap: 8px;
+  align-content: space-between;
+  box-sizing: border-box;
+  min-height: 284px;
+  margin-block: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--ink);
+  font: 16px/1.4 var(--sans);
+}
+.evals .picked .detail {
+  display: grid;
+}
+.evals h2 {
+  margin-block: 2px 4px;
+  font-size: 20px;
+  line-height: 1.15;
+}
+.evals .scores dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 14px;
+  font: 11px/16px var(--mono);
+}
+.evals .scores dl div {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 7px;
+  align-items: center;
+  gap: 6px;
+}
+.evals .scores dl div::before {
+  content: '';
+  order: 1;
+  height: 8px;
+  background: linear-gradient(var(--fill, var(--muted)) 0 0) 0 / calc(var(--score) * 20%) 100%
+    no-repeat var(--line);
+}
+.evals .scores .low {
+  --fill: var(--accent);
+}
+.evals .scores dt {
+  color: var(--muted);
+}
+.evals .scores dd {
+  order: 2;
+}
+@container (min-width: 960px) {
+  .evals {
+    gap: 16px;
+  }
+  .evals .stories {
+    font-size: 22px;
+  }
+  .evals .board {
+    grid-template-columns: 84px repeat(26, minmax(24px, 1fr)) 188px;
+  }
+  .evals .names,
+  .evals .totals,
+  .evals .patch {
+    display: grid;
+    grid-row: 1;
+    grid-template-rows: 20px 26px 26px 26px 8px;
+    grid-template-columns: auto;
+    gap: 0;
+    align-items: center;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 1px 0;
+  }
+  .evals .names {
+    grid-column: 1;
+    color: var(--muted);
+  }
+  .evals .totals {
+    grid-column: -2;
+    padding-left: 12px;
+  }
+  .evals .totals-title {
+    display: block;
+    color: var(--muted);
+  }
+  .evals .totals dt {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .evals .totals .answer > *,
+  .evals .totals .answer > .separator {
+    display: inline;
+  }
+  .evals .patch {
+    align-content: start;
+    justify-items: center;
+    padding: 0;
+  }
+  .evals .patch > span {
+    grid-column: auto;
+  }
+  .evals .patch i {
+    width: 18px;
+    height: 18px;
+  }
+  .evals.revealed .planted .patch::after {
+    right: calc(50% - 9px);
+    bottom: 2px;
+    left: calc(50% - 9px);
+  }
+  .evals .detail {
+    grid-row: 2;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-content: start;
+    gap: 32px;
+    min-height: 176px;
+    margin: 16px 0 0;
+    padding: 16px 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .evals h2 {
+    margin-block: 8px;
+    font-size: 24px;
+    line-height: 1.2;
+  }
+  .evals .scores dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 12px;
+  }
+  .evals .scores dl div {
+    grid-template-columns: 104px minmax(0, 1fr) 12px;
+    gap: 12px;
+  }
+}
+@media (hover: hover) {
+  .evals .patch:hover {
+    border-color: var(--accent);
+  }
+}
+/* Every patch, one after the other, with the answers. */
+@media (scripting: none) {
+  .evals:not(.revealed) .board .answer {
+    display: revert;
+  }
+  .evals .question,
+  .evals .stories .question,
+  .evals .names {
+    display: none;
+  }
+  .evals .stories .answer {
+    visibility: visible;
+  }
+  .evals .totals {
+    grid-template-rows: none;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 0;
+  }
+  .evals .totals dt {
+    position: static;
+    clip-path: none;
+  }
+  .evals .board,
+  .evals ul {
+    display: block;
+  }
+  .evals li {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 8px;
+    align-items: start;
+  }
+  .evals li .detail,
+  .evals .picked .detail {
+    display: grid;
+    grid-row: auto;
+    grid-column: auto;
+    min-height: 0;
+    margin: 0 0 8px;
+    padding: 8px 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+/* The longest text takes one line more. */
+@container (max-width: 300px) {
+  .evals .detail {
+    min-height: 308px;
+  }
+}

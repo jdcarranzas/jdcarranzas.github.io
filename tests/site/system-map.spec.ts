@@ -1,7 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const SIEMBRA = '/projects/siembra-futuro/';
-const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+/** Of the map: the page has other toys. */
+const button = (page: Page, name: string) =>
+  page
+    .locator('.tile', { has: page.locator('#system-map') })
+    .getByRole('button', { name, exact: true });
 /** What the AI does: a native menu on the narrow drawing, buttons on the wide one. */
 const pickCase = async (page: Page, name: string) => {
   const menu = page.getByRole('combobox', { name: 'the AI…' });

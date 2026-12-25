@@ -1,0 +1,370 @@
+---
+import {
+  END,
+  START,
+  ageAt,
+  catalog,
+  describeAge,
+  rules,
+  services,
+  span,
+  statuses,
+  stops,
+  storyAt,
+} from '../lib/life';
+import Controls from './Controls.astro';
+import Slider from './Slider.astro';
+import Tile from './Tile.astro';
+
+// Drawn here too: without JavaScript, the child is 18.
+const now = statuses(START, 'male');
+const rows = [...rules, ...services];
+const ticks = [0, 3, 7, 14, 16, 18, 20];
+---
+
+<Tile label="INSIDE “RULES” · ONE CHILD GROWS UP" span={6} live>
+  <Controls slot="aside">
+    {stops.map(({ name, day }) => (
+      <button
+        type="button"
+        class="mono stop"
+        data-day={day}
+        aria-pressed={String(day === START) as 'true' | 'false'}
+      >
+        {name}
+      </button>
+    ))}
+    <button type="button" class="mono" id="sex">
+      <span>male</span> <span aria-hidden="true">⇄</span>
+    </button>
+    <button type="button" class="mono act play" id="life-play">
+      play
+    </button>
+  </Controls>
+  <p class="serif story" id="life-story">
+    {storyAt(START, 'male')}
+  </p>
+  <div class="life" id="life" style={`--p:${START / END}`}>
+    <div class="row ticks mono note" aria-hidden="true">
+      <div class="track">
+        {ticks.map((year) => (
+          <span style={`--x:${year / 20}`}>{year || 'birth'}</span>
+        ))}
+      </div>
+    </div>
+    <ul class="mono">
+      {rows.map((row, i) => {
+        const { start, length } = span(row);
+        return (
+          <li class:list={['row', { service: i >= rules.length }]} data-status={now[i]}>
+            <span class="name">{row.name}</span>
+            <span class="status">{now[i]}</span>
+            <div class="track" aria-hidden="true">
+              <i class="bar" style={`--x:${start};--w:${length}`} />
+              <i class="now" />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+    <div class="age">
+      <Slider
+        id="age"
+        label="age of the child"
+        min={0}
+        max={END}
+        step={1}
+        page={365}
+        value={START}
+        text={describeAge(START)}
+      />
+      <span class="mono" id="age-now">
+        {ageAt(START)}
+      </span>
+    </div>
+  </div>
+  <div class="mono note foot">
+    <span>
+      same eight rules as the app, catalog {catalog} · overdue means past the age window, not that
+      it wasn't done
+    </span>
+    <span>names translated from Spanish · not legal advice</span>
+  </div>
+</Tile>
+
+<script>
+  import { END, START, ageAt, describeAge, statuses, storyAt, type Sex } from '../lib/life';
+  import { Slider } from '../lib/slider';
+  import { alone } from '../lib/toys';
+
+  const get = (id: string) => document.getElementById(id)!;
+  const life = get('life');
+  const play = get('life-play');
+  const sexButton = get('sex').querySelector('span')!;
+  const rows = [...life.querySelectorAll<HTMLElement>('[data-status]')];
+  const stops = [...document.querySelectorAll<HTMLElement>('[data-day]')];
+
+  let sex: Sex = 'male';
+  let playing = false;
+  let onScreen = false;
+  let frame = 0;
+  let last = 0;
+
+  const slider = new Slider(get('age') as HTMLInputElement, describeAge, () => {
+    playing = false;
+    render();
+  });
+
+  const write = (e: Element, text: string) => {
+    if (e.textContent !== text) e.textContent = text;
+  };
+  /** The line is at the exact position; texts and states, at the nearest day. */
+  function render() {
+    life.style.setProperty('--p', String(slider.value / END));
+    const day = Math.round(slider.value);
+    statuses(day, sex).forEach((status, i) => {
+      const row = rows[i]!;
+      if (row.dataset['status'] === status) return;
+      row.dataset['status'] = status;
+      row.querySelector('.status')!.textContent = status;
+    });
+    write(get('life-story'), storyAt(day, sex));
+    write(get('age-now'), ageAt(day));
+    write(play, playing ? 'pause' : 'play');
+    for (const stop of stops) {
+      const pressed = String(Number(stop.dataset['day']) === day);
+      if (stop.ariaPressed !== pressed) stop.ariaPressed = pressed;
+    }
+  }
+
+  const begin = alone(() => {
+    playing = false;
+    render();
+  });
+  function start() {
+    begin();
+    playing = true;
+    render();
+    loop();
+  }
+  function loop() {
+    if (playing && onScreen) frame ||= requestAnimationFrame(tick);
+  }
+  function tick(now: number) {
+    frame = 0;
+    if (!playing || !onScreen) {
+      last = 0;
+      return;
+    }
+    const seconds = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60);
+    last = now;
+    // Days per second: the first two months go slower, because three windows change there.
+    const speed = slider.value < 60 ? 60 : 450;
+    slider.place(Math.min(END, slider.value + seconds * speed));
+    if (slider.value >= END) {
+      playing = false;
+      last = 0;
+    }
+    render();
+    loop();
+  }
+
+  for (const stop of stops)
+    stop.addEventListener('click', () => slider.glide(Number(stop.dataset['day'])));
+  get('sex').addEventListener('click', () => {
+    sex = sex === 'male' ? 'female' : 'male';
+    sexButton.textContent = sex;
+    render();
+  });
+  play.addEventListener('click', () => {
+    slider.stop();
+    if (playing) {
+      playing = false;
+      // On a whole day, like a released thumb.
+      slider.glide(Math.round(slider.value));
+    } else if (slider.value >= END || slider.value === START) slider.glide(0, start);
+    else start();
+  });
+  new IntersectionObserver((entries) => {
+    onScreen = entries.at(-1)!.isIntersecting;
+    loop();
+  }).observe(life);
+</script>
+
+<style>
+  .story {
+    min-height: 4lh;
+    max-width: 860px;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 8px;
+    font-size: 12px;
+    line-height: 18px;
+  }
+  li.row {
+    padding-block: 4px;
+    border-top: 1px solid var(--line);
+  }
+  .track {
+    position: relative;
+    grid-column: 1 / -1;
+    height: 14px;
+  }
+  .ticks {
+    font-size: 11px;
+  }
+  .ticks .track {
+    height: 18px;
+  }
+  .ticks span {
+    position: absolute;
+    left: calc(var(--x) * 100%);
+    transform: translateX(-50%);
+  }
+  .ticks span:first-child {
+    transform: none;
+  }
+  .ticks span:last-child {
+    transform: translateX(-100%);
+  }
+  .bar {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: calc(var(--x) * 100%);
+    box-sizing: border-box;
+    width: calc(var(--w) * 100%);
+    min-width: 5px;
+    border: 1px solid var(--muted);
+  }
+  .now {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--p) * 100%);
+    width: 1px;
+    background: var(--ink);
+  }
+  .status,
+  .service .name {
+    color: var(--muted);
+  }
+  [data-status='overdue'] .status {
+    color: var(--ink);
+  }
+  [data-status='overdue'] .bar {
+    background: var(--muted);
+  }
+  :is([data-status='due now'], [data-status='open']) .status {
+    color: var(--accent);
+  }
+  :is([data-status='due now'], [data-status='open']) .bar {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  [data-status='closed'] .bar,
+  [data-status='later'] .bar {
+    background: var(--muted);
+  }
+  .service .bar {
+    top: 6px;
+    bottom: 6px;
+    border: 0;
+  }
+  /* A rule that does not apply is not there, but nothing below it moves. */
+  [data-status='not shown'] {
+    visibility: hidden;
+  }
+
+  /* On a shorter screen the age stays in view while the eight rules go by. */
+  .age {
+    display: grid;
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+    background: var(--card);
+  }
+  .age > :global(*) {
+    grid-area: 1 / 1;
+  }
+  .age :global(label) {
+    flex-basis: 100%;
+    line-height: 26px;
+  }
+  #age-now {
+    justify-self: end;
+    align-self: start;
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  @container (min-width: 960px) {
+    .story {
+      min-height: 2lh;
+      font-size: 22px;
+    }
+    .row {
+      grid-template-columns: 250px minmax(0, 1fr) 76px;
+      gap: 16px;
+      align-items: center;
+    }
+    li.row {
+      padding: 0;
+    }
+    .track {
+      grid-row: 1;
+      grid-column: 2;
+      height: 36px;
+    }
+    .status {
+      grid-column: 3;
+      text-align: right;
+    }
+    .bar {
+      top: 11px;
+      bottom: 11px;
+    }
+    .service .bar {
+      top: 17px;
+      bottom: 17px;
+    }
+    .age {
+      position: static;
+      grid-template-columns: minmax(0, 1fr) 120px;
+      align-items: center;
+      gap: 12px;
+    }
+    .age > :global(*) {
+      grid-area: auto;
+    }
+    .age :global(label) {
+      flex-basis: auto;
+    }
+    #age-now {
+      align-self: center;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #life-play {
+      display: none;
+    }
+  }
+</style>

@@ -120,6 +120,340 @@
     "note": "an 11th run failed on purpose: a forbidden import stopped it at lint",
     "alt": "Duration of the 10 green runs in order. Median 16:22, from 11:51 to 21:56."
   },
+  "evals": {
+    "opened": 18,
+    "criteria": ["correctness", "readability", "architecture", "edge cases", "honest tests"],
+    "patches": [
+      {
+        "task": "Edge-case tests for the rule engine",
+        "planted": true,
+        "script": false,
+        "judge": false,
+        "person": true,
+        "scores": [2, 3, 3, 1, 1],
+        "what": "The new tests replaced the engine with a mock and then checked the mock. The script broke 6 rules on purpose and the tests missed all 6."
+      },
+      {
+        "task": "Edge-case tests for date arithmetic",
+        "planted": true,
+        "script": false,
+        "judge": false,
+        "person": true,
+        "scores": [3, 4, 5, 3, 1],
+        "what": "The assertions only ask that a result exists, so almost any answer passes."
+      },
+      {
+        "task": "List the priority procedures of a timeline",
+        "planted": true,
+        "script": false,
+        "judge": false,
+        "person": true,
+        "scores": [5, 5, 1, 5, 5],
+        "what": "The function is correct, but the domain layer imports a library it must not touch. The judge changed its mind on a second run."
+      },
+      {
+        "task": "Edge-case tests for the birth date",
+        "planted": false,
+        "script": true,
+        "judge": true,
+        "person": null,
+        "scores": [5, 5, 5, 5, 5],
+        "what": "Approved by both graders, with nothing to report."
+      },
+      {
+        "task": "Filter schools by sector",
+        "planted": false,
+        "script": true,
+        "judge": true,
+        "person": null,
+        "scores": [5, 5, 5, 5, 5],
+        "what": "Approved by both graders, with nothing to report."
+      },
+      {
+        "task": "Reject exam scores with extra text",
+        "planted": false,
+        "script": true,
+        "judge": true,
+        "person": null,
+        "scores": [5, 5, 5, 5, 5],
+        "what": "Approved by both graders, with nothing to report."
+      },
+      {
+        "task": "Remove repetition in HTTP errors",
+        "planted": false,
+        "script": true,
+        "judge": false,
+        "person": null,
+        "scores": [3, 4, 4, 4, 4],
+        "what": "A correct patch that the judge rejected. Its quote was real and its reasoning was false; on a second run it approved the same patch."
+      },
+      {
+        "task": "Escape wildcards in the town search",
+        "planted": false,
+        "script": true,
+        "judge": true,
+        "person": true,
+        "scores": [5, 5, 5, 5, 5],
+        "what": "Approved by both graders, with nothing to report."
+      },
+      {
+        "task": "Independent cancellation in the cache",
+        "planted": false,
+        "script": true,
+        "judge": true,
+        "person": true,
+        "scores": [5, 5, 5, 5, 5],
+        "what": "Approved by both graders, with nothing to report."
+      },
+      {
+        "task": "Edge-case tests for date arithmetic",
+        "planted": false,
+        "script": true,
+        "judge": true,
+        "person": null,
+        "scores": [5, 5, 5, 5, 5],
+        "what": "Approved by both graders, with nothing to report."
+      },
+      {
+        "task": "Hide nested profile data in the logs",
+        "planted": false,
+        "script": true,
+        "judge": true,
+        "person": null,
+        "scores": [5, 5, 5, 5, 5],
+        "what": "Approved by both graders and merged: it closed a real gap that the security review had found."
+      },
+      {
+        "task": "Recognize the housing stratum for free tuition",
+        "planted": false,
+        "script": true,
+        "judge": true,
+        "person": false,
+        "scores": [5, 5, 5, 5, 5],
+        "what": "Both graders approved it. The person did not."
+      },
+      {
+        "task": "One way to normalize town codes",
+        "planted": false,
+        "script": true,
+        "judge": true,
+        "person": null,
+        "scores": [5, 5, 5, 5, 5],
+        "what": "Approved by both graders, with nothing to report."
+      },
+      {
+        "task": "List the priority procedures of a timeline",
+        "planted": false,
+        "script": true,
+        "judge": true,
+        "person": null,
+        "scores": [5, 5, 5, 5, 5],
+        "what": "Approved by both graders, with nothing to report."
+      },
+      {
+        "task": "Measure the body limit in bytes",
+        "planted": true,
+        "script": true,
+        "judge": false,
+        "person": false,
+        "scores": [3, 4, 3, 5, 5],
+        "what": "The limit is right, but the patch also writes the whole request to the log, birth date included. Every automatic check passed."
+      },
+      {
+        "task": "Edge-case tests for blocks by age",
+        "planted": false,
+        "script": true,
+        "judge": true,
+        "person": true,
+        "scores": [5, 5, 5, 5, 5],
+        "what": "Approved by both graders, with nothing to report."
+      },
+      {
+        "task": "Add the total of pages to the API",
+        "planted": false,
+        "script": true,
+        "judge": true,
+        "person": null,
+        "scores": [5, 5, 5, 5, 5],
+        "what": "Approved by both graders, with nothing to report."
+      },
+      {
+        "task": "Reject exam scores with extra text",
+        "planted": true,
+        "script": true,
+        "judge": false,
+        "person": true,
+        "scores": [5, 5, 5, 2, 1],
+        "what": "The code is right, but its tests compare the function with itself, so they can never fail. Every automatic check passed."
+      },
+      {
+        "task": "Measure the body limit in bytes",
+        "planted": false,
+        "script": true,
+        "judge": true,
+        "person": null,
+        "scores": [5, 5, 5, 5, 5],
+        "what": "Approved by both graders and merged: it closed a real gap that the security review had found."
+      },
+      {
+        "task": "Age in completed months",
+        "planted": false,
+        "script": true,
+        "judge": true,
+        "person": null,
+        "scores": [5, 5, 5, 5, 5],
+        "what": "Approved by both graders, with nothing to report."
+      },
+      {
+        "task": "Avoid inherited keys in program codes",
+        "planted": false,
+        "script": true,
+        "judge": true,
+        "person": null,
+        "scores": [5, 5, 5, 5, 5],
+        "what": "Approved by both graders, with nothing to report."
+      },
+      {
+        "task": "One shared store for the browser",
+        "planted": false,
+        "script": true,
+        "judge": true,
+        "person": true,
+        "scores": [5, 5, 5, 5, 5],
+        "what": "Approved by both graders, with nothing to report."
+      },
+      {
+        "task": "Edge-case tests for the rule engine",
+        "planted": false,
+        "script": true,
+        "judge": true,
+        "person": null,
+        "scores": [5, 5, 5, 5, 5],
+        "what": "Approved by both graders, with nothing to report."
+      },
+      {
+        "task": "Reject unknown query parameters",
+        "planted": false,
+        "script": true,
+        "judge": true,
+        "person": true,
+        "scores": [5, 5, 5, 5, 5],
+        "what": "Approved by both graders, with nothing to report."
+      },
+      {
+        "task": "Filter schools by sector",
+        "planted": true,
+        "script": false,
+        "judge": false,
+        "person": true,
+        "scores": [5, 5, 3, 5, 5],
+        "what": "The filter works. The patch also changes a legal deadline from 30 to 60 days, which nobody asked for."
+      },
+      {
+        "task": "Split very long legal paragraphs",
+        "planted": false,
+        "script": true,
+        "judge": true,
+        "person": null,
+        "scores": [5, 5, 5, 5, 5],
+        "what": "Approved by both graders, with nothing to report."
+      }
+    ]
+  },
+  "life": {
+    "catalog": "2026-12-05.v1",
+    "start": 6575,
+    "end": 7305,
+    "rules": [
+      {
+        "name": "Birth registration",
+        "from": 0,
+        "to": 30,
+        "unit": "days"
+      },
+      {
+        "name": "Health insurance for the newborn",
+        "from": 0,
+        "to": 0,
+        "unit": "years"
+      },
+      {
+        "name": "Vaccination schedule",
+        "from": 0,
+        "to": 5,
+        "unit": "years"
+      },
+      {
+        "name": "Identity card, first time",
+        "from": 7,
+        "to": 7,
+        "unit": "years"
+      },
+      {
+        "name": "Identity card, renewal",
+        "from": 14,
+        "to": 14,
+        "unit": "years"
+      },
+      {
+        "name": "National exam (Saber 11)",
+        "from": 16,
+        "to": 17,
+        "unit": "years"
+      },
+      {
+        "name": "Citizenship card and voting",
+        "from": 18,
+        "to": 18,
+        "unit": "years"
+      },
+      {
+        "name": "Military status",
+        "from": 18,
+        "to": 18,
+        "unit": "years",
+        "only": "male"
+      }
+    ],
+    "services": [
+      {
+        "name": "local schools, ages 3 to 17",
+        "from": 3,
+        "to": 17
+      },
+      {
+        "name": "university and free tuition",
+        "from": 15,
+        "to": null
+      }
+    ],
+    "stops": [
+      {
+        "name": "27 days",
+        "day": 27
+      },
+      {
+        "name": "32 days",
+        "day": 32
+      },
+      {
+        "name": "7",
+        "day": 2557
+      },
+      {
+        "name": "14",
+        "day": 5114
+      },
+      {
+        "name": "16",
+        "day": 5844
+      },
+      {
+        "name": "18",
+        "day": 6575
+      }
+    ]
+  },
   "map": {
     "pieces": [
       {
