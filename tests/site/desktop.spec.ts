@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { routes } from './routes';
 
 const LIFTED = /^matrix\(1, 0, 0, 1, -[45], -[45]\)$/;
 const transform = (page: Page, selector: string) =>
@@ -23,6 +24,28 @@ test('the pages use the whole width, and their panels touch the edge', async ({ 
     for (const piece of ['.intro', '.pillars']) {
       const { x, width: w } = (await page.locator(piece).boundingBox())!;
       expect(x + w, `${piece} at ${width} px`).toBeLessThan(panel.x);
+    }
+  }
+});
+
+test('at 1025 and 1920 px no page scrolls sideways, and its panels touch an edge', async ({
+  page,
+}) => {
+  // It opens every page of the site, twice: its time grows with them.
+  test.setTimeout(45_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [1025, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of routes) {
+      await page.goto(route);
+      const edge = await page.evaluate(() => document.documentElement.clientWidth);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), route).toBe(edge);
+      // The second figure of a project sits on the corner of the first one.
+      for (const panel of await page.locator(':is(.inv, .blk):not(.stat):visible').all()) {
+        const { x, width: w } = (await panel.boundingBox())!;
+        const gap = Math.min(Math.abs(x), Math.abs(edge - x - w));
+        expect(gap, `${route} at ${width} px`).toBeLessThan(1);
+      }
     }
   }
 });

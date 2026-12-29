@@ -2,6 +2,7 @@
 import Belief from '../components/Belief.astro';
 import Coverage from '../components/Coverage.astro';
 import { leash } from '../data/bayesian-cointegrated-panels.json';
+import Shape from '../components/Shape.astro';
 import Base from '../layouts/Base.astro';
 
 const channels = leash.settle
@@ -10,16 +11,18 @@ const channels = leash.settle
 ---
 
 <Base
-  narrow
   title="Research · Juan David Carranza-Sánchez"
   description="Start with a guess and let the data change your mind: Bayesian statistics to try by hand, and the paper behind it."
 >
-  <h1 class="title">Start with a guess. Let the data change your mind.</h1>
-  <p class="lead">
-    That is Bayesian statistics in two sentences, and it’s what my research is about. Try it below
-    with a small question before reading about the big one.
-  </p>
-  <Belief />
+  <div class="mast">
+    <Shape kind="bell" />
+    <h1 class="title">Start with a guess. Let the data change your mind.</h1>
+    <p class="lead">
+      That is Bayesian statistics in two sentences, and it’s what my research is about. Try it below
+      with a small question before reading about the big one.
+    </p>
+    <Belief />
+  </div>
 
   <section class="pair">
     <h2 class="heading">The same idea, with a harder question</h2>
@@ -40,17 +43,17 @@ const channels = leash.settle
     </div>
   </section>
 
-  <section class="weeks">
+  <section class="weeks blk">
     <div class="head">
       <h3 class="serif">Weeks until sessions settle</h3>
-      <span class="mono note">approx., read off the published figures</span>
+      <span class="note">approx., read off the published figures</span>
     </div>
     <dl class="mono">
       {channels.map(({ name, weeks }) => (
         <div>
           <dt>{name}</dt>
           <dd>
-            <i style={`width:${weeks * 8}%`} />~{weeks}
+            <i style={`width:${weeks * 7}%`} />~{weeks}
           </dd>
         </div>
       ))}
@@ -71,7 +74,7 @@ const channels = leash.settle
     <Coverage />
   </section>
 
-  <section class="pair">
+  <section class="pair paper">
     <div>
       <h2 class="heading">The paper</h2>
       <p class="serif citation">
@@ -112,17 +115,24 @@ const channels = leash.settle
 </Base>
 
 <style>
+  .mast {
+    position: relative;
+    z-index: 0;
+    padding-top: 256px;
+  }
   .lead {
     max-width: 660px;
     margin: 20px 0 0;
     color: var(--muted);
-    font-size: 17px;
+    font-size: 18px;
   }
   section {
     margin-top: 72px;
   }
   .weeks {
-    margin-top: 48px;
+    margin: 48px 0 0 calc(-1 * var(--gutter));
+    padding: 32px var(--gutter);
+    border-top-right-radius: 48px;
   }
   .pair {
     display: grid;
@@ -130,6 +140,9 @@ const channels = leash.settle
   }
   section.pair {
     gap: 24px;
+  }
+  section.paper {
+    gap: 56px;
   }
   .pair p {
     margin: 0;
@@ -197,25 +210,40 @@ const channels = leash.settle
     margin-top: 20px;
   }
   .limits p + p {
-    margin-top: 14px;
-    padding-top: 14px;
-    border-top: 1px solid var(--line);
+    margin-top: 28px;
   }
-  @media (min-width: 760px) {
-    h1 {
-      max-width: 860px;
+  @media (max-width: 699.98px) {
+    .mast {
+      padding-top: 116px;
+    }
+    .lead {
+      margin-top: 12px;
+      line-height: 1.45;
     }
   }
   @media (min-width: 960px) {
+    .mast {
+      padding-top: 5vw;
+    }
+    h1 {
+      width: 56vw;
+    }
+    .lead {
+      max-width: 480px;
+    }
     section {
       margin-top: 112px;
     }
     .weeks {
+      box-sizing: border-box;
+      width: 64.5vw;
       margin-top: 72px;
+      padding: 40px 48px 48px var(--gutter);
+      border-top-right-radius: 72px;
     }
     .pair,
-    section.pair {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    section:is(.pair, .paper) {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       gap: 48px;
     }
     .pair .heading {

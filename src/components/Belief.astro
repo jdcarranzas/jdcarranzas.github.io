@@ -23,7 +23,7 @@ const groups: { title: string; sliders: { key: keyof Belief; name: string }[] }[
 ];
 ---
 
-<section class="tile">
+<section class="tile inv">
   <div class="belief" id="belief">
     <h2 class="serif">You redesigned a page. How many visitors will sign up?</h2>
     <div class="buttons">
@@ -42,7 +42,7 @@ const groups: { title: string; sliders: { key: keyof Belief; name: string }[] }[
     <div class="sliders">
       {groups.map(({ title, sliders }) => (
         <div role="group" aria-label={title}>
-          <span class="mono group">{title}</span>
+          <span class="group">{title}</span>
           {sliders.map(({ key, name }) => (
             <div class="field">
               <Slider
@@ -67,7 +67,7 @@ const groups: { title: string; sliders: { key: keyof Belief; name: string }[] }[
           <span>{tick}%</span>
         ))}
       </div>
-      <div class="mono key">
+      <div class="key">
         <span class="prior">your guess</span>
         <span class="data">the data alone</span>
         <span class="posterior">what to believe now</span>
@@ -90,7 +90,7 @@ const groups: { title: string; sliders: { key: keyof Belief; name: string }[] }[
     </div>
   </div>
 </section>
-<p class="mono note">made-up example · beta-binomial model, computed exactly in your browser</p>
+<p class="note">made-up example · beta-binomial model, computed exactly in your browser</p>
 
 <script>
   import { START, draw, labels, result, valid, words, type Belief } from '../lib/belief';
@@ -158,24 +158,29 @@ const groups: { title: string; sliders: { key: keyof Belief; name: string }[] }[
 
 <style>
   section {
-    margin-top: 32px;
+    margin: 20px calc(-1 * var(--gutter)) 0 0;
+    padding: 16px 18px 14px;
+    border: 0;
+    border-top-left-radius: 48px;
     container-type: inline-size;
   }
   h2 {
-    margin: 0 0 8px;
-    font-size: 26px;
+    margin: 0;
+    /* Out of the round corner. */
+    padding-left: 8px;
+    font-size: 24px;
     line-height: 1.15;
   }
   .note {
     margin: 12px 0 0;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
   }
   /* Phones: the curves and the words first and the sliders under them, all on one screen. */
   .belief {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+    gap: 6px;
   }
   .buttons,
   .sliders {
@@ -192,7 +197,7 @@ const groups: { title: string; sliders: { key: keyof Belief; name: string }[] }[
   }
   .field :global(label) {
     flex-basis: 100%;
-    margin-bottom: -7px;
+    margin-bottom: -12px;
     color: var(--ink);
     font: 14px/19px var(--sans);
   }
@@ -203,7 +208,7 @@ const groups: { title: string; sliders: { key: keyof Belief; name: string }[] }[
   }
 
   #belief-curves {
-    height: 130px;
+    height: 120px;
     border-bottom: 1px solid var(--ink);
   }
   #belief-curves :global(svg) {
@@ -241,15 +246,16 @@ const groups: { title: string; sliders: { key: keyof Belief; name: string }[] }[
   .key {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 14px;
+    justify-content: space-between;
+    gap: 0 8px;
     font-size: 11px;
-    line-height: 16px;
+    line-height: 14px;
   }
   .key span::before {
     content: '';
     display: inline-block;
-    width: 18px;
-    margin-right: 6px;
+    width: 12px;
+    margin-right: 4px;
     border-top: 2px solid var(--ink);
     vertical-align: middle;
   }
@@ -263,7 +269,7 @@ const groups: { title: string; sliders: { key: keyof Belief; name: string }[] }[
     border-top: 3px solid var(--accent);
   }
   .story {
-    min-height: 5lh;
+    min-height: 4lh;
     margin: 0;
     font-size: 17px;
     line-height: 21px;
@@ -279,24 +285,37 @@ const groups: { title: string; sliders: { key: keyof Belief; name: string }[] }[
 
   @media (min-width: 760px) {
     section {
-      margin-top: 48px;
-      padding: 32px;
+      margin-top: 40px;
+      padding: 32px var(--gutter) 32px 32px;
+    }
+  }
+  @media (min-width: 960px) {
+    section {
+      margin: 3.4vw calc(-1 * var(--gutter)) 0 5vw;
+      padding: 44px var(--gutter) 36px 48px;
+      border-top-left-radius: 72px;
+    }
+  }
+  @media (min-width: 1200px) {
+    section {
+      margin-left: 14vw;
+      padding-left: 64px;
     }
   }
   @container (min-width: 700px) {
     .belief {
       grid-template:
-        'title title' auto 'sliders chart' auto 'story story' auto 'weights weights' auto /
-        minmax(0, 300px) minmax(0, 1fr);
+        'title title' auto 'buttons buttons' auto 'sliders chart' auto 'story story' auto
+        'weights weights' auto / minmax(0, 300px) minmax(0, 1fr);
       gap: 24px 48px;
     }
     h2 {
       grid-area: title;
+      padding: 0;
       font-size: 28px;
     }
     .buttons {
-      grid-area: title;
-      justify-self: end;
+      grid-area: buttons;
     }
     .buttons :global(button) {
       flex: none;
@@ -313,7 +332,6 @@ const groups: { title: string; sliders: { key: keyof Belief; name: string }[] }[
     }
     .sliders > * + * {
       padding-top: 18px;
-      border-top: 1px solid var(--line);
     }
     .group {
       display: block;
@@ -330,9 +348,14 @@ const groups: { title: string; sliders: { key: keyof Belief; name: string }[] }[
       padding-top: 6px;
     }
     .key {
+      justify-content: flex-start;
       gap: 8px 24px;
       margin-top: 14px;
       font-size: 12px;
+    }
+    .key span::before {
+      width: 18px;
+      margin-right: 6px;
     }
     .story {
       grid-area: story;
@@ -352,6 +375,20 @@ const groups: { title: string; sliders: { key: keyof Belief; name: string }[] }[
       height: 12px;
     }
   }
+  /* Below this, the title and the buttons do not fit in one row. */
+  @container (min-width: 940px) {
+    .belief {
+      grid-template:
+        'title buttons' auto 'sliders chart' auto 'story story' auto 'weights weights' auto /
+        300px minmax(0, 1fr);
+    }
+    h2 {
+      width: max-content;
+    }
+    .buttons {
+      justify-self: end;
+    }
+  }
   @media (scripting: none) {
     .sliders {
       order: 0;
@@ -359,6 +396,13 @@ const groups: { title: string; sliders: { key: keyof Belief; name: string }[] }[
     .field {
       display: flex;
       justify-content: space-between;
+    }
+    /* Each value keeps its name; only the control goes. */
+    .field :global(.slider) {
+      display: block;
+    }
+    .field :global(input) {
+      display: none;
     }
   }
 </style>

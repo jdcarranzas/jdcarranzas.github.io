@@ -8,7 +8,7 @@ for (const [width, height] of [
 ] as const)
   test(`at ${width} × ${height} the shape of the logo is clear of the title`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    for (const route of ['/', '/404.html']) {
+    for (const route of ['/', '/404.html', '/research/']) {
       await page.goto(route);
       await page.evaluate(() => document.fonts.ready);
       const crossed = await page.evaluate(() => {
