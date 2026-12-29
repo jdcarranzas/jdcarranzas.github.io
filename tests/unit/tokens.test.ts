@@ -1,6 +1,6 @@
 import { globSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { parseTokens } from '../../src/lib/tokens';
+import { contrast, parseTokens } from '../../src/lib/tokens';
 
 const css = readFileSync('src/styles/tokens.css', 'utf8');
 const tokens = parseTokens(css);
@@ -40,18 +40,6 @@ test('no other file writes a color', () => {
     );
   expect(found).toEqual([]);
 });
-
-const luminance = (hex: string) => {
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-};
-const contrast = (a: string, b: string) => {
-  const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
-  return (high! + 0.05) / (low! + 0.05);
-};
 
 const pairs = [
   ['ink', 'bg'],

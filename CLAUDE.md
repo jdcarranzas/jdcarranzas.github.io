@@ -24,7 +24,7 @@ Sitio estático en Astro, publicado en GitHub Pages. Concepto: "cuaderno de labo
   no se muestra.
 - **Un solo acento, `#2f2bff`, en los dos modos** (Juan, 2026-12-29). Marca datos vivos e interacción, y va también en las formas grandes y en el
   panel de la cifra principal (`.blk`). Sobre fondo oscuro da 2.6:1, así que **ningún texto va en `accent`: usa `--acc-text`**, que en oscuro es
-  `ink`. Única excepción, por pedido de Juan: *care*, *patience* y *breaks* en el título del Home; un test la nombra.
+  `ink`. El foco del teclado también lo usa. Única excepción, por pedido de Juan: *care*, *patience* y *breaks* en el título del Home; un test la nombra.
 - **Bloques desfasados:** todo el ancho, con márgenes de 40 a 72 px. Un panel del tono contrario (`.inv`) corrido hasta el borde, con **una sola
   esquina redonda**. Sin líneas entre secciones: quedan las de gráficos, cajas, botones y lo seleccionado.
 - **Las etiquetas van en Inter y en minúscula.** La letra de código queda dentro de los gráficos.

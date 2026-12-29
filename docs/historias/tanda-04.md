@@ -59,6 +59,7 @@ Los íconos del menú no son excepción: sin la casita, a 360 px caben los cinco
 - [ ] Los [criterios móviles](README.md#criterios-móviles-de-toda-página) se cumplen, con las excepciones de arriba.
 - [ ] Comparada con la maqueta a 1440, 390 y 360 px, en claro y en oscuro. El PR trae esas capturas.
 - [ ] También se ve bien a 1025 y a 1920 px, que la maqueta no cubre: nada se corta ni se encima.
+- [ ] Cada página se revisa también a 768 × 1024 (tableta) y a 844 × 390 (teléfono acostado).
 - [ ] Ningún estilo de un juguete le cae a otro. Las clases genéricas (`.lane`, `.right`) se acotan a su componente.
 - [ ] Sin JavaScript, al imprimir y con `prefers-reduced-motion`, cada página se lee completa.
 - [ ] `just check` y Lighthouse en verde.
@@ -182,6 +183,7 @@ Los íconos del menú no son excepción: sin la casita, a 360 px caben los cinco
 **Criterios de aceptación**
 - [ ] **Research, en el teléfono:** la curva, el texto "You guessed…", los pesos, los botones y los cuatro sliders caben a 360 × 704. No hay hueco encima de
       "You guessed".
+- [ ] **Research a 844 px:** en la maqueta los botones se enciman con el título del simulador. Ahí no se copia: no se tocan.
 - [ ] **How I work with AI, en el teléfono:** la línea se reemplaza por el infinito en vertical, con los mismos cinco casos y el regreso cuando un cambio se
       rechaza. Los botones van en dos filas de tres. Los botones, el infinito y el relato caben juntos a 360 × 704.
 - [ ] Las pruebas de dónde se detiene cada caso siguen pasando sin cambios.
