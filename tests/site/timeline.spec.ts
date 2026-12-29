@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { jobs, milestones, studies } from '../../src/lib/timeline';
+import { START, jobs, milestones, monthOf, studies } from '../../src/lib/timeline';
 import { expectOnScreen, expectStops, scroll, toTop } from './screen';
 
 const chart = (page: Page) => page.getByRole('slider', { name: 'Career timeline' });
@@ -13,6 +13,14 @@ async function open(page: Page) {
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
   await toTop(page.locator('.travel'));
+}
+/** The site says where it ends: the month of its build. */
+const endOf = async (page: Page) => Number(await chart(page).getAttribute('aria-valuemax'));
+/** Where a date is, as a share of the width of the chart. */
+async function shareOf(page: Page, date: number) {
+  const { width } = (await chart(page).boundingBox())!;
+  const years = Math.floor(await endOf(page)) + 1 - START;
+  return (18 + ((date - START) / years) * (width - 36)) / width;
 }
 /** A finger that goes from one point of the chart to another, given as shares of its size. */
 async function drag(page: Page, from: [number, number], to: [number, number]) {
@@ -42,6 +50,7 @@ test('it opens at the end, and the milestones are in the order of the board', as
 
 test('the keyboard: a quarter with the arrows, and Home and End', async ({ page }) => {
   await open(page);
+  const end = await endOf(page);
   await chart(page).focus();
   await page.keyboard.press('Home');
   await expect(title(page)).toHaveText('B.Sc. Economics');
@@ -50,8 +59,11 @@ test('the keyboard: a quarter with the arrows, and Home and End', async ({ page 
   await expect(chart(page)).toHaveAttribute('aria-valuenow', '2015.25');
   await page.keyboard.press('End');
   await page.keyboard.press('ArrowLeft');
-  await expect(chart(page)).toHaveAttribute('aria-valuenow', '2026.70');
-  await expect(chart(page)).toHaveAttribute('aria-valuetext', /^Sep 2026: Senior Data Scientist/);
+  await expect(chart(page)).toHaveAttribute('aria-valuenow', (end - 0.25).toFixed(2));
+  await expect(chart(page)).toHaveAttribute(
+    'aria-valuetext',
+    new RegExp(`^${monthOf(end - 0.25)}: Senior Data Scientist`),
+  );
 });
 
 test('each milestone leads to its date, and nothing moves', async ({ page, isMobile }) => {
@@ -61,13 +73,36 @@ test('each milestone leads to its date, and nothing moves', async ({ page, isMob
   for (const { title: name } of milestones) {
     if (isMobile) await button(page, name).tap();
     else await button(page, name).hover();
-    if (name === 'M.Sc. Statistics') {
-      await expect(title(page)).toHaveText('Senior Data Analyst');
-      await expect(detail(page).locator('.study.on').first()).toContainText(name);
-    } else await expect(title(page)).toHaveText(name);
+    await expect(title(page)).toHaveText(name);
+    await expect(button(page, name)).toHaveAttribute('aria-current', 'true');
     expect((await page.locator('.travel').boundingBox())!.height, name).toBe(height);
   }
   expect(await scroll(page)).toBe(top);
+});
+
+test('the M.Sc. has its job below; traveling, the job is first again', async ({
+  page,
+  isMobile,
+}) => {
+  await open(page);
+  const heading = detail(page).getByRole('heading', { level: 4 });
+  const below = detail(page).locator('.study.on');
+  const masters = button(page, 'M.Sc. Statistics');
+  await (isMobile ? masters.tap() : masters.click());
+  await expect(title(page)).toHaveText('M.Sc. Statistics');
+  await expect(heading).toHaveText('At the same time');
+  await expect(below).toHaveCount(2);
+  await expect(below.first()).toContainText('Senior Data Analyst');
+  await expect(below.first()).toContainText('Kinesso');
+  await expect(chart(page)).toHaveAttribute(
+    'aria-valuetext',
+    /^Feb 2021: M\.Sc\. Statistics, .*At the same time: Senior Data Analyst, /,
+  );
+
+  await chart(page).press('ArrowRight');
+  await expect(title(page)).toHaveText('Senior Data Analyst');
+  await expect(heading).toHaveText('Studying at the same time');
+  await expect(below.first()).toContainText('M.Sc. Statistics');
 });
 
 test('the pointer travels, with an animation that ends', async ({ page, isMobile }) => {
@@ -131,7 +166,7 @@ test('a tap on the chart, a swipe across it, and a swipe down that scrolls', asy
   const { width, height } = (await chart(page).boundingBox())!;
   const top = await scroll(page);
   // The row of squares goes to the nearest milestone; the rest of the chart, to the date under the finger.
-  const itau = 18 + ((jobs[0]!.from - 2015) / 12) * (width - 36);
+  const itau = (await shareOf(page, jobs[0]!.from)) * width;
   await chart(page).tap({ position: { x: itau - 4, y: height - 27 } });
   await expect(title(page)).toHaveText('Personal Bank Intern');
   await chart(page).tap({ position: { x: width * 0.2, y: 60 } });
@@ -139,7 +174,7 @@ test('a tap on the chart, a swipe across it, and a swipe down that scrolls', asy
   expect(await scroll(page)).toBe(top);
 
   test.skip(browserName !== 'chromium', 'only Chromium can send a real gesture');
-  await drag(page, [0.2, 0.5], [0.7, 0.55]);
+  await drag(page, [0.2, 0.5], [await shareOf(page, 2023), 0.55]);
   await expect(title(page)).toHaveText('Senior Data Analyst');
   expect(await scroll(page)).toBe(top);
 
