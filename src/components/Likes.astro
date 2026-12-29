@@ -90,14 +90,12 @@ const at = ([x, y]: number[]) => `--x:${x}px;--y:${y}px`;
   <div class="details" role="status">
     {nodes.map(({ id, summary, title, text, links }) => (
       <article data-detail={id} class:list={{ on: id === START }}>
-        <span class="mono">{summary}</span>
+        <span>{summary}</span>
         <h3 class="serif">{title}</h3>
         <p>{text}</p>
         <div>
           {links.map(({ slug, name }) => (
-            <a class="mono" href={`/projects/${slug}/`}>
-              {name} →
-            </a>
+            <a href={`/projects/${slug}/`}>{name} →</a>
           ))}
         </div>
       </article>
@@ -234,7 +232,7 @@ const at = ([x, y]: number[]) => `--x:${x}px;--y:${y}px`;
   }
   article > span {
     color: var(--acc-text);
-    font-size: 12px;
+    font-size: 13px;
   }
   h3 {
     margin: 2px 0 6px;
@@ -255,7 +253,7 @@ const at = ([x, y]: number[]) => `--x:${x}px;--y:${y}px`;
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    font-size: 12px;
+    font-size: 14px;
     text-underline-offset: 4px;
   }
 

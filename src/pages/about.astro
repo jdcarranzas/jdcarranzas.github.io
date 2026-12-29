@@ -1,6 +1,7 @@
 ---
 import Likes from '../components/Likes.astro';
 import Playlist from '../components/Playlist.astro';
+import Shape from '../components/Shape.astro';
 import Base from '../layouts/Base.astro';
 import { PROFILE } from '../lib/profile';
 
@@ -14,11 +15,11 @@ const facts = {
 ---
 
 <Base
-  narrow
   title="About · Juan David Carranza-Sánchez"
   description="From economics to Bayesian statistics to AI engineering: who I am, what I like, and how to reach me."
 >
   <section class="who">
+    <Shape />
     <div class="story">
       <h1 class="title">Hi, I’m Juan David.</h1>
       <p>
@@ -42,11 +43,11 @@ const facts = {
         do with academia.
       </p>
     </div>
-    <div>
+    <div class="facts inv">
       <dl>
         {Object.entries(facts).map(([name, fact]) => (
           <div>
-            <dt class="mono">{name}</dt>
+            <dt>{name}</dt>
             <dd>{fact}</dd>
           </div>
         ))}
@@ -69,7 +70,7 @@ const facts = {
           {PROFILE.email}
         </a>
       </div>
-      <a class="mono timeline" href="/#timeline">
+      <a class="timeline" href="/#timeline">
         the full timeline, 2015 to today →
       </a>
     </div>
@@ -84,7 +85,7 @@ const facts = {
     <Likes />
   </section>
 
-  <section class="music">
+  <section class="music blk">
     <div>
       <h2 class="heading">What I listen to while it runs</h2>
       <p>
@@ -106,8 +107,15 @@ const facts = {
     grid-template-columns: minmax(0, 1fr);
     gap: 40px;
   }
+  .who {
+    position: relative;
+    z-index: 0;
+    padding-top: 322px;
+  }
   .story {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
     gap: 18px;
     max-width: 640px;
     font-size: 17px;
@@ -121,20 +129,23 @@ const facts = {
   p {
     margin: 0;
   }
+  .facts {
+    margin: 0 calc(-1 * var(--gutter)) 0 20px;
+    padding: 40px var(--gutter) 32px 32px;
+    border-top-left-radius: 72px;
+  }
   dl {
     margin: 0;
-    border-top: 2px solid var(--ink);
   }
   dl div {
     display: grid;
     grid-template-columns: 96px minmax(0, 1fr);
     gap: 16px;
     padding: 12px 0;
-    border-bottom: 1px solid var(--line);
   }
   dt {
     color: var(--muted);
-    font-size: 12px;
+    font-size: 14px;
     line-height: 25px;
   }
   dd {
@@ -151,13 +162,19 @@ const facts = {
     align-items: center;
     min-height: 44px;
     margin-top: 12px;
-    font-size: 12px;
+    font-size: 14px;
     text-underline-offset: 4px;
   }
   .lead {
     max-width: 600px;
     margin-top: 14px;
     color: var(--muted);
+    font-size: 18px;
+  }
+  .music {
+    margin: 0 0 0 calc(-1 * var(--gutter));
+    padding: 36px var(--gutter) 40px;
+    border-top-right-radius: 48px;
   }
   .music p {
     max-width: 480px;
@@ -174,13 +191,25 @@ const facts = {
       margin-top: 112px;
     }
     .who {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-      gap: 80px;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 6vw;
+      padding-top: 5vw;
     }
-    .who > :last-child {
-      margin-top: 10px;
+    /* Wider than its column: the shape starts further right. */
+    h1 {
+      width: 58vw;
+    }
+    .story p {
+      max-width: 620px;
+    }
+    /* On top of the shape. */
+    .facts {
+      align-self: end;
+      margin: 27vw calc(-1 * var(--gutter)) 0 0;
+      padding: 48px var(--gutter) 40px 48px;
     }
     .story {
+      padding-top: 120px;
       font-size: 18px;
     }
     dd {
@@ -188,8 +217,12 @@ const facts = {
       line-height: 25px;
     }
     .music {
+      box-sizing: border-box;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 48px;
+      width: 84vw;
+      padding: 56px 56px 64px var(--gutter);
+      border-top-right-radius: 72px;
     }
   }
 </style>

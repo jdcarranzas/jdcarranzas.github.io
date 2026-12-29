@@ -50,6 +50,42 @@ test('at 1025 and 1920 px no page scrolls sideways, and its panels touch an edge
   }
 });
 
+test('no text of the opening sits on the shape of the logo', async ({ page }) => {
+  for (const width of [960, 1025, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of ['/', '/research/', '/how-i-work-with-ai/', '/now/', '/about/']) {
+      await page.goto(route);
+      await page.evaluate(() => document.fonts.ready);
+      const crossed = await page.evaluate(() => {
+        // The filled parts: the thin circle may pass behind a letter.
+        const parts = [...document.querySelectorAll('.shape path, .shape rect')].map((part) => {
+          const box = part.getBoundingClientRect();
+          const wide = part.getAttribute('stroke-width');
+          const half = wide
+            ? (Number(wide) / 2) * (part as SVGGraphicsElement).getScreenCTM()!.a
+            : 0;
+          return { left: box.left - half, top: box.top - half, bottom: box.bottom + half };
+        });
+        const main = document.querySelector('h1')!.parentElement!;
+        const texts = main.querySelectorAll(':scope > :is(h1, p)');
+        return [...texts].flatMap((text) => {
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          return [...range.getClientRects()]
+            .filter((line) =>
+              parts.some(
+                (part) =>
+                  line.right > part.left && line.top < part.bottom && line.bottom > part.top,
+              ),
+            )
+            .map(() => text.textContent);
+        });
+      });
+      expect(crossed, `${route} at ${width} px`).toEqual([]);
+    }
+  }
+});
+
 test('the menu has the names, and a way home', async ({ page }) => {
   await page.goto('/projects/');
   const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
