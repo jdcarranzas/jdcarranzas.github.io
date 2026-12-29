@@ -1,62 +1,45 @@
 ---
-interface Props {
+import DotToy from './DotToy.astro';
+
+/** A block of a project page. Where it goes: `figure` is the accent panel, `stat` the one on top of its corner, and `right` and `left` the panels that reach that edge. */
+type Props = {
   label: string;
-  /** Columns of six at desktop width. On phones a tile takes the whole width, or half. */
-  span: 1 | 2 | 3 | 4 | 6;
-  tall?: boolean;
-  half?: boolean;
-  /** At most one accent and one surface per page. */
-  tone?: 'accent' | 'surface';
-  /** Accent dot: the tile can be moved. */
-  live?: boolean;
-}
-const { label, span, tall, half, tone, live } = Astro.props;
+} & (
+  | { place: 'figure'; /** Project of the toy drawn with dots. */ toy: string }
+  | { place: 'stat' | 'half' | 'right' | 'left' }
+  | {
+      place?: never;
+      /** Columns of six on wide screens. */ span: 1.5 | 2 | 3 | 4 | 6;
+      rows?: number;
+    }
+);
+const { label, ...props } = Astro.props;
+const { place } = props;
+const panel =
+  place && { figure: 'blk halo', stat: 'inv', right: 'inv', left: 'inv', half: '' }[place];
 ---
 
-<div class:list={['tile', tone, { half, tall, live }]} style={`--span:${span}`}>
-  <div class="top mono">
+<div
+  class:list={['tile', place, panel]}
+  style={'span' in props && `--span:${props.span * 2};--rows:${props.rows ?? 1}`}
+>
+  <div class="top">
     <span class="label">{label}</span>
     <slot name="aside" />
   </div>
   <slot />
+  {'toy' in props && <DotToy toy={props.toy} cover=".tile.stat" />}
 </div>
 
 <style>
   .tile {
-    grid-column: span 2;
+    --card: var(--bg);
     container-type: inline-size;
+    grid-column: 1 / -1;
     justify-content: space-between;
-  }
-  /* The figure of a tile. Up to five characters fit in the narrowest one: its size follows the tile (cqi). */
-  .tile :global(.big) {
-    font-size: min(36px, 34cqi);
-    line-height: 1;
-    letter-spacing: -0.03em;
-  }
-  .tile :global(.note) {
-    color: var(--muted);
-    font-size: 11px;
-  }
-  .tile :global(.foot) {
-    padding-top: 8px;
-    border-top: 1px solid var(--line);
-  }
-  .half {
-    grid-column: span 1;
-  }
-  .surface {
-    --muted: var(--on);
-    --acc-text: var(--on);
-    border-color: var(--surface);
-    background: var(--surface);
-    color: var(--on);
-  }
-  .accent {
-    --muted: var(--onacc);
-    --acc-text: var(--onacc);
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--onacc);
+    padding: 14px 0 18px;
+    border: 0;
+    background: var(--bg);
   }
   .top {
     display: flex;
@@ -65,32 +48,146 @@ const { label, span, tall, half, tone, live } = Astro.props;
     justify-content: space-between;
     gap: 10px;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 13px;
   }
-  .label::before {
-    content: '';
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    margin-right: 8px;
-    border-radius: 50%;
-    background: var(--ink);
+  /* The figure of a tile. Up to five characters fit in the narrowest one: its size follows the tile (cqi). */
+  .tile :global(.big) {
+    --r: 6px;
+    font: 400 min(36px, 34cqi) / 1 var(--serif);
+    letter-spacing: -0.02em;
   }
-  .live .label::before {
-    background: var(--accent);
+  .tile :global(.note) {
+    color: var(--muted);
+    font-size: 12px;
   }
-  :is(.accent, .surface) .label::before {
-    background: currentColor;
+  .tile :global(.foot) {
+    padding-top: 8px;
   }
+  .half {
+    grid-column: span 1;
+  }
+
+  /* The panels reach the edge of the window, and each one has a single round corner. */
+  .figure {
+    position: relative;
+    justify-content: flex-start;
+    min-height: min(100vw, 560px);
+    /* The room of the toy. */
+    padding: 24px 24px calc(min(72vw, 400px) + 64px) var(--gutter);
+    margin-inline: calc(-1 * var(--gutter)) 40px;
+    overflow: hidden;
+    font-weight: 500;
+  }
+  .figure > :global(:not(.dot-toy)) {
+    position: relative;
+    z-index: 1;
+  }
+  .figure :global(.big) {
+    font-size: min(110px, 24cqi);
+  }
+  .figure :global(.note) {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .stat {
+    z-index: 1;
+    margin: -64px calc(-1 * var(--gutter)) 0 56px;
+    padding: 28px var(--gutter) 28px 32px;
+    border-top-left-radius: 48px;
+  }
+  .right,
+  .left {
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 36px var(--gutter) 28px;
+  }
+  .right {
+    border-top-left-radius: 48px;
+  }
+  .left {
+    border-top-right-radius: 48px;
+  }
+  @media (max-width: 959.98px) {
+    .right .label {
+      padding-left: 14px;
+    }
+  }
+
   @media (min-width: 960px) {
     .tile {
+      grid-row: span var(--rows, 1);
       grid-column: span var(--span);
+      padding: 16px 0 24px;
+    }
+    .top {
+      font-size: 14px;
     }
     .tile :global(.big) {
       font-size: min(44px, 34cqi);
     }
-    .tall {
-      grid-row: span 2;
+    .figure {
+      grid-row: 1;
+      grid-column: 8 / -1;
+      gap: 24px;
+      min-height: max(37vw, 390px);
+      margin: 0 calc(-1 * var(--gutter)) 0 0;
+      padding: 36px var(--gutter) max(24vw, 260px) 44px;
+    }
+    .figure :global(.big) {
+      font-size: min(9.6vw, 210px, 27cqi);
+    }
+    .figure :global(.note) {
+      max-width: 66%;
+    }
+    .stat {
+      grid-row: 2 / span 2;
+      grid-column: 7 / span 3;
+      margin: -5vw 0 0;
+      padding: 40px 32px 28px;
+      border-top-left-radius: 72px;
+    }
+    .stat :global(.big) {
+      font-size: min(76px, 34cqi);
+    }
+    .half {
+      grid-column: 10 / -1;
+    }
+    .right,
+    .left {
+      grid-column: 1 / -1;
+      margin: 28px calc(-1 * var(--gutter)) 28px 0;
+      padding: 44px var(--gutter) 36px 40px;
+    }
+    .right {
+      border-top-left-radius: 72px;
+    }
+    .left {
+      margin-inline: calc(-1 * var(--gutter)) 0;
+      padding-inline: var(--gutter) 40px;
+      border-top-right-radius: 72px;
+    }
+  }
+  /* Below this, a narrower panel would not fit the wide drawing of its toy. */
+  @media (min-width: 1200px) {
+    .figure :global(table) {
+      max-width: 66%;
+    }
+    .right {
+      grid-column: 2 / -1;
+      padding-left: 64px;
+    }
+    .left {
+      grid-column: 1 / 12;
+      padding-right: 56px;
+    }
+  }
+  @media print {
+    .figure {
+      min-height: 0;
+      padding-block: 24px;
+    }
+    /* Without the toy there is no room under the note. */
+    .stat {
+      margin-top: 0;
     }
   }
 </style>

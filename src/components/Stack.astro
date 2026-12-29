@@ -3,10 +3,11 @@ import Tile from './Tile.astro';
 
 interface Props {
   names: string[];
+  span?: 1.5 | 2 | 3;
 }
 ---
 
-<Tile label="STACK" span={2}>
+<Tile label="Stack" span={Astro.props.span ?? 2}>
   <ul class="mono">
     {Astro.props.names.map((name) => (
       <li>{name}</li>

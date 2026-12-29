@@ -5,11 +5,12 @@ interface Props {
   profile: string;
   /** Each one starts with its mark: ✓, or another one for what is missing or only warns. */
   gates: string[];
+  span?: 1.5 | 2;
 }
-const { profile, gates } = Astro.props;
+const { profile, gates, span = 2 } = Astro.props;
 ---
 
-<Tile label={`QUALITY GATES · PROFILE ${profile.toUpperCase()}`} span={2}>
+<Tile label={`Quality gates · profile ${profile}`} {span}>
   <ul class="mono">
     {gates.map((gate) => (
       <li class:list={{ missing: !gate.startsWith('✓') }}>{gate}</li>

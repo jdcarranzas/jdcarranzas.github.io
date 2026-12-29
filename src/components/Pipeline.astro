@@ -19,7 +19,7 @@ const foot = [`total ${clock(total)}${wait}`, 'bars include runner wait', `sha $
 const percent = (seconds: number) => `${((seconds / total) * 100).toFixed(2)}%`;
 ---
 
-<Tile label={`PIPELINE · GITHUB ACTIONS · ${run.toUpperCase()}`} span={4}>
+<Tile label={`Pipeline · GitHub Actions · ${run}`} span={4}>
   <span slot="aside">ci-standard · profile {profile}</span>
   <ol class="mono">
     {bars.map(({ name, seconds, from, to }) => (
@@ -32,7 +32,7 @@ const percent = (seconds: number) => `${((seconds / total) * 100).toFixed(2)}%`;
       </li>
     ))}
   </ol>
-  <div class="mono note foot">
+  <div class="note foot">
     <span>{foot.join(' · ')}</span>
     <span>✓ passed</span>
   </div>

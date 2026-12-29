@@ -42,8 +42,8 @@ test('the menu has the names, and a way home', async ({ page }) => {
   await expect(page.locator('nav .icon').first()).toBeHidden();
 });
 
-// No page uses cards or tiles yet: they are added to a real page, with its real styles.
-for (const kind of ['btn', 'btn solid', 'card', 'tile']) {
+// No tile is a link yet: they are added to a real page, with its real styles.
+for (const kind of ['btn', 'btn solid', 'tile']) {
   test(`${kind} has the same hard shadow with mouse and keyboard`, async ({ page }) => {
     await page.goto('/404.html');
     await page.locator('main').evaluate((main, name) => {

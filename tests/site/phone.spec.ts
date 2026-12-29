@@ -172,8 +172,8 @@ test('the title of the home is 240 px tall or less', async ({ page }) => {
   expect((await page.locator('h1').boundingBox())!.height).toBeLessThanOrEqual(240);
 });
 
-// No page uses cards or tiles yet: they are added to a real page, with its real styles.
-for (const kind of ['btn', 'card', 'tile']) {
+// No tile is a link yet: they are added to a real page, with its real styles.
+for (const kind of ['btn', 'tile']) {
   test(`${kind} answers while it is pressed, and nothing sticks after`, async ({ page }) => {
     await page.goto('/404.html');
     await page.locator('main').evaluate((main, name) => {

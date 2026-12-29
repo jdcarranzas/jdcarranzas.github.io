@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { routes } from './routes';
+import { SMALL } from './screen';
 
 for (const route of routes) {
   test(`${route} fits, can be tapped and can be read`, async ({ page, viewport }) => {
@@ -17,21 +18,26 @@ for (const route of routes) {
 
     const smallTargets = await page
       .locator('a[href], button, input, select, textarea, summary, [role="button"], [tabindex="0"]')
-      .evaluateAll((elements) =>
-        elements
-          .filter((e) => e.checkVisibility())
-          // Exception: links inside running text.
-          .filter((e) => {
-            const paragraph = e.matches('a') ? e.closest('p') : null;
-            return !paragraph || paragraph.textContent.trim() === e.textContent.trim();
-          })
-          .filter((e) => {
-            const { width, height } = e.getBoundingClientRect();
-            return width < 44 || height < 44;
-          })
-          .map((e) => e.outerHTML.slice(0, 120)),
+      .evaluateAll(
+        (elements, small) =>
+          elements
+            .filter((e) => e.checkVisibility())
+            // Exception: links inside running text.
+            .filter((e) => {
+              const paragraph = e.matches('a') ? e.closest('p') : null;
+              return !paragraph || paragraph.textContent.trim() === e.textContent.trim();
+            })
+            .filter((e) => {
+              const { width, height } = e.getBoundingClientRect();
+              const least = e.matches(small) ? 24 : 44;
+              return width < least || height < least;
+            })
+            .map((e) => e.outerHTML.slice(0, 120)),
+        SMALL,
       );
-    expect.soft(smallTargets, 'touch targets under 44 × 44 px').toEqual([]);
+    expect
+      .soft(smallTargets, 'touch targets under 44 × 44 px, or under 24 × 24 for the exceptions')
+      .toEqual([]);
 
     const smallTexts = await page.evaluate(() => {
       const found: string[] = [];

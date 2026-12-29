@@ -45,7 +45,7 @@ main {
   padding-block: 0 72px;
 }
 
-/* The pages that keep the previous design until WEB-19 and WEB-20. */
+/* The pages that keep the previous design until WEB-20. */
 main.narrow {
   box-sizing: border-box;
   width: 100%;
@@ -55,10 +55,6 @@ main.narrow {
 }
 .narrow .title {
   font-size: clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem);
-}
-.narrow .title.project {
-  font-size: clamp(2rem, 1.4rem + 2.8vw, 3.375rem);
-  line-height: 1.02;
 }
 .narrow .heading {
   font-size: clamp(1.875rem, 1.6rem + 1.2vw, 2.5rem);
@@ -129,7 +125,6 @@ main.narrow {
   color: var(--bg);
 }
 
-.card,
 .tile {
   display: flex;
   flex-direction: column;
@@ -140,11 +135,6 @@ main.narrow {
   text-decoration: none;
 }
 
-.card {
-  gap: 12px;
-  padding: 24px;
-}
-
 .tile {
   gap: 10px;
   padding: 18px;
@@ -152,7 +142,6 @@ main.narrow {
 
 /* One hard-shadow effect for mouse, keyboard and touch. Hover stays behind (hover: hover) so that it never sticks after a tap. */
 .btn,
-.card,
 .tile {
   --lift: 5px;
   --lift-shadow: var(--shadow);
@@ -170,7 +159,7 @@ main.narrow {
   --lift-shadow: var(--ink);
 }
 
-:is(.btn, a.card, a.tile):is(:focus-visible, :active) {
+:is(.btn, a.tile):is(:focus-visible, :active) {
   transform: translate(calc(-1 * var(--lift)), calc(-1 * var(--lift)));
   box-shadow: var(--lift) var(--lift) 0 var(--lift-shadow);
 }
@@ -186,7 +175,7 @@ main.narrow {
 }
 
 @media (hover: hover) {
-  :is(.btn, a.card, a.tile):hover {
+  :is(.btn, a.tile):hover {
     transform: translate(calc(-1 * var(--lift)), calc(-1 * var(--lift)));
     box-shadow: var(--lift) var(--lift) 0 var(--lift-shadow);
   }
@@ -210,7 +199,6 @@ main.narrow {
 
 @media (prefers-reduced-motion: reduce) {
   .btn,
-  .card,
   .tile {
     transition: none;
   }
