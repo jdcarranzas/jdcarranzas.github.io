@@ -1,6 +1,6 @@
 # Tanda 04 · Rediseño: bloques desfasados
 
-**Estado:** en curso (2026-12-29): WEB-18 hecha. Va **antes** de WEB-16, para que el repaso final se haga sobre el diseño definitivo.
+**Estado:** en curso (2026-12-29): WEB-18 y WEB-19 hechas. Va **antes** de WEB-16, para que el repaso final se haga sobre el diseño definitivo.
 
 **Objetivo de la tanda:** las doce páginas tienen el diseño de la maqueta, en escritorio y en teléfono, sin perder nada de lo que ya funciona.
 
@@ -140,35 +140,48 @@ Los íconos del menú no son excepción: sin la casita, a 360 px caben los cinco
 **Criterios de aceptación**
 
 *Todas*
-- [ ] La cifra principal va en el panel azul, con su juguete en puntos; los juguetes grandes, en paneles que alternan de lado.
-- [ ] La etiqueta de cada cifra se lee en claro y en oscuro.
-- [ ] "Keep looking around" usa el mismo componente del Home, con los otros cinco proyectos en el orden de siempre. Reemplaza el sorteo de tres.
+- [x] La cifra principal va en el panel azul, con su juguete en puntos; los juguetes grandes, en paneles que alternan de lado.
+- [x] La etiqueta de cada cifra se lee en claro y en oscuro.
+- [x] "Keep looking around" usa el mismo componente del Home, con los otros cinco proyectos en el orden de siempre. Reemplaza el sorteo de tres.
 
 *En el teléfono*
-- [ ] **Mapa del sistema** (tres fichas): recorrido, línea y relato caben en una pantalla de 390 × 844. El porqué de una pieza se abre sobre las últimas
+- [x] **Mapa del sistema** (tres fichas): recorrido, línea y relato caben en una pantalla de 390 × 844. El porqué de una pieza se abre sobre las últimas
       estaciones y se cierra con ×; las piezas fuera del recorrido se deslizan de lado.
-- [ ] **Siembra Futuro, las ocho reglas:** edades, texto, las diez filas y el slider caben en una pantalla de 390 × 844. No hay hueco entre las edades y
+- [x] **Siembra Futuro, las ocho reglas:** edades, texto, las diez filas y el slider caben en una pantalla de 390 × 844. No hay hueco entre las edades y
       el texto.
-- [ ] **AI News Agent, el corte:** el slider está siempre visible, cada puntaje ocupa una sola fila y el titular elegido sale debajo.
-- [ ] **IncidentOps, la bandeja:** los reportes son cuadritos, dos por fila. Los códigos `TRIAGE-01` a `10` solo se ven en escritorio.
+- [x] **AI News Agent, el corte:** el slider está siempre visible, cada puntaje ocupa una sola fila y el titular elegido sale debajo.
+- [x] **IncidentOps, la bandeja:** los reportes son cuadritos, dos por fila. Los códigos `TRIAGE-01` a `10` solo se ven en escritorio.
 
 *Journey Analytics*
-- [ ] El panel azul muestra **4.5%**, "Registration rate · synthetic data" y el intervalo del 95 %, en vez de `98 / 100`.
-- [ ] "Regression" pasa de `0` a **4 / 4**, "journeys match the independent verifiers".
-- [ ] El `98 of 100 runs green` se sigue leyendo en la ficha (hoy está en *Results*) y en la habilidad CI/CD de Projects.
+- [x] El panel azul muestra **4.5%**, "Registration rate · synthetic data" y el intervalo del 95 %, en vez de `98 / 100`.
+- [x] "Regression" pasa de `0` a **4 / 4**, "journeys match the independent verifiers".
+- [x] El `98 of 100 runs green` se sigue leyendo en la ficha (hoy está en *Results*) y en la habilidad CI/CD de Projects.
 
 *Beat the filter (AI News Agent)*
-- [ ] Reemplaza "Survival, illustrated", que se borra con su prueba. El corte del filtro sigue donde está, siempre visible.
-- [ ] Ocho titulares, uno a la vez: se elige *Leave it out* o *Let it in* y se ve qué hizo el filtro, con qué puntaje, y quién acertó.
-- [ ] Títulos, etiquetas y puntajes se leen de los datos del eval; solo se escriben las ocho notas. Un test comprueba que el filtro acierta 7 de estos 8 y
+- [x] Reemplaza "Survival, illustrated", que se borra con su prueba. El corte del filtro sigue donde está, siempre visible.
+- [x] Ocho titulares, uno a la vez: se elige *Leave it out* o *Let it in* y se ve qué hizo el filtro, con qué puntaje, y quién acertó.
+- [x] Títulos, etiquetas y puntajes se leen de los datos del eval; solo se escriben las ocho notas. Un test comprueba que el filtro acierta 7 de estos 8 y
       29 de los 30.
-- [ ] Al final dice quién ganó y ofrece jugar otra vez o ver los 30.
-- [ ] El marcador no se sale de la pantalla con ninguna combinación de aciertos, y distingue el error sin depender del color.
-- [ ] Se juega con teclado, y un lector de pantalla oye el resultado de cada respuesta. Sin JavaScript no se muestra.
+- [x] Al final dice quién ganó y ofrece jugar otra vez o ver los 30.
+- [x] El marcador no se sale de la pantalla con ninguna combinación de aciertos, y distingue el error sin depender del color.
+- [x] Se juega con teclado, y un lector de pantalla oye el resultado de cada respuesta. Sin JavaScript no se muestra.
 
 *Error del sitio publicado*
-- [ ] En IncidentOps, en escritorio, P0 a P3 quedan alineados arriba. Hoy P1 a P3 salen a media altura, porque `src/styles/cutoff.css` define `.lane`
+- [x] En IncidentOps, en escritorio, P0 a P3 quedan alineados arriba. Hoy P1 a P3 salen a media altura, porque `src/styles/cutoff.css` define `.lane`
       sin acotar y le cae a `.triage .lane`. Una prueba compara la posición de los cuatro encabezados.
+
+**Decisiones de Juan al empezar** (2026-12-29), donde la maqueta chocaba con una prueba o con lo que ya había:
+- **El índice "On this page"** se quita en escritorio, con sus enlaces de volver: los títulos van a la izquierda y el texto a la derecha. En el teléfono
+  sigue plegado. Su prueba es ahora solo de teléfono, y exige que en escritorio no esté.
+- **La numeración 01 a 06** de las secciones se quita, también del índice.
+
+**Notas**
+- Los [criterios comunes](#criterios-comunes) se cumplen en estas seis rutas; las casillas quedan abiertas hasta WEB-20.
+- **El porqué de una pieza** ocupa siempre el mismo alto, el del más largo, y no se desplaza por dentro como en la maqueta. Tapa las últimas estaciones
+  y el relato, pero no las piezas fuera del recorrido. La prueba que exigía que tomara el lugar del relato cambia con el criterio.
+- **Entre 960 y 1200 px** los paneles de los juguetes ocupan todo el ancho, porque corridos no les cabe el dibujo ancho.
+- **Las dos fallas del PR #18** quedan resueltas: `small` del mapa ya no se atenúa y `dl.totals` está bien formado. axe no marca nada en las seis fichas.
+- **La cita de *Technical decision*** va en `--acc-text`.
 
 **Depende de:** WEB-18.
 
