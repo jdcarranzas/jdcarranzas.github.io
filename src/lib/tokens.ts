@@ -26,7 +26,7 @@ const luminance = (hex: string) => {
   });
   return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
 };
-/** Contrast between two colors like `#2f2bff`, as WCAG defines it. */
+/** Contrast between two colors of six hex digits, as WCAG defines it. */
 export const contrast = (a: string, b: string) => {
   const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
   return (high! + 0.05) / (low! + 0.05);
