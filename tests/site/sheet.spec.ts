@@ -150,6 +150,11 @@ test('figures fit in their tiles at every width', async ({ page, isMobile }) => 
           figures.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent),
         );
       expect(cut, `${route} at ${width} px`).toEqual([]);
+      if (!isMobile) continue;
+      const [one, other] = await page
+        .locator('.half .big')
+        .evaluateAll((figures) => figures.map((e) => e.getBoundingClientRect().top));
+      expect(one, `${route} at ${width} px: the two halves line up`).toBeCloseTo(other!, 0);
     }
   }
 });
