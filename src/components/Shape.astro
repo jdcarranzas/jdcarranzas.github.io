@@ -62,6 +62,11 @@ const bell = Array.from({ length: 81 }, (_, i) => {
       width: 120px;
     }
   }
+  @media (min-width: 760px) {
+    .square {
+      right: calc(-1 * var(--gutter));
+    }
+  }
   @media (min-width: 960px) {
     .c {
       top: 8px;
@@ -73,7 +78,6 @@ const bell = Array.from({ length: 81 }, (_, i) => {
       width: 38vw;
     }
     .square {
-      right: calc(-1 * var(--gutter));
       width: 36vw;
     }
     .bell {
