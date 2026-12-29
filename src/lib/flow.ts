@@ -178,14 +178,3 @@ export function returnSpot(flow: Flow) {
   const between = (i: 0 | 1) => a[i]! + (b[i]! - a[i]!) * (at - low);
   return { x: between(0), y: between(1), under: (at + 14) % 240 < 28 };
 }
-
-/** The narrow drawing: a line down the screen, and the way back beside it. */
-export const ROW = 44;
-const TRUNK = 14;
-const SIDE = 38;
-export const rowOf = (at: number) => ROW * (Math.max(0, at) + 0.5);
-export const trunk = (to: number) => `M${TRUNK} ${rowOf(0)}V${rowOf(to)}`;
-export function returnPath(stop: number) {
-  const [from, to] = [rowOf(stop), rowOf(BUILDER)];
-  return `M${TRUNK} ${from}Q${SIDE} ${from} ${SIDE} ${from - 20}V${to + 20}Q${SIDE} ${to} ${TRUNK} ${to}`;
-}
