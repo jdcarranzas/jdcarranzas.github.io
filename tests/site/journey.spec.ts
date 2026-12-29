@@ -9,7 +9,7 @@ const map = (page: Page, name: string) => button(page, '#system-map', name);
 const network = (page: Page, name: string) => button(page, '#network', name);
 const key = (page: Page, name: string) => button(page, '#answer-key', name);
 const pixels = (page: Page) =>
-  page.locator('canvas').evaluate((e: HTMLCanvasElement) => e.toDataURL());
+  page.locator('#network canvas').evaluate((e: HTMLCanvasElement) => e.toDataURL());
 const detail = (page: Page) => page.locator('.detail.on');
 const lit = (page: Page) =>
   page

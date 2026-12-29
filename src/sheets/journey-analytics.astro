@@ -17,7 +17,8 @@ interface Props {
 }
 const { project } = Astro.props;
 const profile = project.data.profile!;
-const { ci, coverage, regression, tests } = data;
+const { ci, coverage, network, regression, tests } = data;
+const { observed } = network;
 const percent = (share: number) => `${(100 * share).toFixed(1)}%`;
 const stack = [
   'Python 3.12',
@@ -49,26 +50,27 @@ fed by: test-reports,
   <Fragment slot="note">Synthetic data only, with planted, known effects.</Fragment>
 
   <Fragment slot="bento">
-    <Tile label="REGRESSION" span={1} tall>
-      <span class="mono big">{regression.differences}</span>
-      <span class="mono note">
-        differences vs. independent verifiers · {regression.journeys} journeys
+    <Tile label="Registration rate · synthetic data" place="figure" toy={project.id}>
+      <span class="big halo">{observed.rate.toFixed(1)}%</span>
+      <span class="note">
+        95% interval {observed.low.toFixed(1)}–{observed.high.toFixed(1)}%
       </span>
     </Tile>
-    <Tile label="TESTS" span={1} half>
-      <span class="mono big">{tests}</span>
-    </Tile>
-    <Tile label="COVERAGE" span={1} half tone="surface">
-      <span class="mono big">{coverage}</span>
-    </Tile>
-    <Tile label={`GREEN CI RUNS · LAST ${ci.runs}`} span={2} tone="accent">
-      <span class="mono big">
-        {ci.green} / {ci.runs}
+    <Tile label="Regression" place="stat">
+      <span class="big">
+        {regression.matching} / {regression.journeys}
       </span>
+      <span class="note">journeys match the independent verifiers</span>
+    </Tile>
+    <Tile label="Tests" place="half">
+      <span class="big">{tests}</span>
+    </Tile>
+    <Tile label="Coverage" place="half">
+      <span class="big">{coverage}</span>
     </Tile>
 
     <SystemMap
-      label="THE ENGINE, OPENED UP · RUN A JOURNEY, THEN BREAK SOMETHING"
+      label="The engine, opened up · run a journey, then break something"
       map={data.map}
       note="paths follow the code at 3b65dbc · speed is illustrative"
     />
@@ -78,7 +80,7 @@ fed by: test-reports,
     <Pipeline {profile} {...data.pipeline} />
     <Durations {...data.durations} />
 
-    <Tile label="FOUR STAGES · ONE CONFIG" span={3}>
+    <Tile label="Four stages · one config" span={3}>
       <ol class="stages">
         {data.stages.map(({ name, question }, i) => (
           <li>
@@ -88,9 +90,9 @@ fed by: test-reports,
           </li>
         ))}
       </ol>
-      <span class="mono note foot">configs/*.json → tables/*.parquet → ja-report/1 → HTML</span>
+      <span class="note foot">configs/*.json → tables/*.parquet → ja-report/1 → HTML</span>
     </Tile>
-    <Tile label="PAGE CREDIT · REMOVAL EFFECT" span={3}>
+    <Tile label="Page credit · removal effect" span={3}>
       <span slot="aside">95% bootstrap</span>
       <ul class="mono credit">
         {data.credit.map(({ page, value, low, high }) => (
@@ -107,7 +109,7 @@ fed by: test-reports,
           </li>
         ))}
       </ul>
-      <span class="mono note foot">
+      <span class="note foot">
         share of registrations lost if the page were removed · both form steps = 1.00
       </span>
     </Tile>

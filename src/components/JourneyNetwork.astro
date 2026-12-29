@@ -14,7 +14,7 @@ const most = Math.max(...lines.map(({ count }) => count));
 const drawings = ['wide', 'tall'] as const;
 ---
 
-<Tile label={'JOURNEY NETWORK · SYNTHETIC "EVENTS" JOURNEY · LIVE SIMULATION'} span={6} live>
+<Tile label={'Journey network · synthetic "events" journey · live simulation'} span={6}>
   <Controls slot="aside">
     <button type="button" class="mono act play" id="network-play">
       play
@@ -54,7 +54,7 @@ const drawings = ['wide', 'tall'] as const;
     </div>
     <canvas></canvas>
   </div>
-  <div class="mono note foot">
+  <div class="note foot">
     <span>
       observed goal rate {observed.rate}% · 95% [{observed.low.toFixed(1)},{' '}
       {observed.high.toFixed(1)}] · {observed.sessions.toLocaleString('en-US')} sessions ·

@@ -15,7 +15,7 @@ const isOpen = (journey: number, item: number) =>
   journey === opened.journey && item === opened.item;
 ---
 
-<Tile label="THE ANSWER KEY · WHAT WE HID AND WHAT IT FOUND" span={6} live>
+<Tile label="The answer key · what we hid and what it found" place="left">
   <Controls slot="aside">
     <button type="button" class="mono act" id="check">
       run the check
@@ -88,17 +88,17 @@ const isOpen = (journey: number, item: number) =>
         items.map((item, i) => (
           <div class:list={['detail', { on: isOpen(j, i) }]} id={id(j, i)}>
             <div>
-              <span class="mono note">
+              <span class="note">
                 {name} · {item.kind}
               </span>
               <h2 class="serif">{item.name}</h2>
             </div>
             <div>
-              <span class="mono note">what we hid</span>
+              <span class="note">what we hid</span>
               <p>{item.hidden}</p>
             </div>
             <div>
-              <span class="mono note says">what the engine says</span>
+              <span class="note says">what the engine says</span>
               <p>{item.found}</p>
             </div>
           </div>
@@ -106,7 +106,7 @@ const isOpen = (journey: number, item: number) =>
       )}
     </div>
   </div>
-  <div class="mono note foot key-foot">
+  <div class="note foot key-foot">
     <span>
       last regression run, {regression.measured} · synthetic data · association, not causation
     </span>
