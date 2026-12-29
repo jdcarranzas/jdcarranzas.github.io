@@ -63,7 +63,6 @@
 }
 .system-map .piece small {
   font-size: 11px;
-  opacity: 0.85;
 }
 .system-map .broken {
   border-style: dashed;
@@ -136,13 +135,14 @@
     font-size: 12px;
   }
   .controls:has(> #map-play) #map-play {
+    min-height: 36px;
     padding: 0;
     border: 0;
     font-size: 13px;
     text-align: right;
   }
 
-  /* The line, then one place for the story or a reason, then the other pieces. */
+  /* The line, then the story, then the other pieces. */
   .system-map {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -152,10 +152,11 @@
     display: contents;
   }
   :where(.system-map) .path:not(.on),
-  .system-map .why {
+  .system-map .reasons {
     visibility: hidden;
   }
-  .system-map .open .why {
+  .system-map .open .why,
+  .system-map:has(.open) .close {
     visibility: visible;
   }
   .system-map:has(.open) .tale {
@@ -167,8 +168,20 @@
     width: 100%;
     max-width: 480px;
   }
-  .system-map :is(.tale, .why, .close) {
+  :where(.system-map) .tale {
     grid-area: 2 / 1;
+  }
+  /* Over the last stations and the story. All the reasons share one place, as tall as the longest one. */
+  .system-map .reasons {
+    display: grid;
+    position: absolute;
+    z-index: 3;
+    inset: auto 0 0;
+    grid-area: 1 / 1 / 3 / 2;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .system-map :is(.why, .close) {
+    grid-area: 1 / 1;
   }
   :where(.system-map) .others {
     grid-area: 3 / 1;
@@ -185,6 +198,11 @@
     color: var(--ink);
     font-family: var(--mono);
     cursor: pointer;
+  }
+
+  /* Under 44 px, so that the whole map fits on one screen. */
+  .system-map .stop button {
+    min-height: 38px;
   }
 
   :where(.system-map) .rail svg {
@@ -211,8 +229,8 @@
     right: 0;
     left: 0;
     display: flex;
-    height: 44px;
-    margin-top: -22px;
+    height: 38px;
+    margin-top: -19px;
   }
   :where(.system-map) .stop.branch {
     --x: 46px;
@@ -314,21 +332,19 @@
     color: var(--ink);
   }
 
-  .system-map :is(.tale, .why) {
-    margin-top: 10px;
-    padding: 10px 0;
-    border-top: 1px solid var(--line);
+  :where(.system-map) .tale {
+    padding: 6px 0 2px;
   }
   :where(.system-map) .tale p {
     margin: 0;
-    font-size: 20px;
-    line-height: 1.3;
+    font-size: 17px;
+    line-height: 1.22;
   }
   :where(.system-map) .cases {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
     gap: 8px;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
   }
   .system-map .cases button {
     padding: 4px 2px;
@@ -343,6 +359,9 @@
     color: var(--ink);
   }
   .system-map .why {
+    padding-top: 10px;
+    background: var(--card);
+    box-shadow: 0 -10px 14px var(--card);
     font-size: 14px;
     line-height: 1.45;
   }
@@ -371,23 +390,22 @@
     z-index: 1;
     align-self: start;
     justify-self: end;
-    margin: 10px -8px 0 0;
+    margin: 0 -8px 0 0;
     font-size: 13px;
-  }
-  .system-map:not(:has(.open)) .close {
-    visibility: hidden;
   }
 
   :where(.system-map) .others {
     display: flex;
-    flex-wrap: wrap;
-    align-content: start;
     align-items: center;
-    gap: 0 14px;
-    padding-top: 4px;
-    border-top: 1px solid var(--line);
+    gap: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
     color: var(--muted);
     font-size: 12px;
+  }
+  .system-map .others > * {
+    flex: none;
   }
   .system-map .others button {
     font-size: 12px;
@@ -424,6 +442,9 @@
     margin-bottom: 14px;
   }
   .system-map li {
+    display: contents;
+  }
+  .system-map .reasons {
     display: contents;
   }
   .system-map ul {
@@ -474,7 +495,6 @@
   }
   .system-map .why div {
     padding-top: 12px;
-    border-top: 1px solid var(--line);
   }
   .system-map .why div p {
     font-size: 15px;
@@ -519,9 +539,11 @@
   .system-map :is(.pick, .break, .close, .others, .path:not(.on)) {
     display: none;
   }
-  .system-map ul,
-  .system-map li {
+  .system-map :is(.reasons, ul, li) {
     display: block;
+    position: static;
+    grid-area: auto;
+    visibility: visible;
   }
   .system-map .piece {
     display: flex;
@@ -537,5 +559,10 @@
     .system-map .piece {
       width: var(--w);
     }
+  }
+}
+@media (max-width: 959.98px) {
+  .tile:has(> .system-map) {
+    gap: 6px;
   }
 }

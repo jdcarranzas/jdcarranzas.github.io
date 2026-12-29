@@ -1,7 +1,7 @@
 /** The narrow drawing of the map: one line down the screen, with a branch for each question to another piece. */
 import { pieceOf, scenarioOf, type Choice, type SystemMap } from './system-map';
 
-export const HEIGHT = 396;
+export const HEIGHT = 342;
 /** Distance from the left to the line and to the end of a branch. */
 const TRUNK = 14;
 const BRANCH = 46;
@@ -55,7 +55,7 @@ export function linePaths(map: SystemMap) {
         if (!buttons.has(at) && (set?.[requests!.key] ?? request) === request)
           buttons.set(at, { key, value, fixes: false });
 
-    const gap = Math.min(62, HEIGHT / stations.length);
+    const gap = Math.min(53, HEIGHT / stations.length);
     const top = (HEIGHT - gap * stations.length) / 2;
     const stops = stations.map((station, i) => {
       const {
@@ -90,7 +90,7 @@ export function linePaths(map: SystemMap) {
         from = y;
         return;
       }
-      const fork = y - 20;
+      const fork = y - 17;
       const off = state === 'skip';
       if (!off) legs.push({ d: `M${TRUNK} ${from}V${fork}` });
       legs.push({

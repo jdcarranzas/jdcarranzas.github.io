@@ -79,7 +79,7 @@ test.each(maps)('$file: every fault can be set at its piece, changed and taken a
 test.each(maps)('$file: every station has 44 px, a detail and its place in the line', ({ map }) => {
   for (const { stops, legs, story } of linePaths(map)) {
     expect(story).not.toBe('');
-    expect(HEIGHT / stops.length, 'at most nine stations').toBeGreaterThanOrEqual(44);
+    expect(HEIGHT / stops.length, 'at most nine stations').toBeGreaterThanOrEqual(38);
     expect(stops[0]!.branch).toBe(false);
     expect(stops.at(-1)!.branch).toBe(false);
     for (const { pieces, detail } of stops) if (pieces.length === 1) expect(detail).toBeTruthy();

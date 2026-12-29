@@ -37,7 +37,7 @@ const forScript = JSON.stringify({
 }).replaceAll('<', '\\u003c');
 ---
 
-<Tile {label} span={6} live>
+<Tile {label} place="right">
   <Controls slot="aside">
     {requests!.options.map(({ value, name }) => (
       <button
@@ -58,7 +58,7 @@ const forScript = JSON.stringify({
   <div class="map-rows">
     {others.map((row) => (
       <div class="map-row" role="group" aria-label={row.label}>
-        <span class="mono note">{row.label}</span>
+        <span class="note">{row.label}</span>
         <Controls>
           {row.options.map(({ value, name }) => (
             <button
@@ -89,40 +89,42 @@ const forScript = JSON.stringify({
         <i class="line" style={place(line)} />
       ))}
     </div>
-    <span class="mono note pick">why it's built this way · pick a piece</span>
+    <span class="note pick">why it's built this way · pick a piece</span>
     <SystemLine {map} {first} />
-    <ul>
-      {pieces.map(({ id, name, detail, box, why }) => (
-        <li class:list={{ picked: id === opened }}>
-          <button
-            type="button"
-            id={`piece-${id}`}
-            class:list={['mono', 'piece', { lit: lit.has(id), broken: broken.has(id) }]}
-            style={place(box)}
-            aria-controls={`why-${id}`}
-          >
-            <span>{name}</span>
-            {detail && <small>{broken.get(id) ?? detail}</small>}
-          </button>
-          <div class="why" id={`why-${id}`}>
-            <h2 class="serif">{why.title}</h2>
-            <p>{why.text}</p>
-            <div>
-              <span class="mono note">instead of</span>
-              <p>{why.instead}</p>
+    <div class="reasons">
+      <ul>
+        {pieces.map(({ id, name, detail, box, why }) => (
+          <li class:list={{ picked: id === opened }}>
+            <button
+              type="button"
+              id={`piece-${id}`}
+              class:list={['mono', 'piece', { lit: lit.has(id), broken: broken.has(id) }]}
+              style={place(box)}
+              aria-controls={`why-${id}`}
+            >
+              <span>{name}</span>
+              {detail && <small>{broken.get(id) ?? detail}</small>}
+            </button>
+            <div class="why" id={`why-${id}`}>
+              <h2 class="serif">{why.title}</h2>
+              <p>{why.text}</p>
+              <div>
+                <span class="note">instead of</span>
+                <p>{why.instead}</p>
+              </div>
+              <div>
+                <span class="note">the price</span>
+                <p>{why.price}</p>
+              </div>
+              <span class="note source">written down in {why.source}</span>
             </div>
-            <div>
-              <span class="mono note">the price</span>
-              <p>{why.price}</p>
-            </div>
-            <span class="mono note source">written down in {why.source}</span>
-          </div>
-        </li>
-      ))}
-    </ul>
-    <button type="button" class="mono close" aria-label="close">
-      ✕
-    </button>
+          </li>
+        ))}
+      </ul>
+      <button type="button" class="mono close" aria-label="close">
+        ✕
+      </button>
+    </div>
     <div class="map-notes mono">
       {map.notes.map(({ box, text, about }) => (
         <span style={place(box)}>
@@ -133,7 +135,7 @@ const forScript = JSON.stringify({
     </div>
     <i class="traveller" aria-hidden="true"></i>
   </div>
-  <div class="mono note foot map-foot">
+  <div class="note foot map-foot">
     <span>{note}</span>
     <span id="map-hint">{hints.cycling}</span>
   </div>
@@ -339,22 +341,24 @@ const forScript = JSON.stringify({
       go();
     });
 
-  /** Narrow: the reason takes the place of the story. */
+  /** Narrow: the reason opens over the last stations and the story. */
   function open(id: string | null) {
     for (const [other, piece] of pieces)
       piece.parentElement!.classList.toggle('open', other === id);
     for (const opener of openers) opener.ariaExpanded = String(opener.dataset['piece'] === id);
   }
+  /** The button that opened the reason: a piece can have two stations. */
+  let from: HTMLElement;
   for (const opener of openers)
     opener.addEventListener('click', () => {
+      from = opener;
       open(opener.ariaExpanded === 'true' ? null : opener.dataset['piece']!);
       held = true;
       go();
     });
   drawing.querySelector('.close')!.addEventListener('click', () => {
-    const opener = drawing.querySelector<HTMLElement>('.path.on [aria-expanded="true"]');
     open(null);
-    opener?.focus({ preventScroll: true });
+    from.focus({ preventScroll: true });
   });
   for (const button of drawing.querySelectorAll<HTMLElement>('[data-set]'))
     button.addEventListener('click', () => {

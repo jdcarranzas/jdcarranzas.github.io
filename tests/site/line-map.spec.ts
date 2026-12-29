@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PAGES } from './line-pages';
-import { expectOnScreen, expectStops, scroll, toTop } from './screen';
+import { SMALL, expectOnScreen, expectStops, scroll, toTop } from './screen';
 
 // The narrow drawing of the map: a line with branches.
 const tile = (page: Page) => page.locator('.tile', { has: page.locator('#system-map') });
@@ -159,7 +159,7 @@ for (const { slug, requests, pieces, long, order, faults } of PAGES)
       await expect(page.locator('.path.on :is(.bad, .skip, .fixes)')).toHaveCount(0);
     });
 
-    test('every piece can be tapped, and its reason takes the place of the story', async ({
+    test('every piece can be tapped, and its reason opens over the last stations until it is closed', async ({
       page,
     }) => {
       await open(page);
@@ -174,7 +174,10 @@ for (const { slug, requests, pieces, long, order, faults } of PAGES)
         );
         expect(new Set(ids).size, name).toBe(pieces);
       }
-      const place = (await story(page).boundingBox())!.y;
+      const rail = (await page.locator('.path.on .rail').boundingBox())!;
+      const others = (await page.locator('.path.on .others').boundingBox())!;
+      const close = button(page, 'close');
+      const tops = new Set<number>();
       for (const one of await page.locator('.path.on .stop [data-piece]').all()) {
         await one.click();
         const why = page.locator(`#${await one.getAttribute('aria-controls')}`);
@@ -184,13 +187,21 @@ for (const { slug, requests, pieces, long, order, faults } of PAGES)
         await expect(one).toHaveAttribute('aria-expanded', 'true');
         for (const text of ['instead of', 'the price', 'written down in'])
           await expect(why).toContainText(text);
-        expect((await why.boundingBox())!.y).toBe(place);
+        const box = (await why.boundingBox())!;
+        tops.add(box.y);
+        // The first stations stay in view, and so do the pieces that are not on the path.
+        expect(box.y).toBeGreaterThan(rail.y + 80);
+        expect(box.y).toBeLessThan(rail.y + rail.height);
+        expect(box.y + box.height).toBeLessThanOrEqual(others.y + 0.5);
         expect(await scroll(page)).toBe(top);
         expect(await height()).toBe(before);
+        await close.click();
+        await expect(page.locator('.why:visible')).toHaveCount(0);
+        await expect(close).toBeHidden();
+        await expect(story(page)).toBeVisible();
+        await expect(one).toBeFocused();
       }
-      await button(page, 'close').click();
-      await expect(story(page)).toBeVisible();
-      await expect(page.locator('.why:visible')).toHaveCount(0);
+      expect(tops.size, 'always at the same place').toBe(1);
       // One that is not on the path, and closed again with the same button.
       const other = page.locator('.path.on .others button').first();
       await other.focus();
@@ -235,7 +246,7 @@ for (const { slug, requests, pieces, long, order, faults } of PAGES)
           expect(await height(), when).toBe(before);
           expect((await page.locator('#system-map').boundingBox())!.y, when).toBe(line);
 
-          const wrong = await tile(page).evaluate((e) => {
+          const wrong = await tile(page).evaluate((e, small) => {
             const shown = [
               ...e.querySelectorAll<HTMLElement>('button, .stop :is(span, small)'),
             ].filter((one) => one.checkVisibility({ visibilityProperty: true }));
@@ -249,7 +260,10 @@ for (const { slug, requests, pieces, long, order, faults } of PAGES)
               b.top + 0.5 < a.bottom;
             return [
               ...buttons
-                .filter((_, i) => boxes[i]!.width < 44 || boxes[i]!.height < 44)
+                .filter((one, i) => {
+                  const least = one.matches(small) ? 24 : 44;
+                  return boxes[i]!.width < least || boxes[i]!.height < least;
+                })
                 .map((one) => `small: ${one.textContent}`),
               ...buttons
                 .filter((_, i) => boxes.some((box, j) => j !== i && over(box, boxes[i]!)))
@@ -274,7 +288,7 @@ for (const { slug, requests, pieces, long, order, faults } of PAGES)
                   : [];
               }),
             ];
-          });
+          }, SMALL);
           expect(wrong, when).toEqual([]);
         };
         for (const [request, fault] of states) {

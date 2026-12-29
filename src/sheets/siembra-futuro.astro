@@ -51,8 +51,17 @@ fed by: 3 test reports, image,
   <Fragment slot="note">course project, team of three · {data.release} · December 2026</Fragment>
 
   <Fragment slot="bento">
-    <Tile label="TESTS PASSING" span={1} tall>
-      <span class="mono big">{tests.reduce((sum, [, count]) => sum + count, 0)}</span>
+    <Tile label="Rules broken on purpose · caught" place="figure" toy={project.id}>
+      <span class="big halo">
+        {mutation.caught} / {mutation.rules}
+      </span>
+      <span class="note">
+        it was {mutation.caughtBefore} before the audit, with the same {mutation.coverage} line
+        coverage
+      </span>
+    </Tile>
+    <Tile label="Tests passing" place="stat">
+      <span class="big">{tests.reduce((sum, [, count]) => sum + count, 0)}</span>
       <ul class="mono">
         {tests.map(([level, count]) => (
           <li>
@@ -61,46 +70,37 @@ fed by: 3 test reports, image,
           </li>
         ))}
       </ul>
-      <span class="mono note">run on every change · none of them calls an LLM</span>
+      <span class="note">run on every change · none of them calls an LLM</span>
     </Tile>
-    <Tile label="TIMELINE, P95" span={1} half>
-      <span class="mono big">{data.timelineP95}</span>
-      <span class="mono note">at 50 requests/s, on one desktop</span>
+    <Tile label="Timeline, P95" place="half">
+      <span class="big">{data.timelineP95}</span>
+      <span class="note">at 50 requests/s, on one desktop</span>
     </Tile>
-    <Tile label="LLM JUDGE, KAPPA" span={1} half tone="surface">
-      <span class="mono big">{judge.kappa}</span>
-      <span class="mono note">
+    <Tile label="LLM judge, kappa" place="half">
+      <span class="big">{judge.kappa}</span>
+      <span class="note">
         against one person, {judge.cases} cases: not validated, so it gates nothing
-      </span>
-    </Tile>
-    <Tile label="RULES BROKEN ON PURPOSE · CAUGHT" span={2} tone="accent">
-      <span class="mono big">
-        {mutation.caught} / {mutation.rules}
-      </span>
-      <span class="mono note">
-        it was {mutation.caughtBefore} before the audit, with the same {mutation.coverage} line
-        coverage
       </span>
     </Tile>
 
     <SystemMap
-      label="THE SYSTEM, OPENED UP · SEND A REQUEST, THEN BREAK SOMETHING"
+      label="The system, opened up · send a request, then break something"
       map={data.map}
       note="paths follow the code · speed is illustrative · AI replies are scripted, no model is called"
     />
     <Evals />
     <GrowingUp />
 
-    <Tile label="GREEN CHECKS THAT PROVED LITTLE" span={3}>
+    <Tile label="Green checks that proved little" span={3}>
       <p class="serif question">What would have to break for this test to fail?</p>
       <Table
         columns={['it said', 'it hid', 'what exposed it']}
         rows={data.greens}
         widths={[32, 34, 34]}
       />
-      <span class="mono note foot">all four written by AI, found during the review and fixed</span>
+      <span class="note foot">all four written by AI, found during the review and fixed</span>
     </Tile>
-    <Tile label="WHAT IT KNOWS" span={3}>
+    <Tile label="What it knows" span={3}>
       <dl class="mono">
         {data.knows.map(([name, count]) => (
           <div>
@@ -109,7 +109,7 @@ fed by: 3 test reports, image,
           </div>
         ))}
       </dl>
-      <span class="mono note foot">
+      <span class="note foot">
         schools and programs cover Bogotá, Medellín and San José del Guaviare · exam scores from
         2022, programs from 2021 · nothing about the child is stored
       </span>
