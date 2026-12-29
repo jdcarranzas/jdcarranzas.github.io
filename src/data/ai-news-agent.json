@@ -13,6 +13,22 @@
     "recorded": "20 Oct 2026",
     "cutoff": 6,
     "opened": 12,
+    "round": [
+      { "case": 11, "why": "The name gives little away: Voxtral is a family of speech models." },
+      { "case": 28, "why": "A trap: here “AI” means artificial insemination." },
+      {
+        "case": 22,
+        "why": "Borderline: an AI feature inside an ordinary product. Labelled relevant."
+      },
+      { "case": 17, "why": "A port of a programming language tool, with no AI in it." },
+      {
+        "case": 12,
+        "why": "It is about models repeating false data. With no summary to read, the filter saw “no clear connection to AI/ML topics”."
+      },
+      { "case": 13, "why": "An engine for running language models. The name is the only clue." },
+      { "case": 29, "why": "A trap: “AI-ready” is marketing on a story about funding." },
+      { "case": 15, "why": "CA stands for certificate authority: a security story, not an AI one." }
+    ],
     "cases": [
       { "title": "GPT-4 Released by OpenAI", "relevant": true, "score": 10, "level": "easy" },
       {

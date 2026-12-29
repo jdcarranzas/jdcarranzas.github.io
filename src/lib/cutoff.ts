@@ -46,3 +46,21 @@ export const fate = (one: Case, cutoff: number) =>
   `${one.note ? 'With' : `Labelled ${one.relevant ? 'relevant' : 'not relevant'}, and with`} this cutoff it is ${
     keeps(one, cutoff) ? 'kept' : one.relevant ? 'lost' : 'left out'
   }.`;
+
+/** Beat the filter: eight of the headlines, one by one, with what each one hides. */
+export const round = golden.round.map(({ case: i, why }) => ({ ...cases[i]!, why }));
+const hits = (answers: boolean[]) => answers.filter(Boolean).length;
+/** The row of squares of a player, for a screen reader. */
+export const tally = (name: string, answers: boolean[]) =>
+  `${name}: ${hits(answers)} right of ${answers.length}`;
+
+/** The end of the game, from whether each answer of the person was right. */
+export function result(mine: boolean[]) {
+  const [you, filter] = [hits(mine), hits(round.map((one) => right(one, USED)))];
+  const all = hits(cases.map((one) => right(one, USED)));
+  return {
+    count: you > filter ? 'you beat the filter' : you === filter ? 'it’s a tie' : 'the filter wins',
+    title: `You ${you}, the filter ${filter}`,
+    note: `These eight include the only headline it gets wrong. Over all ${cases.length}, it gets ${all} right. They are all in the eval above, where you can move its cutoff.`,
+  };
+}

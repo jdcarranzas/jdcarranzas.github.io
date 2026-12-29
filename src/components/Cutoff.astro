@@ -17,23 +17,11 @@ const labels = {
 const numbered = cases.map((one, i) => ({ ...one, i }));
 ---
 
-<Tile label={`THE EVAL · ${cases.length} LABELLED HEADLINES, MOVE THE CUTOFF`} span={6} live>
+<Tile label={`The eval · ${cases.length} labelled headlines, move the cutoff`} span={6}>
   <div class="cutoff" id="cutoff">
-    <div class="control">
-      <Slider
-        id="cut"
-        label="score needed to get in"
-        min={1}
-        max={10}
-        step={1}
-        page={1}
-        value={USED}
-        text={String(USED)}
-      />
-      <span class="mono" id="cut-now">
-        {USED}
-      </span>
-    </div>
+    <p class="serif story" id="cut-story">
+      {storyAt(USED)}
+    </p>
     <dl class="mono">
       {Object.entries(labels).map(([key, label]) => (
         <div>
@@ -42,22 +30,6 @@ const numbered = cases.map((one, i) => ({ ...one, i }));
         </div>
       ))}
     </dl>
-    <p class="serif story" id="cut-story">
-      {storyAt(USED)}
-    </p>
-    <div class="details">
-      {numbered.map((one) => (
-        <article class:list={['detail', { on: one.i === golden.opened }]} id={`headline-${one.i}`}>
-          <span class="mono note">
-            headline {one.i + 1} · {one.level} · scored {one.score}
-          </span>
-          <h2 class="serif">{one.title}</h2>
-          <p>
-            {one.note} <span class="fate">{fate(one, USED)}</span>
-          </p>
-        </article>
-      ))}
-    </div>
     <div class="lanes">
       {SCORES.map((score) => (
         <div class="lane" data-score={score}>
@@ -83,8 +55,36 @@ const numbered = cases.map((one, i) => ({ ...one, i }));
       ))}
       <i class="cut" id="cut-line" aria-hidden="true"></i>
     </div>
+    <div class="details">
+      {numbered.map((one) => (
+        <article class:list={['detail', { on: one.i === golden.opened }]} id={`headline-${one.i}`}>
+          <span class="note">
+            headline {one.i + 1} · {one.level} · scored {one.score}
+          </span>
+          <h2 class="serif">{one.title}</h2>
+          <p>
+            {one.note} <span class="fate">{fate(one, USED)}</span>
+          </p>
+        </article>
+      ))}
+    </div>
+    <div class="control">
+      <Slider
+        id="cut"
+        label="score needed to get in"
+        min={1}
+        max={10}
+        step={1}
+        page={1}
+        value={USED}
+        text={String(USED)}
+      />
+      <span class="mono" id="cut-now">
+        {USED}
+      </span>
+    </div>
   </div>
-  <div class="mono note foot cutoff-foot">
+  <div class="note foot cutoff-foot">
     <span>filled: relevant to AI · empty: not relevant · ✕: the filter got it wrong</span>
     <span>
       recorded with {golden.model} on {golden.recorded} · one run
@@ -136,14 +136,9 @@ const numbered = cases.map((one, i) => ({ ...one, i }));
     details.forEach((detail, i) => write(detail.querySelector('.fate')!, fate(cases[i]!, cutoff)));
   }
 
-  const slider = new Slider(get('cut') as HTMLInputElement, String, () => {
-    toy.classList.remove('reading');
-    render();
-  });
+  const slider = new Slider(get('cut') as HTMLInputElement, String, render);
   for (const cell of cells)
     cell.addEventListener('click', () => {
-      // On phones the headline takes the place of the story, until the cutoff moves.
-      toy.classList.add('reading');
       for (const other of cells) other.ariaPressed = String(other === cell);
       details.forEach((detail, i) =>
         detail.classList.toggle('on', i === Number(cell.dataset['case'])),

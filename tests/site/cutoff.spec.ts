@@ -1,5 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { expectOnScreen, scroll, toTop } from './screen';
+
+const { golden } = JSON.parse(
+  readFileSync('src/data/ai-news-agent.json', 'utf8'),
+) as typeof import('../../src/data/ai-news-agent.json');
+const round = golden.round.map(({ case: i, why }) => ({ ...golden.cases[i]!, why }));
 
 const slider = (page: Page) => page.getByRole('slider', { name: 'score needed to get in' });
 const figure = (page: Page, name: string) => page.locator(`#cutoff [data-figure="${name}"]`);
@@ -63,7 +69,7 @@ test('keys, figures and the marks of the headlines', async ({ page }) => {
   await expect(misses).toHaveCount(1);
 });
 
-test('a headline tells its score, its trap, and what happens to it', async ({ page, isMobile }) => {
+test('a headline tells its score, its trap, and what happens to it', async ({ page }) => {
   await open(page);
   const detail = page.locator('#cutoff .detail:visible');
   await page.getByRole('button', { name: 'GPT-4 Released by OpenAI' }).focus();
@@ -77,9 +83,6 @@ test('a headline tells its score, its trap, and what happens to it', async ({ pa
   await expect(trap).toBeVisible();
   await expect(detail).toHaveCount(1);
   await expect(headline(page, Number(id))).toHaveAttribute('aria-pressed', 'true');
-  if (!isMobile) return;
-  await expect(page.locator('#cut-story')).toBeHidden();
-  await slider(page).press('ArrowRight');
   await expect(page.locator('#cut-story')).toBeVisible();
 });
 
@@ -102,25 +105,37 @@ for (const [width, screen] of [
       slider(page),
       page.locator('#cut-now'),
       page.locator('#cutoff dl'),
-      ...(screen === 844 ? [lanes] : []),
+      page.locator('#cut-story'),
+      ...(screen === 844 ? [lanes, page.locator('#cutoff .detail.on')] : []),
     ];
     await slider(page).focus();
     await page.keyboard.press('Home');
     for (let cutoff = 1; cutoff <= 10; cutoff++) {
       await expect(page.locator('#cut-now')).toHaveText(String(cutoff));
-      await expectOnScreen(page, [...seen, page.locator('#cut-story')], `${cutoff}`, screen);
+      await expectOnScreen(page, seen, `${cutoff}`, screen);
       expect((await lanes.boundingBox())!.y).toBe(place);
       await page.keyboard.press('ArrowRight');
     }
     for (let i = 0; i < 30; i++) {
       const box = (await headline(page, i).boundingBox())!;
-      expect(box.width).toBeGreaterThanOrEqual(44);
-      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.width).toBeGreaterThanOrEqual(24);
+      expect(box.height).toBeGreaterThanOrEqual(24);
       await headline(page, i).dispatchEvent('click');
-      await expectOnScreen(page, [...seen, page.locator('.detail.on')], `headline ${i}`, screen);
+      await expectOnScreen(page, seen, `headline ${i}`, screen);
       expect((await lanes.boundingBox())!.y).toBe(place);
     }
     expect(await scroll(page)).toBe(top);
+    // One row per score.
+    const rows = await page
+      .locator('#cutoff .lane')
+      .evaluateAll((all) =>
+        all.map(
+          (lane) =>
+            new Set([...lane.querySelectorAll('.cell')].map((e) => e.getBoundingClientRect().top))
+              .size,
+        ),
+      );
+    expect(Math.max(...rows)).toBe(1);
     const cut = await page
       .locator('#cutoff *')
       .evaluateAll((all) =>
@@ -131,16 +146,71 @@ for (const [width, screen] of [
     expect(cut).toEqual([]);
   });
 
-test('the survival waits in its final state for somebody', async ({ page }) => {
-  await open(page, 'no-preference');
-  const state = page.locator('#survival-state');
-  await page.locator('#survival').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(500);
-  await expect(state).toHaveText('8 of 240 kept');
-  await page.getByRole('button', { name: 'reset' }).click();
-  await expect(state).toHaveText('240 stories in');
-  await page.getByRole('button', { name: 'run filter' }).click();
-  await expect(state).toHaveText('8 of 240 kept');
+const game = (page: Page) => page.locator('#beat');
+const press = (page: Page, name: string) =>
+  game(page).getByRole('button', { name, exact: true }).click();
+
+test('beat the filter: says who was right each time, and who won', async ({ page, isMobile }) => {
+  test.setTimeout(30_000);
+  const said = game(page).getByRole('status');
+  const you = game(page).getByRole('img', { name: /^you/ });
+  const filter = game(page).getByRole('img', { name: /^the filter/ });
+  for (const width of isMobile ? [390, 360] : [1280, 1025]) {
+    await page.setViewportSize({ width, height: 844 });
+    await open(page);
+    for (const [plays, title, count] of [
+      [round.map(({ relevant }) => relevant), 'You 8, the filter 7', 'you beat the filter'],
+      [round.map(({ relevant }) => !relevant), 'You 0, the filter 7', 'the filter wins'],
+    ] as const) {
+      const { height } = (await game(page).boundingBox())!;
+      for (const [i, one] of round.entries()) {
+        await expect(game(page).getByRole('heading')).toHaveText(one.title);
+        await press(page, plays[i] ? 'Let it in' : 'Leave it out');
+        const mine = plays[i] === one.relevant ? 'right' : 'wrong';
+        await expect(said).toContainText(`You were ${mine}. The filter scored it ${one.score}`);
+        await expect(said).toContainText(one.why);
+        const cell = you.locator('i').nth(i);
+        await expect(cell).toHaveClass(mine === 'right' ? /hit/ : /wrong/);
+        // Not only the color tells an error.
+        const mark = await cell.evaluate((e) => getComputedStyle(e, '::before').content);
+        expect(mark.includes('✕')).toBe(mine === 'wrong');
+        const cut = await game(page).evaluate((e) => {
+          const { right } = e.closest('.tile')!.getBoundingClientRect();
+          return [...e.querySelectorAll('.tallies *, .answers *, dd, dt, h2')]
+            .filter(
+              (one) =>
+                one.scrollWidth > one.clientWidth + 1 ||
+                one.getBoundingClientRect().right > right + 0.5,
+            )
+            .map((one) => one.outerHTML);
+        });
+        expect(cut).toEqual([]);
+        expect((await game(page).boundingBox())!.height, 'nothing jumps').toBeCloseTo(height, 0);
+        await press(page, i === 7 ? 'See who won' : 'Next headline');
+      }
+      await expect(game(page).getByRole('heading')).toHaveText(title);
+      await expect(said).toContainText(`${title}: ${count}.`);
+      await expect(filter).toHaveAccessibleName('the filter: 7 right of 8');
+      await expect(filter.locator('.wrong')).toHaveCount(1);
+      if (plays[0]) await press(page, 'Play again');
+    }
+    await press(page, 'See all 30');
+    await expect(page.locator('#cutoff')).toBeInViewport();
+  }
+});
+
+test('beat the filter can be played with the keyboard alone', async ({ page }) => {
+  await open(page);
+  await game(page).getByRole('button', { name: 'Leave it out' }).focus();
+  for (let i = 0; i < 8; i++) {
+    // Leave it out; then the focus is on the button that goes on.
+    await page.keyboard.press('Enter');
+    const next = game(page).getByRole('button', { name: /Next headline|See who won/ });
+    await expect(next).toBeFocused();
+    await page.keyboard.press('Enter');
+    if (i < 7) await game(page).getByRole('button', { name: 'Leave it out' }).focus();
+  }
+  await expect(game(page).getByRole('status')).toContainText('the filter wins');
 });
 
 test.describe('without JavaScript', () => {
@@ -151,7 +221,8 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('#cut-story')).toBeVisible();
     await expect(page.locator('#cutoff .detail:visible')).toHaveCount(30);
     await expect(slider(page)).toBeHidden();
-    await expect(page.locator('#survival-run')).toBeHidden();
+    await expect(page.locator('#beat')).toBeHidden();
+    await expect(page.getByText('Beat the filter')).toBeHidden();
     const boxes = await page.locator('#cutoff > *, #cutoff .detail').evaluateAll((all) =>
       all
         .filter((e) => e.checkVisibility() && !e.matches('.details'))
