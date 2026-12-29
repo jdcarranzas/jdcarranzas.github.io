@@ -156,6 +156,8 @@ test('with reduced motion the network waits for somebody, and follows the theme'
   await open(page);
   await toTop(page.locator('#network-play'));
   await expect(network(page, 'play')).toBeVisible();
+  // 300 px is the width of a canvas nobody has drawn on yet.
+  await expect(page.locator('#network canvas')).not.toHaveJSProperty('width', 300);
   const before = await pixels(page);
   await page.waitForTimeout(300);
   expect(await pixels(page)).toBe(before);
