@@ -2,7 +2,7 @@
 
 Sitio estático en Astro, publicado en GitHub Pages. Concepto: "cuaderno de laboratorio", sobrio y con datos medibles de cada proyecto.
 
-**Estado:** tanda 02 cerrada: las seis fichas están publicadas. De la 03 falta WEB-16, que va después de la 04. En curso, la 04, el rediseño (`docs/historias/tanda-04.md`): WEB-18 (base, Home y Projects) y WEB-19 (fichas) están hechas; sigue WEB-20 (las demás pestañas). Cómo se trabaja: `docs/historias/README.md`.
+**Estado:** tanda 02 cerrada: las seis fichas están publicadas. La 04, el rediseño (`docs/historias/tanda-04.md`), tiene hechas sus tres historias: las doce páginas usan el diseño nuevo. Sigue WEB-16, de la 03. Cómo se trabaja: `docs/historias/README.md`.
 
 ## Reglas
 
@@ -10,7 +10,6 @@ Sitio estático en Astro, publicado en GitHub Pages. Concepto: "cuaderno de labo
 - **El repo será público.** Ningún archivo, commit ni PR nombra clientes; solo empleadores. La lista de nombres vive en `.privado/`, que no
   se versiona ni se cita.
 - **En la tanda 04 la referencia visual es la maqueta** de `.diseno/rediseno/` ([doce páginas](https://claude.ai/artifact/B65sJYWrnjSnafVcqPWJZh)), no el lienzo.
-  Las páginas que aún no migran llevan `narrow` en `Base`: conservan el diseño anterior hasta WEB-20.
 - **El diseño es la fuente:** el [lienzo](https://claude.ai/artifact/6xXmhRay7DzTJDaBgTnHfA), un tablero por página. Hay una copia
   local en `.diseno/`, con los logos y su versión en `VERSION.md`; git la ignora. Juan edita el lienzo a mano: al empezar cada tanda se
   confirma con él que la copia está al día. El PR anota la versión usada. Si falta un tablero, se pide; no se reconstruye de memoria.
