@@ -2,7 +2,7 @@
 
 Sitio estático en Astro, publicado en GitHub Pages. Concepto: "cuaderno de laboratorio", sobrio y con datos medibles de cada proyecto.
 
-**Estado:** tanda 02 cerrada: las seis fichas están publicadas. La 04, el rediseño (`docs/historias/tanda-04.md`), tiene hechas sus tres historias: las doce páginas usan el diseño nuevo. Sigue WEB-16, de la 03. Cómo se trabaja: `docs/historias/README.md`.
+**Estado:** tanda 02 cerrada: las seis fichas están publicadas. La 04, el rediseño (`docs/historias/tanda-04.md`), tiene hechas sus tres historias: las doce páginas usan el diseño nuevo. WEB-16, de la 03, va en dos PRs: falta el último, que quita `noindex` después de que Juan pruebe el sitio en su teléfono. Cómo se trabaja: `docs/historias/README.md`.
 
 ## Reglas
 

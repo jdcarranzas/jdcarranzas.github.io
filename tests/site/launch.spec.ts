@@ -125,9 +125,11 @@ for (const route of routes) {
 }
 
 for (const route of ['/', '/projects/keycloak-e2e/'])
-  test(`${route} prints on white-ish paper, readable`, async ({ page }) => {
+  test(`${route} prints in light on white, with the bars of its charts`, async ({ page }) => {
     await page.emulateMedia({ media: 'print', reducedMotion: 'reduce' });
     await page.goto(route);
     await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+    await expect(page.locator('.halo').first()).toHaveCSS('text-shadow', 'none');
+    await expect(page.locator('main')).toHaveCSS('print-color-adjust', 'exact');
     expect(await violations(page)).toEqual([]);
   });

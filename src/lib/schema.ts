@@ -31,7 +31,7 @@ export const article = {
   '@context': 'https://schema.org',
   '@type': 'ScholarlyArticle',
   headline: 'Bayesian Cointegrated Panels in Digital Marketing',
-  author: [me, { '@type': 'Person', name: 'J. Sosa' }],
+  author: [me, { '@type': 'Person', name: 'Juan Sosa' }],
   datePublished: '2025',
   isPartOf: {
     '@type': 'PublicationIssue',

@@ -22,17 +22,19 @@ just serve drafts   # also with the finished pages of draft projects
 
 `just check` runs the same gates as CI, inside containers pinned by digest:
 
-| Recipe          | What it checks                                                                                |
-| --------------- | --------------------------------------------------------------------------------------------- |
-| `hygiene`       | Secrets (gitleaks), large files and README sections                                           |
-| `format`        | Prettier                                                                                      |
-| `lint`          | ESLint                                                                                        |
-| `types`         | `astro check`, with strict TypeScript                                                         |
-| `test`          | Unit tests (Vitest)                                                                           |
-| `regression`    | Links, unfinished content, phone layout in WebKit and Chromium, and Lighthouse ≥ 95 on mobile |
-| `private-names` | Names that must not be published, from a list outside the repo                                |
+| Recipe          | What it checks                                                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `hygiene`       | Secrets (gitleaks), large files and README sections                                                                                |
+| `format`        | Prettier                                                                                                                           |
+| `lint`          | ESLint                                                                                                                             |
+| `types`         | `astro check`, with strict TypeScript                                                                                              |
+| `test`          | Unit tests (Vitest)                                                                                                                |
+| `regression`    | Links, unfinished content, accessibility (axe and the Tab key), phone layout in WebKit and Chromium, and Lighthouse ≥ 95 on mobile |
+| `private-names` | Names that must not be published, from a list outside the repo                                                                     |
 
-A change reaches the site only if every gate passes on `main`.
+A change reaches the site only if every gate passes on `main`. Links to other sites are checked once a week, in `links.yml`: a failure sends an email and stops nothing.
+
+`just social` draws `public/social.png` again, the image that networks show with a link.
 
 ## Project status
 

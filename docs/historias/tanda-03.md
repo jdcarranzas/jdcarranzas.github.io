@@ -1,7 +1,7 @@
 # Tanda 03 · Pestañas, Home vivo y lanzamiento
 
 **Estado:** en curso (2026-12-24). WEB-14 se adelantó. WEB-11, WEB-13 y WEB-12 van en una sola rama y un solo PR, por pedido de Juan. WEB-15
-está hecha. Falta WEB-16.
+está hecha. WEB-16 va en dos PRs: el primero trae todo menos quitar `noindex`; el último, después de que Juan pruebe el sitio en su teléfono.
 
 **Objetivo de la tanda:** al cerrarla, el sitio está completo, los buscadores lo encuentran y Juan lo puede compartir.
 
@@ -217,7 +217,7 @@ detrás de la tesis.
   queda **2025**, el de la cita publicada. Y Kinesso, que ya estaba decidido: su fecha vive en un solo número.
 - **Fechas:** `timeline.json` no traía dónde empieza y termina cada barra; se copiaron del tablero. En los tres cursos de Bayesian Statistics solo se
   conoce cuándo se completaron: el inicio de su barra es el que dibujó el tablero.
-- **La maestría nunca sale en el panel principal,** igual que en el tablero: siempre hubo un empleo, y ella aparece en *Studying at the same time*. Por
+- **La maestría nunca sale en el panel principal** (cambió en WEB-16: al elegirla, sí), igual que en el tablero: siempre hubo un empleo, y ella aparece en *Studying at the same time*. Por
   eso su descripción solo se lee en la lista sin JavaScript.
 - **Teléfono:** la lista de hitos es una fila de siete botones entre el gráfico y el detalle, con nombres cortos que son **texto nuevo**: B.Sc., Itaú,
   BanRep, Kinesso, M.Sc., Dentsu y Blend. También son nuevos "swipe or tap to travel" y mostrar un año de cada dos. Los nombres de los cursos no van
@@ -234,20 +234,36 @@ detrás de la tesis.
 **Criterios de aceptación**
 
 *Que lo encuentren*
-- [ ] Título y descripción propios por página, y una imagen para redes de 1200 × 630 que se lee en miniatura.
-- [ ] `sitemap`, `robots.txt`, `llms.txt` y datos estructurados de persona, proyectos y artículo.
+- [x] Título y descripción propios por página, y una imagen para redes de 1200 × 630 que se lee en miniatura.
+- [x] `sitemap`, `robots.txt`, `llms.txt` y datos estructurados de persona, proyectos y artículo.
 - [ ] Se quita `noindex`, en el último PR, y SEO entra al gate de Lighthouse con 95 o más.
 
 *Que funcione*
 - [ ] Repaso en un iPhone y un Android reales, en vertical y horizontal, en oscuro y en claro. Los hallazgos se corrigen o quedan escritos.
 - [ ] Todas las páginas recorridas solo con teclado, y las seis fichas con un lector de pantalla.
-- [ ] Un chequeo automático de accesibilidad sin fallas en ninguna ruta.
+- [x] Un chequeo automático de accesibilidad sin fallas en ninguna ruta.
 - [ ] Un workflow semanal revisa los enlaces externos y avisa; no frena los PRs, porque un sitio ajeno caído no es un error propio.
-- [ ] La impresión del Home y de una ficha sale en claro y legible.
+- [x] La impresión del Home y de una ficha sale en claro y legible.
 
 *Que sea cierto*
 - [ ] Cada cifra visible se compara con su fuente, y la fecha de medición sigue siendo correcta.
-- [ ] 0 textos pendientes, 0 enlaces vacíos, 0 proyectos en `draft`.
-- [ ] Los repos enlazados abren sin iniciar sesión.
+- [x] 0 textos pendientes, 0 enlaces vacíos, 0 proyectos en `draft`.
+- [x] Los repos enlazados abren sin iniciar sesión.
 
 **Depende de:** todas las anteriores, y de Juan: CV y LinkedIn, o la decisión de lanzar sin ellos.
+
+**Notas (2026-12-29, primer PR)**
+
+- **El timeline termina en el mes del build,** por pedido de Juan. El gráfico llega hasta el final de ese año. Se probó con builds de enero y de diciembre
+  de 2027. Sin un build nuevo, el sitio publicado se queda en el mes del último. El empleo actual ya no tiene fecha de fin (`"to": null`).
+- **Al elegir "M.Sc." sale la maestría,** con el empleo debajo y el título nuevo *At the same time*. Vale para el botón, para la lista y para su
+  cuadro en el gráfico. Al deslizar o con el teclado, la regla no cambia: primero el empleo.
+- **La imagen para redes** es `public/social.png`, una para todo el sitio. `just social` la vuelve a dibujar.
+- **Teclado:** una prueba recorre cada ruta con Tab en Chromium: llega a todos los controles y ninguno queda tapado. **Falta el lector de pantalla** en
+  las seis fichas; por eso la casilla sigue abierta.
+- **Accesibilidad:** axe en cada ruta, a 1440 y 390 px, en oscuro y en claro. Única excepción: *care*, *patience* y *breaks*.
+- **Enlaces externos:** `links.yml` corre los lunes. Si algo falla, GitHub envía un correo. LinkedIn y la editorial del artículo rechazan a los
+  programas (999 y 403), así que esos dos solo se comprueban a mano. La casilla se marca tras su primera corrida, que necesita el sitemap publicado.
+- **Impresión:** los gráficos salían sin barras y las cifras con una mancha alrededor. Corregido.
+- **Cifras:** la casilla sigue abierta por las diferencias de Journey Analytics y por lo que no se pudo comparar; todo está en el PR.
+
