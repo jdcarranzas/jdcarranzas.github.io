@@ -7,7 +7,7 @@ import Tile from './Tile.astro';
 // Drawn here too: without JavaScript the tile shows channel 1, already settled.
 ---
 
-<Tile label="THE EQUILIBRIUM LEASH · SHOCK SPEND, WATCH THE SYSTEM CATCH UP" span={6} live>
+<Tile label="The equilibrium leash · shock spend, watch the system catch up" place="right">
   <Controls slot="aside">
     {CHANNELS.map((channel) => (
       <button
@@ -28,7 +28,7 @@ import Tile from './Tile.astro';
   </Controls>
   <div class="toy">
     <div>
-      <span class="mono">four metrics, one shared trend · weekly</span>
+      <span class="caption">four metrics, one shared trend · weekly</span>
       <div
         class="plot series"
         id="series"
@@ -38,7 +38,7 @@ import Tile from './Tile.astro';
       />
     </div>
     <div>
-      <span class="mono">
+      <span class="caption">
         what explains the forecast error of sessions · <span id="channel">channel 1</span>
       </span>
       <div
@@ -50,7 +50,7 @@ import Tile from './Tile.astro';
       />
     </div>
   </div>
-  <div class="notes mono">
+  <div class="notes">
     <span>simulation: illustrative, of a cointegrated system, not client data</span>
     <span>
       forecast error: read off Figs. 3–5 of the paper (approx.) · Granger-causal: predictive
@@ -117,10 +117,10 @@ import Tile from './Tile.astro';
   .toy > div {
     min-width: 0;
   }
-  .toy .mono,
+  .caption,
   .notes {
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
   }
   .notes {
     display: flex;
@@ -128,7 +128,6 @@ import Tile from './Tile.astro';
     justify-content: space-between;
     gap: 10px;
     padding-top: 8px;
-    border-top: 1px solid var(--line);
   }
   @media (min-width: 960px) {
     .toy {
