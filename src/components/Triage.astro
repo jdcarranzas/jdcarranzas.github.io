@@ -1,6 +1,15 @@
 ---
 import { triage } from '../data/incidentops.json';
-import { ENGINES, above, filed, lanes, p0Reports, reports, scores } from '../lib/triage';
+import {
+  ENGINES,
+  filed,
+  lanes,
+  p0Reports,
+  reports,
+  rowsAbove,
+  scores,
+  type Engine,
+} from '../lib/triage';
 import '../styles/triage.css';
 import Controls from './Controls.astro';
 import Tile from './Tile.astro';
@@ -10,26 +19,28 @@ const about = {
   rules: 'also the answer when the model is down',
 };
 const places = { agent: filed('agent'), rules: filed('rules') };
-const over = { agent: above('agent'), rules: above('rules') };
+const above = { agent: rowsAbove('agent'), rules: rowsAbove('rules') };
+const most = Math.max(above.agent.at(-1)!, above.rules.at(-1)!);
+/** What an engine with fewer rows leaves free, shared between the lanes: both take the same height. */
+const spare = (engine: Engine) => (most - above[engine].at(-1)!) / (lanes.length - 1);
 const results = ENGINES.map((engine) => {
   const { severity, p0, team } = scores(engine);
   return {
     engine,
     figures: [
-      ['SEVERITY RIGHT', severity, reports.length],
-      ['P0 CAUGHT', p0, p0Reports],
-      ['TEAM RIGHT', team, reports.length],
+      ['severity right', severity, reports.length],
+      ['P0 caught', p0, p0Reports],
+      ['team right', team, reports.length],
     ] as const,
   };
 });
 ---
 
 <Tile
-  label={`TRIAGE INBOX · ${reports.length} LABELLED REPORTS · SAME INPUT, TWO ENGINES`}
-  span={6}
-  live
+  label={`Triage inbox · ${reports.length} labelled reports · same input, two engines`}
+  place="right"
 >
-  <div class="triage" id="triage" data-engine="agent">
+  <div class="triage" id="triage" data-engine="agent" style={`--rows:${most}`}>
     <div class="head">
       <Controls>
         {ENGINES.map((engine) => (
@@ -69,7 +80,7 @@ const results = ENGINES.map((engine) => {
       {lanes.map(({ severity, target, meaning }, i) => (
         <div
           class="lane"
-          style={`--lane:${i};--agent-row:${over.agent[i]};--rules-row:${over.rules[i]}`}
+          style={`--lane:${i};${ENGINES.map((engine) => `--${engine}-row:${above[engine][i]! + i * spare(engine)}`).join(';')}`}
         >
           <div class="mono">
             <span>{severity}</span>
@@ -81,7 +92,8 @@ const results = ENGINES.map((engine) => {
       <ul>
         {reports.map(({ id, title, expected, ...by }, i) => {
           const place = ENGINES.map((engine) => {
-            const { lane, slot, row } = places[engine][i]!;
+            const { lane, slot } = places[engine][i]!;
+            const row = above[engine][lane]! + lane * spare(engine);
             return `--${engine}-lane:${lane};--${engine}-slot:${slot};--${engine}-row:${row}`;
           });
           return (
@@ -129,7 +141,7 @@ const results = ENGINES.map((engine) => {
       ))}
     </dl>
   </div>
-  <div class="mono note foot">
+  <div class="note foot">
     <span>
       dashed card: wrong lane, with the expected one · team ✕: wrong team · accent edge: the two
       engines disagree on its lane

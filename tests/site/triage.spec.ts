@@ -62,6 +62,22 @@ test('each engine files the reports in its lanes, with its scores', async ({ pag
   }
 });
 
+test('on wide screens P0, P1, P2 and P3 share one line at the top', async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  await open(page);
+  const heads = await page
+    .locator('#triage .lane')
+    .evaluateAll((all) =>
+      all.map((lane) => [
+        lane.firstElementChild!.getBoundingClientRect().top - lane.getBoundingClientRect().top,
+        lane.getBoundingClientRect().top,
+      ]),
+    );
+  expect(heads).toHaveLength(4);
+  for (const head of heads) expect(head).toEqual(heads[0]);
+  expect(heads[0]![0]).toBeLessThan(16);
+});
+
 test('texts fit at every width', async ({ page, isMobile }) => {
   await open(page);
   for (const width of isMobile ? [360, 390, 700] : [1040, 1100, 1280]) {

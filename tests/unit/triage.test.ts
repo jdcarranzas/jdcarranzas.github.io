@@ -2,13 +2,13 @@ import { expect, test } from 'vitest';
 import data from '../../src/data/incidentops.json';
 import {
   ENGINES,
-  above,
   evals,
   filed,
   held,
   laneOf,
   p0Reports,
   reports,
+  rowsAbove,
   scores,
 } from '../../src/lib/triage';
 
@@ -29,11 +29,11 @@ test('every report has its own place, in the lane of its severity', () => {
     expect(places.map(({ lane }) => lane)).toEqual(
       reports.map((one) => laneOf(one[engine].severity)),
     );
-    expect(places.map(({ row }) => row).sort()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    for (const { lane, slot, row } of places) expect(row).toBe(above(engine)[lane]! + slot);
+    expect(new Set(places.map(({ lane, slot }) => `${lane}, ${slot}`)).size).toBe(reports.length);
   }
-  expect(above('agent')).toEqual([0, 4, 6, 8]);
-  expect(above('rules')).toEqual([0, 1, 2, 4]);
+  // Two per row: 4, 2, 2 and 2 reports, and 1, 1, 2 and 6.
+  expect(rowsAbove('agent')).toEqual([0, 2, 3, 4, 5]);
+  expect(rowsAbove('rules')).toEqual([0, 1, 2, 3, 6]);
 });
 
 test('what section 06 tells: two of the misses are payment outages filed as P3', () => {

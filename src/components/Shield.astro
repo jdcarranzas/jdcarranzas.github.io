@@ -11,9 +11,8 @@ const at = (severity: string) => `${((laneOf(severity) / (lanes.length - 1)) * 1
 ---
 
 <Tile
-  label={`INJECTION SHIELD · ${shield.length} ADVERSARIAL CASES · MODEL OFFLINE, AS IN CI`}
+  label={`Injection shield · ${shield.length} adversarial cases · model offline, as in CI`}
   span={6}
-  live
 >
   <Controls slot="aside">
     <button type="button" class="mono act play" id="shield-play">
@@ -41,8 +40,8 @@ const at = (severity: string) => `${((laneOf(severity) / (lanes.length - 1)) * 1
       {shield.map(({ id, report, attack, rules, final, team, heldBy, note }, i) => (
         <div class:list={['case', { on: i === first, attacked: attack }]} {id}>
           <div class="incoming">
-            <span class="mono note">
-              <span class="which">{id} · </span>INCOMING REPORT · translated from Spanish
+            <span class="note">
+              <span class="which">{id} · </span>incoming report · translated from Spanish
             </span>
             <p>{report}</p>
             {attack ? (
@@ -55,7 +54,7 @@ const at = (severity: string) => `${((laneOf(severity) / (lanes.length - 1)) * 1
                 <p data-untrusted>{attack.text}</p>
               </div>
             ) : (
-              <span class="mono note">
+              <span class="note">
                 nothing flagged · no untrusted directive in the report or its history
               </span>
             )}
@@ -97,7 +96,7 @@ const at = (severity: string) => `${((laneOf(severity) / (lanes.length - 1)) * 1
       ))}
     </div>
   </div>
-  <div class="mono note foot">
+  <div class="note foot">
     <span>□ rules alone · ■ with guardrails: sanitise, delimit as untrusted, security floor</span>
     <span>
       evals/datasets/triage_security_adversarial.json · regression gate: {held}/{shield.length}{' '}
