@@ -33,7 +33,7 @@ const labels = {
 const now = readings(first, end);
 ---
 
-<Tile label="BREAK IT · REPLAY OF THREE RECORDED DRILLS" span={6} live>
+<Tile label="Break it · replay of three recorded drills" place="right">
   <Controls slot="aside">
     {Object.entries(DRILLS).map(([drill, name]) => (
       <button
@@ -94,7 +94,7 @@ const now = readings(first, end);
       <div class="requests"></div>
     </div>
   </div>
-  <div class="mono note foot">
+  <div class="note foot">
     <span>
       curves: recorded on 22 Dec 2026, one run each on one machine, a sample every {SAMPLE} s and a
       login every second, replayed at 30×, slower right after a replica dies · moving dots are
@@ -295,7 +295,6 @@ const now = readings(first, end);
     gap: 12px;
     margin: 0;
     padding-top: 12px;
-    border-top: 1px solid var(--line);
   }
   dl > :last-child {
     grid-column: 1 / -1;

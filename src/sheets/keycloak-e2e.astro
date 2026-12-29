@@ -66,8 +66,16 @@ fed by: test-reports,
   </Fragment>
 
   <Fragment slot="bento">
-    <Tile label="TESTS PASSING" span={1} tall>
-      <span class="mono big">{tests.reduce((sum, [, count]) => sum + count, 0)}</span>
+    <Tile label="Failed logins · one replica killed" place="figure" toy={project.id}>
+      <span class="big halo">
+        {replica.failed} / {replica.logins}
+      </span>
+      <span class="note">
+        three minutes on a single replica · {slowLogins} logins were slow, none failed
+      </span>
+    </Tile>
+    <Tile label="Tests passing" place="stat">
+      <span class="big">{tests.reduce((sum, [, count]) => sum + count, 0)}</span>
       <ul class="mono">
         {tests.map(([level, count]) => (
           <li>
@@ -76,52 +84,40 @@ fed by: test-reports,
           </li>
         ))}
       </ul>
-      <span class="mono note">
+      <span class="note">
         +{data.expectedFailures} expected failures, checked too · component runs on the release
         source
       </span>
     </Tile>
-    <Tile label="OUTAGE DETECTED" span={1} half>
-      <span class="mono big">{database.alert} s</span>
-      <span class="mono note">from database down to the first alert</span>
+    <Tile label="Outage detected" place="half">
+      <span class="big">{database.alert} s</span>
+      <span class="note">from database down to the first alert</span>
     </Tile>
-    <Tile label="OPEN DEFECTS" span={1} half tone="surface">
-      <span class="mono big">{data.defects.open}</span>
-      <span class="mono note">
-        {data.defects.keycloak} of them in Keycloak, all in one registry
-      </span>
-    </Tile>
-    <Tile label="FAILED LOGINS · ONE REPLICA KILLED" span={2} tone="accent">
-      <span class="mono big">
-        {replica.failed} / {replica.logins}
-      </span>
-      <span class="mono note">
-        three minutes on a single replica · {slowLogins} logins were slow, none failed
-      </span>
+    <Tile label="Open defects" place="half">
+      <span class="big">{data.defects.open}</span>
+      <span class="note">{data.defects.keycloak} of them in Keycloak, all in one registry</span>
     </Tile>
 
     <BreakIt />
 
-    <Tile label="WHAT SHOULD THE LOAD BALANCER ASK?" span={3}>
+    <Tile label="What should the load balancer ask?" span={3}>
       <p class="serif question">“Are you alive?” or “can you reach the database?”</p>
       <Table
         columns={['requests that failed', 'liveness ✓', 'readiness']}
         rows={data.healthCheck}
         widths={[48, 26, 26]}
       />
-      <span class="mono note foot">
+      <span class="note foot">
         decision rule written before measuring · fault rows are one run each · ADR-0004
       </span>
     </Tile>
-    <Tile label="QUALITY SCENARIOS · FAILURES INCLUDED" span={3}>
+    <Tile label="Quality scenarios · failures included" span={3}>
       <Table
         columns={['scenario', 'result', 'verdict']}
         rows={data.scenarios}
         widths={[46, 36, 18]}
       />
-      <span class="mono note foot">
-        compares configurations on one machine · not a capacity promise
-      </span>
+      <span class="note foot">compares configurations on one machine · not a capacity promise</span>
     </Tile>
 
     <Pipeline {profile} {...data.pipeline} />

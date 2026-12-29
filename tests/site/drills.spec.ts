@@ -193,11 +193,11 @@ test('the drawing follows the theme', async ({ page }) => {
       .locator(selector)
       .first()
       .evaluate((e, name) => getComputedStyle(e).getPropertyValue(name), property);
-  const accent = await color('.tile.accent', 'background-color');
-  const dark = await color('.number', 'color');
+  const accent = await color('.tile.figure', 'background-color');
+  const dark = await color('.played .ink', 'stroke');
   expect(await color('.played .acc', 'stroke')).toBe(accent);
   await page.getByRole('switch', { name: 'Dark mode' }).click();
-  expect(await color('.number', 'color')).not.toBe(dark);
+  expect(await color('.played .ink', 'stroke')).not.toBe(dark);
   // One accent in both themes.
   expect(await color('.played .acc', 'stroke')).toBe(accent);
 });
