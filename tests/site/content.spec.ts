@@ -64,8 +64,8 @@ test('a draft project has no page and its card has no link', async ({ page }) =>
     if (!draft) continue;
     expect(routes, file).not.toContain(`/projects/${basename(file, '.json')}/`);
     if (!card) continue;
-    const element = page.locator('.card', { has: page.getByRole('heading', { name: title }) });
+    const element = page.locator('#work li', { has: page.getByRole('heading', { name: title }) });
     await expect(element, title).toContainText('page in progress');
-    expect(await element.evaluate((e) => e.localName), title).toBe('div');
+    await expect(element.locator('a'), title).toHaveCount(0);
   }
 });

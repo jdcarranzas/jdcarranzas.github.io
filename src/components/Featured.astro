@@ -1,0 +1,220 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { projectHref } from '../lib/projects';
+import Arrows from './Arrows.astro';
+import DotToy from './DotToy.astro';
+
+/** Projects with their figure. A list on wide screens; on narrow ones, one at a time. */
+interface Props {
+  title: string;
+  projects: CollectionEntry<'projects'>[];
+}
+const { title, projects } = Astro.props;
+---
+
+<section id="work">
+  <h2 class="heading">{title}</h2>
+  <div class="field">
+    <div class="number blk">
+      <DotToy toy={projects[0]!.id} cover="#work ul" />
+      <div class="figures">
+        {projects.map(({ data }, i) => (
+          <p class:list={{ on: i === 0 }}>
+            <span class="value halo">{data.figure?.value}</span>
+            <span class="label halo">{data.figure?.label}</span>
+          </p>
+        ))}
+      </div>
+    </div>
+    <Arrows peek={projects[1]?.data.figure?.value} />
+    <ul class="inv">
+      {projects.map(({ id, data }, i) => {
+        const href = projectHref(id, data);
+        const Tag = href ? 'a' : 'div';
+        return (
+          <li
+            class:list={{ on: i === 0 }}
+            data-id={id}
+            data-figure={data.figure?.value ?? ''}
+            data-label={data.figure?.label}
+          >
+            <Tag class="row" {href}>
+              <span>
+                <h3 class="serif">{data.title}</h3>
+                <span class="text">{data.card?.description}</span>
+              </span>
+              <span class="go">
+                <span>{href ? 'See the project' : 'page in progress'}</span>
+                {href && (
+                  <svg viewBox="0 0 34 18" aria-hidden="true">
+                    <path d="M0 9H32M24 1l8 8-8 8" />
+                  </svg>
+                )}
+              </span>
+            </Tag>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { browse } from '../lib/browse';
+
+  const work = document.querySelector<HTMLElement>('#work')!;
+  const figures = [...work.querySelectorAll('.figures p')];
+  browse(work, (at) => figures.forEach((figure, i) => figure.classList.toggle('on', i === at)));
+</script>
+
+<style>
+  #work {
+    margin-top: 88px;
+  }
+  .field {
+    position: relative;
+    margin-top: 24px;
+  }
+  /* It leaves room for the arrows and the next figure. */
+  .number {
+    position: relative;
+    box-sizing: border-box;
+    width: min(272px, 100vw - 116px);
+    height: 470px;
+    margin-left: calc(-1 * var(--gutter));
+    padding: 28px var(--gutter);
+    overflow: hidden;
+  }
+  /* One on top of the other: the toy starts under the tallest and does not jump between projects. */
+  .figures {
+    display: grid;
+    position: relative;
+  }
+  .figures p {
+    display: grid;
+    grid-area: 1 / 1;
+    align-content: start;
+    gap: 6px;
+    margin: 0;
+    font-weight: 500;
+    visibility: hidden;
+  }
+  .figures .on {
+    visibility: visible;
+  }
+  .value {
+    --r: 6px;
+    font: 400 76px / 1 var(--serif);
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  ul {
+    position: relative;
+    margin: -76px calc(-1 * var(--gutter)) 0 36px;
+    padding: 44px 24px 24px 36px;
+    border-top-left-radius: 72px;
+    list-style: none;
+  }
+  .row {
+    display: grid;
+    gap: 8px;
+    text-decoration: none;
+  }
+  h3 {
+    margin: 0;
+    font-size: 32px;
+    line-height: 1.1;
+  }
+  .on h3 {
+    color: var(--acc-text);
+  }
+  .text {
+    display: block;
+    min-height: 96px;
+    margin-top: 12px;
+    color: var(--muted);
+  }
+  .go {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    min-height: 48px;
+  }
+  .go svg {
+    width: 34px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.7;
+  }
+  @media (max-width: 959.98px) {
+    li:not(.on) {
+      display: none;
+    }
+  }
+  @media (min-width: 960px) {
+    #work {
+      margin-top: 9vw;
+    }
+    .heading {
+      margin-left: calc(46vw - var(--gutter));
+    }
+    .field {
+      min-height: calc(clamp(480px, 43vw, 680px) - 76px);
+      margin-top: 28px;
+    }
+    .number {
+      position: absolute;
+      top: -76px;
+      width: 44vw;
+      height: clamp(480px, 43vw, 680px);
+      padding-block: 36px;
+    }
+    /* Beside the list, not under it. */
+    .figures {
+      max-width: calc(36vw - var(--gutter));
+      font-size: 20px;
+    }
+    .label {
+      max-width: 26vw;
+    }
+    .value {
+      font-size: min(9.4vw, 210px);
+    }
+    ul {
+      margin: 0 calc(-1 * var(--gutter)) 0 calc(38vw - var(--gutter));
+      padding: 24px var(--gutter) 24px 56px;
+    }
+    .row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: center;
+      padding-block: 14px;
+    }
+    h3 {
+      font-size: 26px;
+    }
+    .text {
+      max-width: 620px;
+      min-height: 0;
+      margin-top: 3px;
+      font-size: 15px;
+    }
+    a .go > span {
+      display: none;
+    }
+    li:not(.on) .go svg {
+      stroke: var(--muted);
+    }
+  }
+  /* Nothing to choose with: every project, each with its figure. */
+  @media (scripting: none), print {
+    li:not([hidden]) {
+      display: block;
+    }
+    li::after {
+      content: attr(data-figure) ' · ' attr(data-label);
+      font-weight: 500;
+    }
+  }
+</style>

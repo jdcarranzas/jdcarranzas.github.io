@@ -24,8 +24,3 @@ export function menuFor(pathname: string, pageFiles: string[]) {
           : undefined,
   }));
 }
-
-/** What the header shows next to the logo: `jdcarranzas` at home, `projects / slug` elsewhere. */
-export function pathLabel(pathname: string): string {
-  return pathname.split('/').filter(Boolean).join(' / ') || 'jdcarranzas';
-}

@@ -162,7 +162,7 @@
     content: '×';
   }
   .flow .station:is(.here, .again, .good) > span:not(.hints) {
-    color: var(--accent);
+    color: var(--acc-text);
     font-weight: 600;
   }
   .flow .station:is(.halt, .again, .good) small {
@@ -417,7 +417,7 @@
     font-size: 12px;
   }
   .flow article .name {
-    color: var(--accent);
+    color: var(--acc-text);
   }
   .flow h3 {
     font-size: 24px;
@@ -474,7 +474,7 @@
   }
   .flow.flow .name {
     display: block;
-    color: var(--accent);
+    color: var(--acc-text);
     font-size: 12px;
   }
 }

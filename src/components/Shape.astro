@@ -1,0 +1,30 @@
+---
+// The C and the square of the logo, cut by the edge of the window. The page places it.
+---
+
+<svg class="shape" viewBox="0 0 520 480" aria-hidden="true">
+  <g fill="none" stroke="var(--accent)">
+    <circle cx="150" cy="330" r="150" stroke-width="1.5"></circle>
+    <path d="M392 118A172 172 0 1 0 392 362" stroke-width="116"></path>
+  </g>
+  <rect x="424" y="330" width="128" height="128" fill="var(--accent)"></rect>
+</svg>
+
+<style>
+  .shape {
+    position: absolute;
+    z-index: -1;
+    top: 16px;
+    left: 118px;
+    width: 250px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  @media (min-width: 960px) {
+    .shape {
+      top: 8px;
+      left: calc(61vw - var(--gutter));
+      width: 40vw;
+    }
+  }
+</style>

@@ -12,6 +12,7 @@ const updated = now.data.updated.toLocaleDateString('en-US', {
 ---
 
 <Base
+  narrow
   title="Now · Juan David Carranza-Sánchez"
   description="What I’m up to this month, from Bogotá, Colombia: work, studies, what I’m building and what I’m reading."
 >
@@ -70,7 +71,7 @@ const updated = now.data.updated.toLocaleDateString('en-US', {
   }
   @media (hover: hover) {
     .now :global(p a:hover) {
-      color: var(--accent);
+      color: var(--acc-text);
     }
   }
   @media (min-width: 960px) {

@@ -1,18 +1,33 @@
 ---
+import Shape from '../components/Shape.astro';
 import Base from '../layouts/Base.astro';
 ---
 
 <Base title="Page not found" description="This page does not exist.">
-  <h1 class="title">Page not found</h1>
-  <p>The address may have changed, or it never existed.</p>
-  <a class="btn" href="/">
-    Back to home
-  </a>
+  <div class="mast">
+    <Shape />
+    <h1 class="title">Page not found</h1>
+    <p>The address may have changed, or it never existed.</p>
+    <a class="btn" href="/">
+      Back to home
+    </a>
+  </div>
 </Base>
 
 <style>
+  .mast {
+    position: relative;
+    z-index: 0;
+    padding-top: 250px;
+  }
   p {
     margin-block: 22px 30px;
     color: var(--muted);
+  }
+  @media (min-width: 960px) {
+    .mast {
+      min-height: 38vw;
+      padding-top: 5.4vw;
+    }
   }
 </style>

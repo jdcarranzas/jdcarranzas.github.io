@@ -211,10 +211,11 @@ fed by: test-reports,
     font-size: 11px;
   }
   .score > :first-child {
-    color: var(--fill);
+    color: var(--name, var(--fill));
   }
   .agent {
     --fill: var(--accent);
+    --name: var(--acc-text);
   }
   .rules {
     --fill: var(--muted);
@@ -238,7 +239,7 @@ fed by: test-reports,
     align-items: baseline;
   }
   .number {
-    color: var(--accent);
+    color: var(--acc-text);
   }
   .what {
     grid-column: 2;
@@ -257,7 +258,7 @@ fed by: test-reports,
     color: var(--muted);
   }
   .decisions .key > * {
-    color: var(--accent);
+    color: var(--acc-text);
   }
   @media (min-width: 960px) {
     .layers li {

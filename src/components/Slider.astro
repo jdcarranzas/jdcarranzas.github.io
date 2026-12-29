@@ -30,6 +30,7 @@ const { id, label, min, max, step, page, value, text } = Astro.props;
     data-step={step}
     data-page={page}
     aria-valuetext={text}
+    style={`--fill:${(value - min) / (max - min)}`}
     autocomplete="off"
   />
 </div>
@@ -53,10 +54,45 @@ const { id, label, min, max, step, page, value, text } = Astro.props;
     height: 28px;
     margin: 0;
     padding: 8px 0;
-    accent-color: var(--accent);
+    /* Drawn here: the browser's own slider turns to a lighter blue while it is pressed. */
+    appearance: none;
+    background: transparent;
     cursor: pointer;
     /* A vertical gesture scrolls the page; a horizontal one moves the thumb. */
     touch-action: pan-y;
+  }
+  /* The accent goes up to the middle of the thumb. Each browser needs its own rule: one unknown selector would drop both. */
+  input {
+    --rail: linear-gradient(
+      90deg,
+      var(--accent) calc(8px + (100% - 16px) * var(--fill)),
+      color-mix(in srgb, var(--muted) 45%, transparent) 0
+    );
+  }
+  input::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--rail);
+  }
+  input::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--rail);
+  }
+  input::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  input::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
   }
   @media (scripting: none) {
     .slider {

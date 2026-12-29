@@ -118,7 +118,7 @@
   line-height: 1.15;
 }
 .answer-key .says {
-  color: var(--accent);
+  color: var(--acc-text);
 }
 .key-foot {
   display: flex;

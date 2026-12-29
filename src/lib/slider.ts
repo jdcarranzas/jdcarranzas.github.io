@@ -87,6 +87,8 @@ export class Slider {
   place(value: number) {
     this.value = value;
     this.input.value = String(value);
+    const { min, max } = this.range;
+    this.input.style.setProperty('--fill', String((value - min) / (max - min)));
     const text = this.describe(nearest(value, this.range));
     if (this.input.getAttribute('aria-valuetext') !== text)
       this.input.setAttribute('aria-valuetext', text);

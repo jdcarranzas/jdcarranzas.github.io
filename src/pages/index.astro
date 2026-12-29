@@ -1,27 +1,24 @@
 ---
 import DotLogo from '../components/DotLogo.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import Featured from '../components/Featured.astro';
+import Shape from '../components/Shape.astro';
 import Timeline from '../components/Timeline.astro';
 import Base from '../layouts/Base.astro';
 import { getProjects } from '../lib/content';
 import { PROFILE } from '../lib/profile';
-import { PILLARS } from '../lib/projects';
 
 const description =
   'I build ML and AI systems end to end, and measure them before trusting them — Bayesian models, agent pipelines, platforms that survive a GameDay or a demo. Every decision leaves a trail: ADRs, evals, handoffs.';
 const pillars = [
   {
-    name: PILLARS.ai,
     title: 'Agents I can measure',
     text: 'Siembra Futuro, IncidentOps, AI News Agent — evals, golden sets and guardrails tested in CI.',
   },
   {
-    name: PILLARS.platform,
     title: 'Deploy it, then break it',
     text: 'Keycloak end to end: Terraform, SLOs, a GameDay and contract tests.',
   },
   {
-    name: PILLARS.data,
     title: 'Posteriors first',
     text: 'Bayesian cointegrated panels, Markov journeys and the early ML work.',
   },
@@ -31,205 +28,163 @@ const featured = (await getProjects()).filter(({ data }) => data.card);
 
 <Base title="Juan David Carranza-Sánchez" description={description}>
   <section class="hero">
-    <div class="intro">
-      <span class="mono note">// statistician → data scientist → platform → AI engineer</span>
-      <h1 class="title">Built with care, measured with patience, tested till it breaks.</h1>
-      <p>{description}</p>
-      <div class="actions">
-        {PROFILE.cv && (
-          <a class="btn solid" href={PROFILE.cv}>
-            Download CV
-          </a>
-        )}
-        <a class="btn" href={PROFILE.github}>
-          GitHub
+    <Shape />
+    <h1 class="title">
+      Built with <span class="key">care</span>, <br />
+      measured with <span class="key">patience</span>, <br />
+      tested till it <span class="key">breaks</span>.
+    </h1>
+    <p class="intro">{description}</p>
+    <div class="actions">
+      {PROFILE.cv && (
+        <a class="btn solid" href={PROFILE.cv}>
+          Download CV
         </a>
-        {PROFILE.linkedin && (
-          <a class="btn" href={PROFILE.linkedin}>
-            LinkedIn
-          </a>
-        )}
-      </div>
+      )}
+      <a class="btn" href={PROFILE.github}>
+        GitHub
+      </a>
+      {PROFILE.linkedin && (
+        <a class="btn" href={PROFILE.linkedin}>
+          LinkedIn
+        </a>
+      )}
     </div>
-    <div class="panel mono">
-      <span>{['Bogotá, Colombia', PROFILE.status].filter(Boolean).join(' · ')}</span>
+    <div class="panel inv">
       <DotLogo />
-      <span>Juan David Carranza-Sánchez</span>
+      <p class="name">Juan David Carranza-Sánchez</p>
+      {PROFILE.status && <p>{PROFILE.status}</p>}
+      <p>Bogotá, Colombia</p>
     </div>
-  </section>
-
-  <section>
-    <div class="head">
-      <h2 class="heading">Three pillars</h2>
-      <span class="mono note">01 / pillars</span>
-    </div>
-    <div class="grid">
-      {pillars.map(({ name, title, text }, i) => (
-        <div class="pillar">
-          <span class="mono">{`0${i + 1} · ${name.toUpperCase()}`}</span>
-          <h3 class="serif">{title}</h3>
+    <div class="pillars">
+      {pillars.map(({ title, text }) => (
+        <div>
+          <h2 class="serif">{title}</h2>
           <p>{text}</p>
         </div>
       ))}
     </div>
   </section>
 
-  <section>
-    <div class="head">
-      <h2 class="heading">Featured work</h2>
-      <span class="mono note">02 / projects</span>
-    </div>
-    <div class="grid cards">
-      {featured.map((project) => (
-        <ProjectCard {project} />
-      ))}
-    </div>
-  </section>
+  <Featured title="Featured work" projects={featured} />
 
   <section id="timeline">
-    <div class="head">
-      <h2 class="heading">Timeline</h2>
-      <span class="mono note">
-        03 / <span class="with-mouse">hover to travel</span>
-        <span class="with-finger">swipe or tap to travel</span>
-        <span class="as-list">timeline</span>
-      </span>
-    </div>
+    <h2 class="heading">Timeline</h2>
     <Timeline />
   </section>
 </Base>
 
 <style>
-  section + section {
-    margin-top: 72px;
-  }
-  #timeline {
-    scroll-margin-top: 110px;
-  }
-  .note {
-    color: var(--muted);
-    font-size: 12px;
-  }
   p {
     margin: 0;
-    color: var(--muted);
   }
-  h3 {
-    margin: 0;
-    font-size: 26px;
-    line-height: 1.2;
-  }
-
   .hero {
-    border: 1px solid var(--line);
+    position: relative;
+    z-index: 0;
+    padding-top: 250px;
+  }
+  /* The only text in accent on a dark ground, where its contrast is 2.6:1 (Juan, 2026-12-29). */
+  .key {
+    color: var(--accent);
+  }
+  .title br {
+    display: none;
   }
   .intro {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    padding: 24px 20px;
-  }
-  .intro p {
-    max-width: 560px;
+    max-width: 580px;
+    margin-top: 20px;
+    color: var(--muted);
     font-size: 17px;
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+    margin-top: 32px;
   }
   .panel {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 24px;
-    padding: 24px 20px;
-    background: var(--ink);
-    color: var(--bg);
-    font-size: 12px;
+    margin: 48px calc(-1 * var(--gutter)) 0 56px;
+    padding: 28px 28px 28px 36px;
+    border-top-left-radius: 72px;
   }
-
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 4px 16px;
-    margin-bottom: 28px;
+  .panel p {
+    color: var(--muted);
   }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-    gap: 20px;
+  .panel .name {
+    margin-top: 8px;
+    color: var(--ink);
+    font-weight: 500;
   }
-  .cards {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+  .panel :global(.mark) {
+    aspect-ratio: 5 / 3;
   }
-  .pillar {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding-top: 16px;
-    border-top: 2px solid var(--ink);
+  .pillars {
+    margin-top: 72px;
   }
-  .pillar span {
-    color: var(--accent);
-    font-size: 12px;
+  .pillars div {
+    padding: 18px 0 28px;
   }
-
-  .as-list,
-  .with-mouse {
-    display: none;
+  .pillars h2 {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.15;
   }
-  @media (hover: hover) {
-    .with-mouse {
-      display: inline;
-    }
-    .with-finger {
-      display: none;
-    }
+  .pillars p {
+    margin-top: 8px;
+    color: var(--muted);
   }
-  @media (scripting: none), print {
-    .with-mouse,
-    .with-finger {
-      display: none;
-    }
-    .as-list {
-      display: inline;
-    }
+  #timeline {
+    margin-top: 88px;
+    scroll-margin-top: 110px;
   }
-
-  @media (min-width: 600px) {
-    .cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 760px) {
-    section + section {
-      margin-top: 96px;
-    }
-    .intro {
-      gap: 22px;
-      padding: 56px 48px;
-    }
-    .actions {
-      margin-top: 8px;
-    }
-    .panel {
-      padding: 32px;
-    }
-    .pillar p {
-      font-size: 15px;
-    }
+  #timeline .heading {
+    margin-bottom: 32px;
   }
   @media (min-width: 960px) {
-    .cards {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
     .hero {
+      min-height: calc(31vw + 440px);
+      padding-top: 5.4vw;
+    }
+    .title {
+      font-size: clamp(56px, 5.6vw, 124px);
+    }
+    .title br {
+      display: inline;
+    }
+    .intro {
+      max-width: min(580px, 52vw);
+      margin-top: 30px;
+      font-size: 18px;
+    }
+    .panel {
+      position: absolute;
+      top: 31vw;
+      right: calc(-1 * var(--gutter));
+      box-sizing: border-box;
+      width: 32vw;
+      min-width: 380px;
+      margin: 0;
+      padding: 24px var(--gutter) 32px 40px;
+    }
+    .pillars {
+      width: 55vw;
+      margin-top: 3.6vw;
+    }
+    .pillars div {
       display: grid;
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      grid-template-columns: 19vw minmax(0, 1fr);
+      gap: 24px;
+      padding: 14px 0 16px;
+    }
+    .pillars h2 {
+      font-size: 26px;
+    }
+    .pillars p {
+      max-width: 520px;
+      margin: 0;
+    }
+    #timeline {
+      margin-top: 9vw;
     }
   }
 </style>

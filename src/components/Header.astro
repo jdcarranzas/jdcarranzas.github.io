@@ -1,42 +1,51 @@
 ---
 import Logo from './Logo.astro';
-import { menuFor, pathLabel } from '../lib/nav';
+import { menuFor } from '../lib/nav';
 
 const pathname = Astro.url.pathname.replace(/\.html$/, '');
 const menu = menuFor(pathname, Object.keys(import.meta.glob('../pages/**/*.astro')));
+
+/** On narrow screens the menu is these drawings: briefcase, microscope, robot, gift and information. */
+const ICONS: Record<string, string> = {
+  '/projects/': 'M3 7.5h18v12.5H3zM8.5 7.5V4h7v3.5M3 13h7M14 13h7M10 11.5h4v3h-4z',
+  '/research/':
+    'M3 21.5h18M6 18h8M14 21.5a6.8 6.8 0 1 0 0-13.5h-1M9 14.5h2M7 6h6v6H7zM8.5 6V2.5h3V6',
+  '/how-i-work-with-ai/':
+    'M4.5 14.5V11a7.5 7.5 0 0 1 15 0v3.5zM5.5 14.5v1.5a5.5 5.5 0 0 0 5.5 5.5h2a5.5 5.5 0 0 0 5.5-5.5v-1.5M9 17.5q3 1.8 6 0M2.5 9.5v4M21.5 9.5v4M10.5 3.7L9.3 1.2M13.5 3.7l1.2-2.5M6.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M12.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M9 9.2v1.6M15 9.2v1.6',
+  '/now/':
+    'M3 8h18v4.5H3zM5 12.5V21h14v-8.5M12 8v13M12 8C9 8 7 7 7 5s3.5-2.8 5 3c1.5-5.8 5-5 5-3s-2 3-5 3z',
+  '/about/': 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 11v6M12 7v2',
+};
+const SUN =
+  'M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1';
+const MOON = 'M20 14.5A8.5 8.5 0 1 1 9.5 4A7 7 0 0 0 20 14.5z';
 ---
 
-<header class="mono">
+<header>
   <a class="logo" href="/" aria-current={pathname === '/' ? 'page' : undefined}>
     <Logo label="Home" width={48} />
-    <span class:list={['path', { home: pathname === '/' }]}>{pathLabel(pathname)}</span>
   </a>
   {menu.length > 0 && (
-    <>
-      <nav class="wide" aria-label="Main">
-        {menu.map(({ href, label, current }) => (
-          <a href={href} aria-current={current}>
-            {label}
-          </a>
-        ))}
-      </nav>
-      <details class="narrow">
-        <summary>menu</summary>
-        <nav aria-label="Main">
-          {menu.map(({ href, label, current }) => (
-            <a href={href} aria-current={current}>
-              {label}
-            </a>
-          ))}
-        </nav>
-      </details>
-    </>
+    <nav aria-label="Main">
+      {menu.map(({ href, label, current }) => (
+        <a class:list={{ home: href === '/' }} href={href} aria-current={current}>
+          {ICONS[href] && (
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d={ICONS[href]} />
+            </svg>
+          )}
+          <span class="name">{label}</span>
+        </a>
+      ))}
+    </nav>
   )}
   <button class="theme" type="button" role="switch" aria-label="Dark mode" aria-checked="true">
-    <span class="track">
-      <span class="knob"></span>
-    </span>
-    <span class="mode" aria-hidden="true"></span>
+    <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={SUN}></path>
+    </svg>
+    <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={MOON}></path>
+    </svg>
   </button>
 </header>
 
@@ -54,164 +63,127 @@ const menu = menuFor(pathname, Object.keys(import.meta.glob('../pages/**/*.astro
   addEventListener('storage', sync);
   addEventListener('pageshow', sync);
 
-  const menu = document.querySelector<HTMLDetailsElement>('header details');
-  if (menu) {
-    const close = () => (menu.open = false);
-    menu.addEventListener('click', (event) => {
-      if ((event.target as Element).closest('a')) close();
-    });
-    menu.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || !menu.open) return;
-      close();
-      menu.querySelector('summary')!.focus();
-    });
-    // Not `click`: iOS does not send it from plain text.
-    document.addEventListener('pointerdown', (event) => {
-      if (!menu.contains(event.target as Node)) close();
-    });
-  }
-
   // iOS Safari only applies :active when the page listens to touches.
   document.addEventListener('touchstart', () => {}, { passive: true });
 </script>
 
 <style>
   header {
-    position: sticky;
-    top: 0;
-    z-index: 20;
     display: flex;
+    position: sticky;
+    z-index: 20;
+    top: 0;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
     margin-inline: calc(-1 * var(--gutter));
-    padding: 12px var(--gutter);
-    border-bottom: 1px solid var(--line);
+    padding: 12px 8px 12px var(--gutter);
     background: var(--bg);
-    font-size: 13px;
+    font-size: 15px;
   }
   a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
     text-decoration: none;
   }
   .logo {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    min-height: 44px;
+    min-width: 44px;
   }
-  .path {
-    overflow: hidden;
-    color: var(--muted);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .logo :global(svg) {
+    width: 38px;
   }
-  .path.home {
-    color: var(--ink);
+  .icon {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
   }
   nav {
+    display: flex;
+    flex: 1;
+    justify-content: flex-end;
+    min-width: 0;
     color: var(--muted);
   }
-  nav a {
-    display: flex;
-    align-items: center;
-    min-width: 44px;
-    min-height: 44px;
+  /* Five drawings, the theme and the logo fit in 360 px. */
+  nav a,
+  .theme {
+    flex: 0 1 clamp(44px, 11.6vw, 56px);
+    justify-content: center;
   }
   nav a[aria-current] {
-    color: var(--ink);
+    box-shadow: inset 0 -3px var(--accent);
+    color: var(--acc-text);
   }
-  nav.wide {
+  .home {
     display: none;
   }
-  summary,
   .theme {
     display: flex;
-    align-items: center;
-    justify-content: center;
     box-sizing: border-box;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 8px;
-    border: 1px solid var(--line);
-    cursor: pointer;
-  }
-  summary {
-    padding: 0 12px;
-    list-style: none;
-  }
-  summary::-webkit-details-marker {
-    display: none;
-  }
-  [open] summary,
-  summary:active,
-  .theme:active {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-  details nav {
-    position: absolute;
-    inset: 100% 0 auto;
-    padding: 8px var(--gutter);
-    border-block: 1px solid var(--line);
-    background: var(--bg);
-  }
-  .theme {
-    gap: 8px;
+    align-items: center;
+    height: 44px;
+    padding: 0;
+    border: 1px solid transparent;
     background: transparent;
     color: var(--ink);
-    font: 12px var(--mono);
+    cursor: pointer;
   }
-  .track {
-    display: inline-flex;
-    justify-content: flex-end;
-    box-sizing: border-box;
-    width: 28px;
-    height: 14px;
-    padding: 1px;
-    border: 1px solid var(--ink);
+  .theme:active {
+    border-color: var(--accent);
+    color: var(--acc-text);
   }
-  .knob {
-    width: 10px;
-    height: 10px;
-    background: var(--accent);
-  }
-  .mode {
+  :global(:root:not([data-theme='light'])) .sun,
+  :global([data-theme='light']) .moon {
     display: none;
   }
-  .mode::before {
-    content: 'dark';
-  }
-  :global([data-theme='light']) .track {
-    justify-content: flex-start;
-  }
-  :global([data-theme='light']) .mode::before {
-    content: 'light';
-  }
   @media (hover: hover) {
-    :is(nav a, summary, .theme):hover {
+    :is(nav a, .theme):hover {
       border-color: var(--accent);
-      color: var(--accent);
+      color: var(--acc-text);
+    }
+  }
+  @media (max-width: 959.98px) {
+    /* Same as .unseen: the drawing shows, the name is read aloud. */
+    .name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
   @media (min-width: 960px) {
     header {
       gap: 22px;
-      padding-block: 22px;
+      padding: 22px var(--gutter);
     }
-    nav.wide {
-      display: flex;
+    .logo :global(svg) {
+      width: 48px;
+    }
+    nav {
       gap: 22px;
     }
-    details {
+    nav a {
+      flex: none;
+      min-width: 44px;
+    }
+    nav a[aria-current] {
+      box-shadow: none;
+      color: var(--ink);
+    }
+    nav .icon {
       display: none;
     }
-    .theme {
-      padding: 0 14px;
+    .home {
+      display: flex;
     }
-    .mode {
-      display: inline;
+    .theme {
+      flex: 0 0 54px;
+      border-color: var(--line);
     }
   }
   /* A phone on its side: height is what is missing. */
@@ -230,9 +202,8 @@ const menu = menuFor(pathname, Object.keys(import.meta.glob('../pages/**/*.astro
       position: static;
     }
     nav,
-    details,
     .theme {
-      display: none !important;
+      display: none;
     }
   }
 </style>

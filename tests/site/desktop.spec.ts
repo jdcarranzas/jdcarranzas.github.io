@@ -4,12 +4,42 @@ const LIFTED = /^matrix\(1, 0, 0, 1, -[45], -[45]\)$/;
 const transform = (page: Page, selector: string) =>
   page.locator(selector).evaluate((e) => getComputedStyle(e).transform);
 
-test('titles have the size of the canvas', async ({ page }) => {
-  await page.goto('/');
-  const h1 = page.locator('h1');
-  await expect(h1).toHaveCSS('font-size', '60px');
-  await h1.evaluate((e) => e.classList.add('project'));
-  await expect(h1).toHaveCSS('font-size', '54px');
+test('the pages use the whole width, and their panels touch the edge', async ({ page }) => {
+  for (const width of [960, 1025, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of ['/', '/projects/']) {
+      await page.goto(route);
+      await page.evaluate(() => document.fonts.ready);
+      const edge = await page.evaluate(() => document.documentElement.clientWidth);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(edge);
+      for (const panel of await page.locator('.inv').all()) {
+        const { x, width: w } = (await panel.boundingBox())!;
+        expect(x + w, `${route} at ${width} px`).toBeCloseTo(edge, 0);
+      }
+      expect((await page.locator('.blk').boundingBox())!.x).toBeCloseTo(0, 0);
+    }
+    await page.goto('/');
+    const panel = (await page.locator('.panel').boundingBox())!;
+    for (const piece of ['.intro', '.pillars']) {
+      const { x, width: w } = (await page.locator(piece).boundingBox())!;
+      expect(x + w, `${piece} at ${width} px`).toBeLessThan(panel.x);
+    }
+  }
+});
+
+test('the menu has the names, and a way home', async ({ page }) => {
+  await page.goto('/projects/');
+  const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
+  await expect(links).toHaveText([
+    '← Home',
+    'Projects',
+    'Research',
+    'How I work with AI',
+    'Now',
+    'About',
+  ]);
+  for (const link of await links.all()) await expect(link).toBeVisible();
+  await expect(page.locator('nav .icon').first()).toBeHidden();
 });
 
 // No page uses cards or tiles yet: they are added to a real page, with its real styles.

@@ -186,7 +186,7 @@ const at = ([x, y]: number[]) => `--x:${x}px;--y:${y}px`;
     color: var(--ink);
   }
   .node[aria-pressed='true'] {
-    color: var(--accent);
+    color: var(--acc-text);
   }
   svg {
     overflow: visible;
@@ -233,7 +233,7 @@ const at = ([x, y]: number[]) => `--x:${x}px;--y:${y}px`;
     visibility: visible;
   }
   article > span {
-    color: var(--accent);
+    color: var(--acc-text);
     font-size: 12px;
   }
   h3 {
@@ -316,7 +316,7 @@ const at = ([x, y]: number[]) => `--x:${x}px;--y:${y}px`;
   }
   @media (hover: hover) {
     a:hover {
-      color: var(--accent);
+      color: var(--acc-text);
     }
   }
   @media (prefers-reduced-motion: reduce) {

@@ -39,7 +39,7 @@
   line-height: 24px;
 }
 .triage .agent div:not(:last-child) dd {
-  color: var(--accent);
+  color: var(--acc-text);
 }
 .triage[data-engine='agent'] .rules,
 .triage[data-engine='rules'] .agent {

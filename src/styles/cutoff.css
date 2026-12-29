@@ -40,7 +40,7 @@
   line-height: 26px;
 }
 .cutoff [data-figure='f1'] {
-  color: var(--accent);
+  color: var(--acc-text);
 }
 .cutoff dl > :nth-child(n + 4) {
   display: flex;
@@ -107,7 +107,7 @@
 }
 .lane .tag {
   display: none;
-  color: var(--accent);
+  color: var(--acc-text);
   font-size: 11px;
 }
 .cell {
@@ -133,7 +133,7 @@
 }
 .cell.relevant i {
   background: var(--ink);
-  color: var(--onacc);
+  color: var(--bg);
 }
 .cell.miss i::before {
   content: '✕';
@@ -141,6 +141,7 @@
 .cell.relevant.miss i {
   border-color: var(--accent);
   background: var(--accent);
+  color: var(--onacc);
 }
 .cell[aria-pressed='true'] i,
 .cell:active i {

@@ -126,10 +126,12 @@ test('a vertical gesture that starts on the logo scrolls the page', async ({
   await page.goto('/');
   await expect(page.locator('.mark canvas')).toHaveCSS('touch-action', 'pan-y pinch-zoom');
   test.skip(!isMobile || browserName !== 'chromium', 'only Chromium can send a real gesture');
+  await page.locator('.mark').scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => scrollY);
   const [x, y] = await onPage(page, STEM);
   const session = await page.context().newCDPSession(page);
   await session.send('Input.synthesizeScrollGesture', { x, y, yDistance: -200, speed: 1200 });
-  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(150);
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(before + 150);
 });
 
 test.describe('without JavaScript', () => {

@@ -57,7 +57,7 @@
   gap: 4px;
   padding: 6px 8px;
   border: 1px dashed var(--accent);
-  color: var(--accent);
+  color: var(--acc-text);
   font-size: 11px;
   line-height: 15px;
 }
@@ -115,7 +115,7 @@
   display: grid;
   top: 38px;
   left: var(--final);
-  color: var(--accent);
+  color: var(--acc-text);
 }
 .shield .needle::before {
   width: 16px;
