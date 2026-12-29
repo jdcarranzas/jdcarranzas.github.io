@@ -125,7 +125,6 @@ test('a tap on the chart, a swipe across it, and a swipe down that scrolls', asy
   test.skip(!isMobile);
   await open(page);
   await expect(chart(page)).toHaveCSS('touch-action', 'pan-y pinch-zoom');
-  await expect(page.getByText('swipe or tap to travel')).toBeVisible();
   const { width, height } = (await chart(page).boundingBox())!;
   const top = await scroll(page);
   // The row of squares goes to the nearest milestone; the rest of the chart, to the date under the finger.
@@ -141,8 +140,10 @@ test('a tap on the chart, a swipe across it, and a swipe down that scrolls', asy
   await expect(title(page)).toHaveText('Senior Data Analyst');
   expect(await scroll(page)).toBe(top);
 
+  // The chart is near the end of the page: room to scroll.
+  await page.evaluate(() => scrollBy(0, -100));
   await drag(page, [0.2, 0.9], [0.22, 0.1]);
-  await expect.poll(() => scroll(page)).toBeGreaterThan(top + 50);
+  await expect.poll(() => scroll(page)).toBeGreaterThan(top - 50);
   await expect(title(page), 'scrolling does not travel').toHaveText('Senior Data Analyst');
 });
 

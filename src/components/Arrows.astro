@@ -1,0 +1,68 @@
+---
+/** Only on narrow screens: the figure of the next project, and two arrows. lib/browse.ts moves them. */
+interface Props {
+  peek: string | undefined;
+}
+---
+
+<div class="arrows">
+  <span class="peek" aria-hidden="true">
+    {Astro.props.peek}
+  </span>
+  <button type="button" data-by="-1" aria-label="Previous project">
+    <svg viewBox="0 0 26 14" aria-hidden="true">
+      <path d="M26 7H2M8 1L2 7l6 6"></path>
+    </svg>
+  </button>
+  <button type="button" data-by="1" aria-label="Next project">
+    <svg viewBox="0 0 26 14" aria-hidden="true">
+      <path d="M0 7H24M18 1l6 6-6 6"></path>
+    </svg>
+  </button>
+  <span class="unseen" aria-live="polite"></span>
+</div>
+
+<style>
+  .arrows {
+    position: absolute;
+    top: 8px;
+    right: 0;
+    width: 88px;
+    text-align: right;
+  }
+  .peek {
+    display: block;
+    min-height: 41px;
+    color: var(--muted);
+    font: 28px / 41px var(--serif);
+    white-space: nowrap;
+  }
+  button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button:active {
+    color: var(--acc-text);
+  }
+  svg {
+    width: 26px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.7;
+  }
+  @media (min-width: 960px) {
+    .arrows {
+      display: none;
+    }
+  }
+  @media (scripting: none), print {
+    .arrows {
+      display: none;
+    }
+  }
+</style>

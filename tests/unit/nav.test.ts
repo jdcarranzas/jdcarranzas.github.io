@@ -1,6 +1,6 @@
 import { globSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { MENU, menuFor, pathLabel } from '../../src/lib/nav';
+import { MENU, menuFor } from '../../src/lib/nav';
 
 const files = [
   '../pages/index.astro',
@@ -32,9 +32,4 @@ test('the menu has the routes of the stories', () => {
   const pages = stories.match(/^\*\*Rutas?:\*\*.*$/gm)!.flatMap(routes);
   expect(pages.length).toBeGreaterThan(0);
   for (const page of pages) expect(menu).toContain(page);
-});
-
-test('labels the path', () => {
-  expect(pathLabel('/')).toBe('jdcarranzas');
-  expect(pathLabel('/projects/thesis/')).toBe('projects / thesis');
 });

@@ -77,8 +77,12 @@ test('a project page declares where its data come from, and repeats the figure o
   const { rules, caught } = siembraData.mutation;
   expect(siembra.figure!.value).toBe(`${caught}/${rules}`);
   const journey = projects.find(({ id }) => id === 'journey-analytics')!;
-  const { regression, ci, tests } = journeyData;
-  expect(journey.figure!.value).toBe(String(regression.differences));
+  const { network, ci, tests } = journeyData;
+  const { rate, low, high } = network.observed;
+  expect(journey.figure).toEqual({
+    value: `${rate}%`,
+    label: `synthetic registration rate, 95% interval ${low.toFixed(1)}–${high.toFixed(1)}%`,
+  });
   expect(journey.skills['CI/CD']).toBe(
     `${ci.green} of ${ci.runs} runs green, median ${ci.median}.`,
   );

@@ -12,8 +12,8 @@
     "description": "One engine, one JSON config per journey: friction, Markov paths and page credit, validated on synthetic data with planted effects."
   },
   "figure": {
-    "value": "0",
-    "label": "diffs vs verifiers"
+    "value": "4.5%",
+    "label": "synthetic registration rate, 95% interval 4.1–5.0%"
   },
   "skills": {
     "CI/CD": "98 of 100 runs green, median 5:31.",

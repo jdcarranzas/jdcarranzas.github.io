@@ -9,7 +9,7 @@
   margin: 0;
 }
 .travel .when {
-  color: var(--accent);
+  color: var(--acc-text);
   font-size: 12px;
 }
 
@@ -36,7 +36,7 @@
   min-height: 44px;
   padding: 0;
   border: 0;
-  border-bottom: 2px solid var(--line);
+  border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--ink);
   font: 11px / 1.2 var(--sans);
@@ -50,7 +50,7 @@
 }
 .travel button[aria-current] {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--acc-text);
 }
 
 /* Every text is in the same place, one on top of the other: the box has the height of the longest. */
@@ -106,7 +106,6 @@
 .travel .studying {
   margin-top: 8px;
   padding-top: 6px;
-  border-top: 1px solid var(--line);
 }
 .travel h4 {
   font-size: 11px;
@@ -184,7 +183,7 @@
     width: 100%;
     min-height: 0;
     padding: 9px 0 9px 12px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 0;
     border-left: 2px solid transparent;
     font-size: 14px;
     line-height: 1.55;
@@ -196,9 +195,6 @@
   .travel button[data-ahead] {
     color: var(--ink);
     opacity: 0.45;
-  }
-  .travel button[aria-current] {
-    border-bottom-color: var(--line);
   }
   .travel .tab {
     display: none;

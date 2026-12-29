@@ -283,7 +283,7 @@
     background: var(--card);
   }
   :where(.system-map) .stop.now [data-piece] span {
-    color: var(--accent);
+    color: var(--acc-text);
     font-weight: 600;
   }
   :where(.system-map) .stop.bad small {

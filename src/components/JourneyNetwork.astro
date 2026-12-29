@@ -105,9 +105,10 @@ const drawings = ['wide', 'tall'] as const;
   /** All on the canvas, the counter too: no frame changes the page. */
   function draw() {
     const style = getComputedStyle(canvas);
-    const [ink, accent, muted] = [
+    const [ink, accent, accentText, muted] = [
       style.color,
       style.getPropertyValue('--accent'),
+      style.getPropertyValue('--acc-text'),
       style.getPropertyValue('--muted'),
     ];
     const { clientWidth: width, clientHeight: height } = canvas;
@@ -134,7 +135,7 @@ const drawings = ['wide', 'tall'] as const;
     const oneLine = room + context.measureText(registered).width <= width;
     context.fillStyle = muted;
     context.fillText(oneLine ? start : sessions, 0, height - (oneLine ? 4 : 20));
-    context.fillStyle = accent;
+    context.fillStyle = accentText;
     context.fillText(registered, oneLine ? room : 0, height - 4);
   }
 
@@ -274,7 +275,7 @@ const drawings = ['wide', 'tall'] as const;
     color: var(--muted);
   }
   .place.goal {
-    color: var(--accent);
+    color: var(--acc-text);
   }
   .place.goal i {
     width: 14px;

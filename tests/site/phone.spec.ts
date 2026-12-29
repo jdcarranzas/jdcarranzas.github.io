@@ -3,7 +3,7 @@ import { parseTokens } from '../../src/lib/tokens';
 import { readFileSync } from 'node:fs';
 import { routes } from './routes';
 
-const { bg } = parseTokens(readFileSync('src/styles/tokens.css', 'utf8'));
+const { bg, accent } = parseTokens(readFileSync('src/styles/tokens.css', 'utf8'));
 const rgb = (hex: string) =>
   `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
 const LIGHT = rgb(bg!.light);
@@ -74,41 +74,42 @@ test('prints in light', async ({ page }) => {
 });
 
 for (const route of routes) {
-  test(`${route} has a header of 72 px or less with logo, path and switch`, async ({ page }) => {
+  test(`${route} has a header of 72 px or less with logo, five drawings and switch`, async ({
+    page,
+  }) => {
     await page.goto(route);
     const header = page.locator('body header');
     expect((await header.boundingBox())!.height).toBeLessThanOrEqual(72);
     await expect(header.getByRole('img', { name: 'Home' })).toBeInViewport({ ratio: 1 });
-    await expect(header.locator('.path')).toBeInViewport({ ratio: 1 });
+    for (const name of ['Projects', 'Research', 'How I work with AI', 'Now', 'About'])
+      await expect(header.getByRole('link', { name, exact: true })).toBeInViewport({ ratio: 1 });
+    // The logo is the only way home.
+    await expect(header.getByRole('link', { name: /Home/ })).toHaveCount(1);
+    await expect(header.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
     await expect(theme(page)).toBeInViewport({ ratio: 1 });
   });
 }
 
-test('the menu opens and closes by touch and by keyboard', async ({ page }) => {
-  await page.goto('/404.html');
-  const summary = page.locator('header summary');
-  const links = page.locator('header details a');
+test('the page where one is has a bar in the accent, and says so', async ({ page }) => {
+  const current = page.locator('header nav a[aria-current]');
+  await page.goto('/projects/');
+  await expect(current).toHaveAccessibleName('Projects');
+  await expect(current).toHaveAttribute('aria-current', 'page');
+  await expect(current).toHaveCSS('box-shadow', `${rgb(accent!.dark)} 0px -3px 0px 0px inset`);
+  await page.goto('/projects/siembra-futuro/');
+  await expect(current).toHaveAccessibleName('Projects');
+  await page.goto('/');
+  await expect(current).toHaveCount(0);
+});
 
-  await summary.tap();
-  await expect(links.first()).toBeVisible();
-  await summary.tap();
-  await expect(links.first()).toBeHidden();
-  await summary.tap();
-  await page.locator('footer').tap();
-  await expect(links.first()).toBeHidden();
-
-  await summary.focus();
-  await page.keyboard.press('Enter');
-  await expect(links.first()).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(links.first()).toBeHidden();
-  await expect(summary).toBeFocused();
-
-  // Choosing a page closes it, also when the page does not reload.
-  await summary.tap();
-  await links.first().evaluate((link) => link.addEventListener('click', (e) => e.preventDefault()));
-  await links.first().tap();
-  await expect(links.first()).toBeHidden();
+test('the first visit is dark, also on a phone in light', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  expect(await background(page)).toBe(DARK);
+  await expect(page.locator('header .moon')).toBeVisible();
+  await theme(page).tap();
+  await expect(page.locator('header .sun')).toBeVisible();
+  await expect(page.locator('header .moon')).toBeHidden();
 });
 
 test('the header is fixed in portrait and scrolls away in landscape', async ({ page }) => {
@@ -131,13 +132,39 @@ test('the home opens with its title, its introduction and a button, and the logo
   expect(logo.y).toBeGreaterThan(button.y + button.height);
 });
 
-test('the filters leave the list in view', async ({ page }) => {
+test('the filters leave the count and the arrows in view', async ({ page }) => {
   await page.goto('/projects/');
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator('#projects h2').first()).toBeInViewport({ ratio: 1 });
-  for (const button of await page.locator('[data-pillar]:is(button)').all())
+  await expect(page.locator('#count')).toBeInViewport({ ratio: 1 });
+  for (const button of await page.locator('[data-pillar]:is(button), .arrows button').all())
     await expect(button).toBeInViewport({ ratio: 1 });
 });
+
+for (const width of [360, 390])
+  test(`at ${width} px the accent block is clear of the arrows and of the next figure`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    for (const route of ['/', '/projects/']) {
+      await page.goto(route);
+      await page.evaluate(() => document.fonts.ready);
+      const block = (await page.locator('.blk').boundingBox())!;
+      const next = page.locator('.arrows').getByRole('button', { name: 'Next project' });
+      for (let i = 0; i < 8; i++) {
+        // The box of the text, which can be wider than its element.
+        const left = await page.locator('.arrows').evaluate((arrows) => {
+          const range = document.createRange();
+          range.selectNodeContents(arrows.querySelector('.peek')!);
+          const boxes = [range, ...arrows.querySelectorAll('button')].map((e) =>
+            e.getBoundingClientRect(),
+          );
+          return Math.min(...boxes.filter(({ width: w }) => w).map((box) => box.left));
+        });
+        expect(left, `${route}, project ${i}`).toBeGreaterThanOrEqual(block.x + block.width);
+        await next.tap();
+      }
+    }
+  });
 
 test('the title of the home is 240 px tall or less', async ({ page }) => {
   await page.goto('/');

@@ -1,0 +1,113 @@
+---
+import { PILLARS, skillSlug } from '../lib/projects';
+
+/** The filters of Projects, which the script of the page listens to. */
+interface Props {
+  skills: string[];
+}
+const { skills } = Astro.props;
+---
+
+<section id="filters" aria-label="Filters">
+  <div class="pills">
+    <button type="button" data-pillar="" aria-pressed="true">
+      all projects
+    </button>
+    {Object.entries(PILLARS).map(([key, name]) => (
+      <button type="button" data-pillar={key} aria-pressed="false">
+        {name}
+      </button>
+    ))}
+  </div>
+  <div class="pills wide">
+    {skills.map((skill) => (
+      <button type="button" data-skill={skillSlug(skill)} aria-pressed="false">
+        {skill}
+      </button>
+    ))}
+  </div>
+  <label class="narrow">
+    skill
+    <select>
+      <option value="">any</option>
+      {skills.map((skill) => (
+        <option value={skillSlug(skill)}>{skill}</option>
+      ))}
+    </select>
+  </label>
+</section>
+
+<style>
+  #filters {
+    display: grid;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pills button,
+  select {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--bg);
+    color: var(--muted);
+    font: 14px var(--sans);
+    cursor: pointer;
+  }
+  .pills button[aria-pressed='true'] {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .pills button:active {
+    border-color: var(--accent);
+    color: var(--acc-text);
+  }
+  .wide {
+    display: none;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  /* 16 px: iOS zooms the page when a smaller control gets the focus. */
+  select {
+    flex: 1;
+    min-width: 0;
+    color: var(--ink);
+    font-size: 16px;
+  }
+  @media (scripting: none) {
+    #filters {
+      display: none;
+    }
+  }
+  @media (hover: hover) {
+    .pills button:hover {
+      border-color: var(--accent);
+      color: var(--acc-text);
+    }
+  }
+  @media (min-width: 760px) {
+    #filters {
+      gap: 16px;
+      margin-top: 48px;
+    }
+    .pills button {
+      padding: 0 14px;
+    }
+    .wide {
+      display: flex;
+    }
+    .narrow {
+      display: none;
+    }
+  }
+</style>

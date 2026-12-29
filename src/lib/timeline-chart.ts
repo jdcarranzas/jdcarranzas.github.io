@@ -22,7 +22,7 @@ export interface Chart {
   height: number;
   density: number;
 }
-type Colors = Record<'ink' | 'accent' | 'muted' | 'line' | 'surface' | 'bg', string>;
+type Colors = Record<'ink' | 'accent' | 'accentText' | 'muted' | 'line' | 'surface' | 'bg', string>;
 
 const xOf = (date: number, width: number) =>
   PAD + ((date - START) / (2027 - START)) * (width - 2 * PAD);
@@ -137,7 +137,7 @@ function drawTexts(chart: Chart, date: number, colors: Colors, axis: number) {
 
   // They would cover the chart of a phone, where the detail right below says them.
   if (narrow) return;
-  context.fillStyle = colors.accent;
+  context.fillStyle = colors.accentText;
   const active = courses.filter((course) => activeAt(course, date));
   active.forEach((course, i) => {
     const left = xOf(course.from, width);
@@ -168,6 +168,7 @@ function drawNow({ context, width, height }: Chart, date: number, colors: Colors
   context.fill();
   const atRight = x > width - 80;
   context.font = `11px ${FONT}`;
+  context.fillStyle = colors.accentText;
   context.textAlign = atRight ? 'right' : 'left';
   context.fillText(monthOf(date).toUpperCase(), x + (atRight ? -8 : 8), 22);
 }
@@ -179,6 +180,7 @@ export function drawChart(chart: Chart, date: number) {
   const colors: Colors = {
     ink: style.color,
     accent: token('accent'),
+    accentText: token('acc-text'),
     muted: token('muted'),
     line: token('line'),
     surface: token('surface'),

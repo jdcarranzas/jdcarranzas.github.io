@@ -69,7 +69,7 @@
 }
 .curves span.alert {
   top: 21px;
-  color: var(--accent);
+  color: var(--acc-text);
 }
 .curves .burn {
   top: 174px;
@@ -87,7 +87,7 @@
 }
 .curves .legend .acc,
 .curves .waited {
-  color: var(--accent);
+  color: var(--acc-text);
 }
 .curves :is(.waited, .threshold) {
   margin-left: 9px;

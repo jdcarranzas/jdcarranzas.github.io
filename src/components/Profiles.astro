@@ -1,0 +1,78 @@
+---
+// The quality profiles of ci-standard, in the words of the site.
+const profiles = [
+  {
+    name: 'Explore',
+    text: 'Research and prototypes. Someone else can run it again: pinned environment, a readable README, no secrets in the repo.',
+  },
+  {
+    name: 'Tool',
+    text: 'Pipelines and libraries. Linting, types, tests or a regression harness, a container, and a pipeline that runs them all.',
+  },
+  {
+    name: 'Service',
+    text: 'Things people depend on. API contracts, image scanning, health checks, written decisions, and a plan for when a piece fails.',
+  },
+];
+---
+
+<section class="rigor">
+  <h2 class="heading">Not every project needs the same rigor</h2>
+  <p class="lead">
+    Each one has a quality profile, chosen for what it has to survive. Each profile includes the one
+    before it.
+  </p>
+  <div class="profiles">
+    {profiles.map(({ name, text }) => (
+      <div>
+        <h3 class="serif">{name}</h3>
+        <p>{text}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .rigor {
+    margin-top: 72px;
+  }
+  .profiles {
+    margin-top: 32px;
+  }
+  .profiles div {
+    padding: 18px 0 26px;
+  }
+  h3 {
+    margin: 0 0 8px;
+    font-size: 26px;
+  }
+  .profiles p {
+    margin: 0;
+    color: var(--muted);
+  }
+  .lead {
+    max-width: 640px;
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: 17px;
+  }
+  @media (min-width: 960px) {
+    .rigor {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 0 48px;
+      margin-top: 160px;
+    }
+    .profiles {
+      grid-area: 1 / 2 / span 2;
+      margin: 0;
+    }
+    .profiles div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+    .profiles p {
+      font-size: 15px;
+    }
+  }
+</style>

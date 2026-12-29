@@ -39,7 +39,7 @@ const now = studiesAt(END);
     {milestones.map((milestone) => (
       <button type="button" aria-current={milestone === main ? 'true' : undefined}>
         <span class="tab">{milestone.tab}</span>
-        <span class="mono when">{milestone.when}</span>
+        <span class="when">{milestone.when}</span>
         <span class="name">{milestone.title}</span>
       </button>
     ))}
@@ -49,15 +49,15 @@ const now = studiesAt(END);
       {milestones.map((milestone) => (
         <article class:list={{ on: milestone === main }}>
           <i class={`logo ${milestone.logo}`} style={mask(milestone.logo)} />
-          <span class="mono when">{milestone.when}</span>
+          <span class="when">{milestone.when}</span>
           <h3 class="serif">{milestone.title}</h3>
-          <span class="mono note place">{milestone.place}</span>
+          <span class="note place">{milestone.place}</span>
           <p>{milestone.description}</p>
         </article>
       ))}
     </div>
     <div class:list={['studying', { on: now.length }]}>
-      <h4 class="mono note">STUDYING AT THE SAME TIME</h4>
+      <h4 class="note">Studying at the same time</h4>
       <div class="stack">
         {studies.map((study) => (
           <div
@@ -69,7 +69,7 @@ const now = studiesAt(END);
             </span>
             <div>
               <span class="name">{study.title}</span>
-              <span class="mono note">
+              <span class="note">
                 {study.place} · <span class="dates">{study.when}</span>
               </span>
             </div>

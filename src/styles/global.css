@@ -22,7 +22,7 @@ html {
 }
 
 a:active {
-  color: var(--accent);
+  color: var(--acc-text);
 }
 
 :focus-visible {
@@ -34,30 +34,44 @@ a:active {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  max-width: 1200px;
-  margin-inline: auto;
+  /* The panels and shapes reach the edge of the window. `clip`, unlike `hidden`, keeps the header fixed. */
+  overflow-x: clip;
   padding-inline: var(--gutter);
 }
 
 main {
   flex: 1;
+  padding-block: 0 72px;
+}
+
+/* The pages that keep the previous design until WEB-19 and WEB-20. */
+main.narrow {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
   padding-block: 40px 96px;
+}
+.narrow .title {
+  font-size: clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem);
+}
+.narrow .title.project {
+  font-size: clamp(2rem, 1.4rem + 2.8vw, 3.375rem);
+  line-height: 1.02;
+}
+.narrow .heading {
+  font-size: clamp(1.875rem, 1.6rem + 1.2vw, 2.5rem);
 }
 
 .mono {
   font-family: var(--mono);
 }
 
-/* Page titles: 60 px on the tabs and 54 px on the project pages at desktop width. */
 .title {
   margin: 0;
-  font: 400 clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem) / 1.05 var(--serif);
-  letter-spacing: -0.01em;
-}
-
-.title.project {
-  font-size: clamp(2rem, 1.4rem + 2.8vw, 3.375rem);
-  line-height: 1.02;
+  font: 400 clamp(2.6rem, 5.4vw, 7.2rem) / 1.03 var(--serif);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 .serif {
@@ -66,11 +80,35 @@ main {
   letter-spacing: -0.01em;
 }
 
-/* Section titles: 40 px at desktop width. */
 .heading {
   margin: 0;
-  font: 400 clamp(1.875rem, 1.6rem + 1.2vw, 2.5rem) / 1.1 var(--serif);
+  font: 400 clamp(2.1rem, 3.4vw, 4rem) / 1.08 var(--serif);
   letter-spacing: -0.01em;
+}
+
+/* Text on top of dots: a border in the color of the ground keeps them away from the letters. */
+.halo {
+  --r: 4px;
+  --d: calc(var(--r) * 0.7);
+  text-shadow:
+    var(--r) 0 var(--bg),
+    calc(-1 * var(--r)) 0 var(--bg),
+    0 var(--r) var(--bg),
+    0 calc(-1 * var(--r)) var(--bg),
+    var(--d) var(--d) var(--bg),
+    calc(-1 * var(--d)) var(--d) var(--bg),
+    var(--d) calc(-1 * var(--d)) var(--bg),
+    calc(-1 * var(--d)) calc(-1 * var(--d)) var(--bg);
+}
+
+/* Read aloud, not shown. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .btn {
@@ -138,7 +176,7 @@ main {
 
 .btn:is(:focus-visible, :active) {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--acc-text);
 }
 
 .btn.solid:is(:focus-visible, :active) {
@@ -154,7 +192,7 @@ main {
 
   .btn:hover {
     border-color: var(--accent);
-    color: var(--accent);
+    color: var(--acc-text);
   }
 
   .btn.solid:hover {
@@ -165,7 +203,7 @@ main {
 
 @media (min-width: 760px) {
   :root {
-    --gutter: 40px;
+    --gutter: clamp(40px, 3.2vw, 72px);
   }
 }
 
@@ -174,5 +212,11 @@ main {
   .card,
   .tile {
     transition: none;
+  }
+}
+
+@media (min-width: 960px) {
+  main {
+    padding-block: 0 120px;
   }
 }

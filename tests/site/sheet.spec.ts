@@ -87,14 +87,15 @@ test('the drawings follow the theme and the width', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(THESIS);
   const matches = async () => {
-    const accent = await color(page, '.number', 'color');
+    const accent = await color(page, '.tile.accent', 'background-color');
     expect(await color(page, '#series path.sessions', 'stroke')).toBe(accent);
     expect(await color(page, '#shares path.sessions', 'fill')).toBe(accent);
     return accent;
   };
   const dark = await matches();
   await page.getByRole('switch', { name: 'Dark mode' }).click();
-  expect(await matches()).not.toBe(dark);
+  // One accent in both themes.
+  expect(await matches()).toBe(dark);
 
   const { height } = page.viewportSize()!;
   await page.setViewportSize({ width: 1000, height });

@@ -8,22 +8,22 @@ import { courses, milestones } from '../lib/timeline';
   <ol>
     {milestones.toReversed().map(({ when, title, place, description }) => (
       <li>
-        <span class="mono when">{when}</span>
+        <span class="when">{when}</span>
         <div>
           <h3 class="serif">{title}</h3>
-          <span class="mono note">{place}</span>
+          <span class="note">{place}</span>
           <p>{description}</p>
         </div>
       </li>
     ))}
   </ol>
   <div>
-    <h3 class="mono note">ALONG THE WAY</h3>
+    <h3 class="note">Along the way</h3>
     <ol class="courses">
       {courses.toReversed().map(({ when, title, place }) => (
         <li>
           {title}
-          <span class="mono note">
+          <span class="note">
             {place} · {when}
           </span>
         </li>
@@ -41,7 +41,7 @@ import { courses, milestones } from '../lib/timeline';
     font-size: 12px;
   }
   .when {
-    color: var(--accent);
+    color: var(--acc-text);
     font-size: 12px;
   }
   h3,
@@ -59,7 +59,6 @@ import { courses, milestones } from '../lib/timeline';
   }
   li {
     padding-block: 16px;
-    border-bottom: 1px solid var(--line);
   }
   .list > ol > li {
     display: grid;
@@ -70,7 +69,6 @@ import { courses, milestones } from '../lib/timeline';
   }
   .list h3.note {
     padding-bottom: 14px;
-    border-bottom: 1px solid var(--ink);
     font-size: 12px;
     font-weight: 400;
   }
