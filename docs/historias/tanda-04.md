@@ -1,6 +1,6 @@
 # Tanda 04 · Rediseño: bloques desfasados
 
-**Estado:** en curso (2026-12-29): WEB-18 y WEB-19 hechas. Va **antes** de WEB-16, para que el repaso final se haga sobre el diseño definitivo.
+**Estado:** las tres historias están hechas (2026-12-29); falta que Juan la revise en su teléfono. Va **antes** de WEB-16, para que el repaso final se haga sobre el diseño definitivo.
 
 **Objetivo de la tanda:** las doce páginas tienen el diseño de la maqueta, en escritorio y en teléfono, sin perder nada de lo que ya funciona.
 
@@ -54,15 +54,20 @@ Los íconos del menú no son excepción: sin la casita, a 360 px caben los cinco
 
 ## Criterios comunes
 
-- [ ] **Nada se pierde:** textos, cifras, enlaces y juguetes son los de hoy, salvo lo que la historia diga. El timeline y el logo de puntos se comportan
+- [x] **Nada se pierde:** textos, cifras, enlaces y juguetes son los de hoy, salvo lo que la historia diga. El timeline y el logo de puntos se comportan
       igual.
-- [ ] Los [criterios móviles](README.md#criterios-móviles-de-toda-página) se cumplen, con las excepciones de arriba.
-- [ ] Comparada con la maqueta a 1440, 390 y 360 px, en claro y en oscuro. El PR trae esas capturas.
-- [ ] También se ve bien a 1025 y a 1920 px, que la maqueta no cubre: nada se corta ni se encima.
-- [ ] Cada página se revisa también a 768 × 1024 (tableta) y a 844 × 390 (teléfono acostado).
-- [ ] Ningún estilo de un juguete le cae a otro. Las clases genéricas (`.lane`, `.right`) se acotan a su componente.
-- [ ] Sin JavaScript, al imprimir y con `prefers-reduced-motion`, cada página se lee completa.
-- [ ] `just check` y Lighthouse en verde.
+- [x] Los [criterios móviles](README.md#criterios-móviles-de-toda-página) se cumplen, con las excepciones de arriba.
+- [x] Comparada con la maqueta a 1440, 390 y 360 px, en claro y en oscuro. El PR trae esas capturas.
+- [x] También se ve bien a 1025 y a 1920 px, que la maqueta no cubre: nada se corta ni se encima.
+- [x] Cada página se revisa también a 768 × 1024 (tableta) y a 844 × 390 (teléfono acostado).
+- [x] Ningún estilo de un juguete le cae a otro. Las clases genéricas (`.lane`, `.right`) se acotan a su componente.
+- [x] Sin JavaScript, al imprimir y con `prefers-reduced-motion`, cada página se lee completa.
+- [x] `just check` y Lighthouse en verde.
+
+Revisados en las doce páginas con WEB-20 (2026-12-29):
+- De los criterios móviles queda uno que no depende de una prueba: que Juan revise las páginas en su teléfono.
+- axe solo marca *care*, *patience* y *breaks* en el Home, en oscuro: la excepción acordada.
+- Sin JavaScript, los cuatro valores del simulador de Research salían sin su nombre. Venía de antes; quedó corregido, con su prueba.
 
 ---
 
@@ -176,7 +181,7 @@ Los íconos del menú no son excepción: sin la casita, a 360 px caben los cinco
 - **La numeración 01 a 06** de las secciones se quita, también del índice.
 
 **Notas**
-- Los [criterios comunes](#criterios-comunes) se cumplen en estas seis rutas; las casillas quedan abiertas hasta WEB-20.
+- Los [criterios comunes](#criterios-comunes) se cumplen en estas seis rutas; sus casillas se marcaron con WEB-20.
 - **El porqué de una pieza** ocupa siempre el mismo alto, el del más largo, y no se desplaza por dentro como en la maqueta. Tapa las últimas estaciones
   y el relato, pero no las piezas fuera del recorrido. La prueba que exigía que tomara el lugar del relato cambia con el criterio.
 - **Entre 960 y 1200 px** los paneles de los juguetes ocupan todo el ancho, porque corridos no les cabe el dibujo ancho.
@@ -194,13 +199,23 @@ Los íconos del menú no son excepción: sin la casita, a 360 px caben los cinco
 **Rutas:** `/research`, `/how-i-work-with-ai`, `/now` y `/about` · **Maqueta:** `research.html`, `how-i-work.html`, `now.html` y `about.html`
 
 **Criterios de aceptación**
-- [ ] **Research, en el teléfono:** la curva, el texto "You guessed…", los pesos, los botones y los cuatro sliders caben a 360 × 704. No hay hueco encima de
+- [x] **Research, en el teléfono:** la curva, el texto "You guessed…", los pesos, los botones y los cuatro sliders caben a 360 × 704. No hay hueco encima de
       "You guessed".
-- [ ] **Research a 844 px:** en la maqueta los botones se enciman con el título del simulador. Ahí no se copia: no se tocan.
-- [ ] **How I work with AI, en el teléfono:** la línea se reemplaza por el infinito en vertical, con los mismos cinco casos y el regreso cuando un cambio se
+- [x] **Research a 844 px:** en la maqueta los botones se enciman con el título del simulador. Ahí no se copia: no se tocan.
+- [x] **How I work with AI, en el teléfono:** la línea se reemplaza por el infinito en vertical, con los mismos cinco casos y el regreso cuando un cambio se
       rechaza. Los botones van en dos filas de tres. Los botones, el infinito y el relato caben juntos a 360 × 704.
-- [ ] Las pruebas de dónde se detiene cada caso siguen pasando sin cambios.
-- [ ] **Now** se sigue editando en `content/now.md`.
-- [ ] **About:** el grafo y sus textos no cambian. Spotify sigue sin hacer peticiones hasta pulsar el botón.
+- [x] Las pruebas de dónde se detiene cada caso siguen pasando sin cambios.
+- [x] **Now** se sigue editando en `content/now.md`.
+- [x] **About:** el grafo y sus textos no cambian. Spotify sigue sin hacer peticiones hasta pulsar el botón.
+
+**Notas**
+- **El infinito en vertical** se dibuja con los cálculos de `src/lib/ring.ts`; dónde se detiene cada caso sigue en `src/lib/flow.ts`.
+- **Entre 960 y 1200 px** el panel del infinito ocupa todo el ancho, como los de las fichas.
+- **Las barras de *Weeks until sessions settle*** son un poco más cortas que en la maqueta, para que la más larga y su cifra quepan a 360 px. La escala entre
+  ellas no cambia.
+- **Etiquetas en Inter** también donde la maqueta conserva la letra de código: notas, enlaces y datos de About. Manda la regla.
+- **La maqueta deja un hueco** encima de "You guessed" también en escritorio; aquí no está.
+- **`narrow`** y sus estilos se borraron: ninguna página conserva el diseño anterior.
+- **De WEB-19:** en el teléfono, las dos cifras de cada ficha (331 y 89% en IncidentOps) empiezan a la misma altura, con prueba en las seis.
 
 **Depende de:** WEB-19.

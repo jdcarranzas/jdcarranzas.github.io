@@ -11,7 +11,7 @@ const PLAYLIST = 'playlist/0izJEQPgDCFSmh9QYuuD12';
 <div class="playlist" style={`--player:${height}px`} data-embed={PLAYLIST}>
   <div class="about">
     <span class="serif">just 4 fun</span>
-    <span class="mono">Nothing loads from Spotify until you ask for it.</span>
+    <span class="load">Nothing loads from Spotify until you ask for it.</span>
   </div>
   <div class="actions">
     <button type="button" class="btn">
@@ -44,6 +44,8 @@ const PLAYLIST = 'playlist/0izJEQPgDCFSmh9QYuuD12';
 <style>
   .playlist {
     display: grid;
+    /* Never taller than its content: stretched, its buttons would move when the player opens. */
+    align-self: start;
     gap: 16px;
     box-sizing: border-box;
     padding: 20px;
@@ -58,9 +60,9 @@ const PLAYLIST = 'playlist/0izJEQPgDCFSmh9QYuuD12';
     font-size: 24px;
     line-height: 1.2;
   }
-  .about .mono {
+  .about .load {
     color: var(--muted);
-    font-size: 12px;
+    font-size: 13px;
   }
   .playlist :global(iframe) {
     display: block;

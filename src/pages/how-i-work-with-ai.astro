@@ -1,5 +1,6 @@
 ---
 import Flow from '../components/Flow.astro';
+import Shape from '../components/Shape.astro';
 import { loggedMistakes } from '../data/siembra-futuro.json';
 import Base from '../layouts/Base.astro';
 import { patches, tally } from '../lib/evals';
@@ -55,16 +56,18 @@ const habits = [
 ---
 
 <Base
-  narrow
   title="How I work with AI · Juan David Carranza-Sánchez"
   description="AI writes most of my code. It doesn’t get to approve it: send a change through my checks and see where it stops."
 >
-  <h1 class="title">AI writes most of my code. It doesn’t get to approve it.</h1>
-  <p class="lead">
-    Agents are fast and sure of themselves, including when they’re wrong. So every change passes
-    through checks that fail in different ways, and the last word is mine.
-  </p>
-  <Flow />
+  <div class="mast">
+    <Shape kind="j" />
+    <h1 class="title">AI writes most of my code. It doesn’t get to approve it.</h1>
+    <p class="lead">
+      Agents are fast and sure of themselves, including when they’re wrong. So every change passes
+      through checks that fail in different ways, and the last word is mine.
+    </p>
+    <Flow />
+  </div>
 
   <section class="pair">
     <div class="text">
@@ -96,23 +99,21 @@ const habits = [
           </div>
         </div>
       ))}
-      <p class="mono note">
+      <p class="note">
         filled: planted defect caught · December 2026 ·{' '}
         <a href="/projects/siembra-futuro/">see every patch</a>
       </p>
     </div>
   </section>
 
-  <section>
+  <section class="six">
     <h2 class="heading">Six habits, and where to check them</h2>
     <div class="habits">
       {habits.map(({ title, text, slug, project }) => (
         <div>
           <h3 class="serif">{title}</h3>
           <p>{text}</p>
-          <a class="mono" href={`/projects/${slug}/`}>
-            see {project} →
-          </a>
+          <a href={`/projects/${slug}/`}>see {project} →</a>
         </div>
       ))}
     </div>
@@ -127,7 +128,7 @@ const habits = [
         should.
       </p>
     </div>
-    <div>
+    <div class="plan blk">
       <h2 class="heading">Still on paper</h2>
       <div class="paper">
         <p>An agent that writes failure tests from the spec, without seeing the code.</p>
@@ -142,11 +143,16 @@ const habits = [
 </Base>
 
 <style>
+  .mast {
+    position: relative;
+    z-index: 0;
+    padding-top: 250px;
+  }
   .lead {
     max-width: 660px;
     margin: 20px 0 0;
     color: var(--muted);
-    font-size: 17px;
+    font-size: 18px;
   }
   section {
     margin-top: 72px;
@@ -184,7 +190,7 @@ const habits = [
     color: var(--muted);
   }
   .note {
-    font-size: 11px;
+    font-size: 12px;
   }
   .cells {
     display: flex;
@@ -201,7 +207,7 @@ const habits = [
   }
   .habits {
     display: grid;
-    gap: 32px;
+    gap: 40px;
     margin-top: 32px;
   }
   .habits div {
@@ -209,8 +215,6 @@ const habits = [
     flex-direction: column;
     align-items: start;
     gap: 8px;
-    padding-top: 16px;
-    border-top: 2px solid var(--ink);
   }
   h3 {
     margin: 0;
@@ -227,40 +231,72 @@ const habits = [
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    font-size: 12px;
+    font-size: 14px;
   }
   .paper {
     margin-top: 16px;
   }
   .paper p + p {
-    margin-top: 14px;
-    padding-top: 14px;
-    border-top: 1px solid var(--line);
+    margin-top: 28px;
+  }
+  .plan {
+    margin: 0 calc(-1 * var(--gutter)) 0 20px;
+    padding: 36px var(--gutter) 40px;
+    border-top-left-radius: 48px;
   }
   @media (hover: hover) {
     a:hover {
       color: var(--acc-text);
     }
   }
-  @media (min-width: 760px) {
+  @media (min-width: 960px) {
+    .mast {
+      padding-top: 5vw;
+    }
     h1 {
-      max-width: 900px;
+      width: 58vw;
+    }
+    /* Clear of the shape. */
+    .lead {
+      max-width: min(660px, 48vw);
+    }
+    .six {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: 48px;
     }
     .habits {
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 40px 32px;
+      margin-top: 0;
     }
-    .habits p {
-      font-size: 15px;
+    .habits div {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      align-items: baseline;
+      gap: 0 32px;
     }
-  }
-  @media (min-width: 960px) {
+    .habits a {
+      grid-column: 2;
+      justify-self: start;
+    }
+    .plan {
+      margin-left: 0;
+      padding: 48px var(--gutter) 56px 64px;
+      border-top-left-radius: 72px;
+    }
     section {
       margin-top: 112px;
     }
     .pair {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 48px;
+    }
+  }
+  @media (min-width: 1200px) {
+    .habits div {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 190px;
+    }
+    .habits a {
+      grid-column: 3;
     }
   }
 </style>

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { routes } from './routes';
 
 const LIFTED = /^matrix\(1, 0, 0, 1, -[45], -[45]\)$/;
 const transform = (page: Page, selector: string) =>
@@ -23,6 +24,64 @@ test('the pages use the whole width, and their panels touch the edge', async ({ 
     for (const piece of ['.intro', '.pillars']) {
       const { x, width: w } = (await page.locator(piece).boundingBox())!;
       expect(x + w, `${piece} at ${width} px`).toBeLessThan(panel.x);
+    }
+  }
+});
+
+test('at 1025 and 1920 px no page scrolls sideways, and its panels touch an edge', async ({
+  page,
+}) => {
+  // It opens every page of the site, twice: its time grows with them.
+  test.setTimeout(45_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [1025, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of routes) {
+      await page.goto(route);
+      const edge = await page.evaluate(() => document.documentElement.clientWidth);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), route).toBe(edge);
+      // The second figure of a project sits on the corner of the first one.
+      for (const panel of await page.locator(':is(.inv, .blk):not(.stat):visible').all()) {
+        const { x, width: w } = (await panel.boundingBox())!;
+        const gap = Math.min(Math.abs(x), Math.abs(edge - x - w));
+        expect(gap, `${route} at ${width} px`).toBeLessThan(1);
+      }
+    }
+  }
+});
+
+test('no text of the opening sits on the shape of the logo', async ({ page }) => {
+  for (const width of [960, 1025, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of ['/', '/research/', '/how-i-work-with-ai/', '/now/', '/about/']) {
+      await page.goto(route);
+      await page.evaluate(() => document.fonts.ready);
+      const crossed = await page.evaluate(() => {
+        // The filled parts: the thin circle may pass behind a letter.
+        const parts = [...document.querySelectorAll('.shape path, .shape rect')].map((part) => {
+          const box = part.getBoundingClientRect();
+          const wide = part.getAttribute('stroke-width');
+          const half = wide
+            ? (Number(wide) / 2) * (part as SVGGraphicsElement).getScreenCTM()!.a
+            : 0;
+          return { left: box.left - half, top: box.top - half, bottom: box.bottom + half };
+        });
+        const main = document.querySelector('h1')!.parentElement!;
+        const texts = main.querySelectorAll(':scope > :is(h1, p)');
+        return [...texts].flatMap((text) => {
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          return [...range.getClientRects()]
+            .filter((line) =>
+              parts.some(
+                (part) =>
+                  line.right > part.left && line.top < part.bottom && line.bottom > part.top,
+              ),
+            )
+            .map(() => text.textContent);
+        });
+      });
+      expect(crossed, `${route} at ${width} px`).toEqual([]);
     }
   }
 });

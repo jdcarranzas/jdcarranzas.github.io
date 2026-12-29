@@ -56,9 +56,7 @@ test('it runs by itself, pauses, and a station can be opened with the keyboard',
   await play(page).click();
   const painted = () =>
     page.evaluate(
-      () =>
-        document.querySelector('#flow-done')!.getAttribute('d')! +
-        document.querySelector<SVGElement>('.sweep[data-station="1"]')!.style.strokeDasharray,
+      () => document.querySelector<SVGElement>('.sweep[data-station="1"]')!.style.strokeDasharray,
     );
   const before = await painted();
   await page.waitForTimeout(400);
@@ -110,7 +108,7 @@ for (const [width, screen] of [
   [390, 844],
   [360, 704],
 ] as const)
-  test(`at ${width} × ${screen}, the cases, the line and the text share the screen, and nothing jumps`, async ({
+  test(`at ${width} × ${screen}, the cases, the loop and the text share the screen, and nothing jumps`, async ({
     page,
     isMobile,
   }) => {

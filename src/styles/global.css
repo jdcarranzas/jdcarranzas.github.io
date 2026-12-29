@@ -45,21 +45,6 @@ main {
   padding-block: 0 72px;
 }
 
-/* The pages that keep the previous design until WEB-20. */
-main.narrow {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 1200px;
-  margin-inline: auto;
-  padding-block: 40px 96px;
-}
-.narrow .title {
-  font-size: clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem);
-}
-.narrow .heading {
-  font-size: clamp(1.875rem, 1.6rem + 1.2vw, 2.5rem);
-}
-
 .mono {
   font-family: var(--mono);
 }
@@ -133,9 +118,6 @@ main.narrow {
   border: 1px solid var(--line);
   background: var(--card);
   text-decoration: none;
-}
-
-.tile {
   gap: 10px;
   padding: 18px;
 }

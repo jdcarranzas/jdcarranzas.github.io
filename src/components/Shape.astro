@@ -1,30 +1,89 @@
 ---
-// The C and the square of the logo, cut by the edge of the window. The page places it.
+// The C and the square of the logo, its J, its square alone, or a bell curve: cut by the edge of the window or by the panel under it.
+interface Props {
+  kind?: 'c' | 'j' | 'square' | 'bell';
+}
+const { kind = 'c' } = Astro.props;
+const bell = Array.from({ length: 81 }, (_, i) => {
+  const x = i * 6.5;
+  return `${x} ${(470 - 440 * Math.exp(-(((x - 260) / 78) ** 2) / 2)).toFixed(1)}`;
+});
 ---
 
-<svg class="shape" viewBox="0 0 520 480" aria-hidden="true">
-  <g fill="none" stroke="var(--accent)">
-    <circle cx="150" cy="330" r="150" stroke-width="1.5"></circle>
-    <path d="M392 118A172 172 0 1 0 392 362" stroke-width="116"></path>
-  </g>
-  <rect x="424" y="330" width="128" height="128" fill="var(--accent)"></rect>
+<svg class:list={['shape', kind]} viewBox="0 0 520 480" aria-hidden="true">
+  {kind === 'c' && (
+    <g fill="none" stroke="var(--accent)">
+      <circle cx="150" cy="330" r="150" stroke-width="1.5" />
+      <path d="M392 118A172 172 0 1 0 392 362" stroke-width="116" />
+      <rect x="424" y="330" width="128" height="128" fill="var(--accent)" stroke="none" />
+    </g>
+  )}
+  {kind === 'j' && (
+    <g fill="none" stroke="var(--accent)">
+      <circle cx="170" cy="170" r="150" stroke-width="1.5" />
+      <path d="M370 -60V250A130 130 0 0 1 110 250" stroke-width="150" />
+    </g>
+  )}
+  {kind === 'square' && (
+    <g fill="none" stroke="var(--accent)">
+      <circle cx="120" cy="330" r="140" stroke-width="1.5" />
+      <rect x="170" width="400" height="400" fill="var(--accent)" stroke="none" />
+    </g>
+  )}
+  {kind === 'bell' && (
+    <g fill="none" stroke="var(--accent)">
+      <path d={`M${bell.join('L')}Z`} fill="var(--accent)" stroke="none" />
+      <circle cx="390" cy="150" r="140" stroke-width="1.5" />
+    </g>
+  )}
 </svg>
 
 <style>
   .shape {
     position: absolute;
     z-index: -1;
-    top: 16px;
-    left: 118px;
+    top: 0;
+    right: -10px;
     width: 250px;
     overflow: visible;
     pointer-events: none;
   }
+  .c {
+    top: 16px;
+    right: auto;
+    left: 118px;
+  }
+  .square {
+    width: 150px;
+  }
+  /* Smaller, so that the panel under it shows on the first screen. */
+  @media (max-width: 699.98px) {
+    .bell {
+      width: 120px;
+    }
+  }
+  @media (min-width: 760px) {
+    .square {
+      right: calc(-1 * var(--gutter));
+    }
+  }
   @media (min-width: 960px) {
-    .shape {
+    .c {
       top: 8px;
       left: calc(61vw - var(--gutter));
       width: 40vw;
+    }
+    .j {
+      right: 0;
+      width: 38vw;
+    }
+    .square {
+      width: 36vw;
+    }
+    .bell {
+      top: 2vw;
+      right: calc(-1 * var(--gutter));
+      width: 46vw;
     }
   }
 </style>

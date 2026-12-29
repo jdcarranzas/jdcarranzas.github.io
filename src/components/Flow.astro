@@ -1,21 +1,11 @@
 ---
 import drawing from '../drawings/loop.svg?raw';
-import {
-  Flow,
-  LAST,
-  ROW,
-  cases,
-  missedAt,
-  misses,
-  rowOf,
-  returnPath,
-  stations,
-  trunk,
-} from '../lib/flow';
+import { Flow, cases, missedAt, misses, stations } from '../lib/flow';
+import { HEIGHT, WIDTH, draw } from '../lib/ring';
 import '../styles/flow.css';
 import Controls from './Controls.astro';
 
-// Two drawings of the same loop. Wide: the one of the canvas, with its strokes. Narrow: a line, like the maps of the projects.
+// Two drawings of the same loop. Wide: the one of the canvas, with its strokes. Narrow: standing up, from lib/ring.ts.
 // Drawn here too: without JavaScript, every case and every station can be read.
 const first = new Flow();
 /** Place of each label on the wide drawing. */
@@ -35,7 +25,7 @@ const HINTS = {
 };
 ---
 
-<section class="tile flow" id="flow">
+<section class="tile inv flow" id="flow">
   <h2 class="serif">Send a change through. Where does it stop?</h2>
   <Controls>
     {cases.map(({ name }, i) => (
@@ -52,24 +42,17 @@ const HINTS = {
       play
     </button>
   </Controls>
-  <div class="drawing" style={`--rows:${stations.length * ROW}px`}>
+  <div class="drawing">
     <Fragment set:html={drawing} />
-    <svg class="line" aria-hidden="true">
-      <path d={trunk(LAST)} />
-      <path class="done" id="flow-done" d={trunk(first.station)} />
-      <path class="return" id="flow-way" d={returnPath(first.stop)} />
-      <path class="done" id="flow-back" d={returnPath(first.stop)} />
-    </svg>
-    <i class="traveller" aria-hidden="true"></i>
+    <svg class="ring" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true" set:html={draw()} />
     {stations.map(({ name, detail }, i) => (
       <button
         type="button"
         class:list={['mono', 'station', first.stateOf(i)]}
         data-station={i}
-        style={`--x:${PLACES[i]![0]}%;--y:${PLACES[i]![1]}%;--row:${rowOf(i)}px`}
+        style={`--x:${PLACES[i]![0]}%;--y:${PLACES[i]![1]}%`}
         aria-pressed={String(i === first.shown) as 'true' | 'false'}
       >
-        <i aria-hidden="true" />
         <span>{name}</span>
         <span class="hints">
           <small>{detail}</small>
@@ -84,7 +67,7 @@ const HINTS = {
     <div class="tales serif">
       {cases.map(({ name, story }, i) => (
         <p class:list={{ on: i === first.one }} data-tale={`case ${i}`}>
-          <span class="mono name">{name}</span>
+          <span class="name">{name}</span>
           {story}
         </p>
       ))}
@@ -103,7 +86,7 @@ const HINTS = {
       {stations.map(({ name, title, does, misses: escapes }, i) => (
         <article class:list={{ on: i === first.shown }} data-why={i}>
           <div>
-            <span class="mono name">{name}</span>
+            <span class="name">{name}</span>
             <h3 class="serif">{title}</h3>
           </div>
           {misses.some(({ station }) => station === i) && (
@@ -116,10 +99,10 @@ const HINTS = {
             </div>
           )}
           <p>
-            <span class="mono">what it does</span> {does}
+            <span class="label">what it does</span> {does}
           </p>
           <p>
-            <span class="mono">what it misses</span> {escapes}
+            <span class="label">what it misses</span> {escapes}
           </p>
         </article>
       ))}
@@ -129,7 +112,7 @@ const HINTS = {
     </div>
   </div>
 </section>
-<p class="mono flow-note">
+<p class="flow-note">
   real changes from my repos, placed on today’s workflow · “planted” means the defect was put there
   to test the checks
   <span class="hint">
@@ -139,7 +122,8 @@ const HINTS = {
 </p>
 
 <script>
-  import { Flow, returnPath, returnSpot, topPaint, rowOf, trunk, wallPaint } from '../lib/flow';
+  import { Flow, returnSpot, topPaint, wallPaint } from '../lib/flow';
+  import { spotOf } from '../lib/ring';
   import { write } from '../lib/toys';
 
   const toy = document.getElementById('flow')!;
@@ -157,8 +141,9 @@ const HINTS = {
   const tops = all<SVGElement>('.sweep:not([data-wall])');
   const walls = all<SVGElement>('[data-wall]');
   const dots = all<SVGElement>('.dot');
+  const ring = find('.ring');
+  const gap = find('.gap');
   const traveller = find('.traveller');
-  const way = find<SVGPathElement>('#flow-back');
   const STATES = ['again', 'halt', 'good', 'here', 'seen', 'missed'];
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -172,7 +157,7 @@ const HINTS = {
 
   /** What moves on every frame. */
   function paint() {
-    const { returning, done, back } = flow;
+    const { returning, done } = flow;
     for (const top of tops)
       top.style.strokeDasharray = `${topPaint(flow, Number(top.dataset['station']))} 9999`;
     for (const wall of walls)
@@ -186,20 +171,12 @@ const HINTS = {
       if (spot) dot.setAttribute('transform', `translate(${spot.x} ${spot.y})`);
     }
 
-    const rejected = done && flow.stop <= 5;
-    find('.return').classList.toggle('on', rejected);
-    find('#flow-done').setAttribute('d', trunk(Math.max(0, flow.at - 1)));
-    if (rejected)
-      for (const path of all('.return, #flow-back')) path.setAttribute('d', returnPath(flow.stop));
-    const length = way.getTotalLength();
-    const gone = back ? 1 : (returning ?? 0);
-    // A round cap would show even with nothing painted.
-    way.style.visibility = rejected && gone ? 'visible' : 'hidden';
-    way.style.strokeDasharray = `${length * gone} ${length + 9}`;
-    const { x, y } =
-      returning === null ? { x: 14, y: rowOf(flow.at - 1) } : way.getPointAtLength(length * gone);
-    traveller.hidden = reduced.matches || (done && returning === null);
-    traveller.style.transform = `translate(${x}px,${y}px)`;
+    const { x, y, under } = spotOf(flow);
+    // Before the gap it is drawn below the ribbon that crosses over; at the end, on top of all.
+    const next = under ? gap : null;
+    if (traveller.nextElementSibling !== next) ring.insertBefore(traveller, next);
+    traveller.classList.toggle('on', !reduced.matches && (!done || returning !== null));
+    traveller.setAttribute('transform', `translate(${x} ${y})`);
 
     for (const one of marked) {
       const state = flow.stateOf(Number(one.dataset['station']));

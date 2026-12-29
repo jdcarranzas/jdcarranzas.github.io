@@ -107,6 +107,10 @@ const panel =
     border-top-right-radius: 48px;
   }
   @media (max-width: 959.98px) {
+    /* Two side by side: their figures line up, also when only one has a note. */
+    .half {
+      justify-content: flex-start;
+    }
     .right .label {
       padding-left: 14px;
     }

@@ -7,7 +7,7 @@ const first = WEEKS[0]!;
 const run: Run = 'short';
 ---
 
-<div class="tile" id="coverage">
+<div class="tile inv" id="coverage">
   <div class="choices">
     <Controls>
       {WEEKS.map((weeks) => (
@@ -47,9 +47,9 @@ const run: Run = 'short';
       </div>
     ))}
   </div>
-  <span class="mono key">it misses the truth</span>
+  <span class="key">it misses the truth</span>
   <p class="serif">{story(first, run)}</p>
-  <span class="mono note">
+  <span class="note">
     counts from Table 1 of the paper · position and length of each line are illustrative
   </span>
 </div>
@@ -84,7 +84,10 @@ const run: Run = 'short';
 <style>
   .tile {
     gap: 14px;
-    margin-top: 32px;
+    margin: 32px 0 0 calc(-1 * var(--gutter));
+    padding: 32px var(--gutter) 24px;
+    border: 0;
+    border-top-right-radius: 48px;
     container-type: inline-size;
   }
   .choices {
@@ -145,7 +148,7 @@ const run: Run = 'short';
     transform: translateX(-50%);
   }
   .key {
-    font-size: 11px;
+    font-size: 12px;
   }
   .key::before {
     display: inline-block;
@@ -159,11 +162,14 @@ const run: Run = 'short';
   }
   .note {
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
   }
-  @media (min-width: 760px) {
+  @media (min-width: 960px) {
     .tile {
-      padding: 32px;
+      width: 88vw;
+      margin-top: 40px;
+      padding: 44px 56px 36px var(--gutter);
+      border-top-right-radius: 72px;
     }
   }
   @container (min-width: 700px) {

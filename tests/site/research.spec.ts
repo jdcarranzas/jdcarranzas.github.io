@@ -138,12 +138,27 @@ for (const [width, screen] of [
     }
   });
 
+test('the buttons never sit on the title of the toy', async ({ page, isMobile }) => {
+  await open(page);
+  for (const width of isMobile ? [844] : [768, 960, 1025, 1200, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: isMobile ? 390 : 900 });
+    const [title, buttons] = await Promise.all(
+      ['h2', '.buttons'].map(
+        async (part) => (await page.locator(`#belief ${part}`).boundingBox())!,
+      ),
+    );
+    const apart = title!.x + title!.width <= buttons!.x || title!.y + title!.height <= buttons!.y;
+    expect(apart, `at ${width} px`).toBe(true);
+  }
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('both examples can be read', async ({ page }) => {
     await page.goto('/research/');
     await expect(story(page)).toContainText('between 21% and 54%');
     await expect(value(page, 'visitors')).toBeVisible();
+    await expect(page.getByText('how sure you are', { exact: true })).toBeVisible();
     await expect(page.locator('#coverage p')).toContainText('right 35 times');
     await expect(page.getByRole('slider')).toHaveCount(0);
   });
