@@ -1,4 +1,4 @@
-/* The golden set by score, with the line of the cutoff. Phones: control, figures and text first, so that they stay in view. */
+/* The golden set by score, with the line of the cutoff. */
 .cutoff {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -54,15 +54,12 @@
   line-height: 16px;
 }
 
-/* The story and all the headlines share one place: changing them never moves the lanes. */
-.cutoff :is(.story, .details) {
-  grid-area: 3 / 1;
-}
 .cutoff .story {
   margin: 0;
   font-size: 20px;
   line-height: 1.3;
 }
+/* All the headlines share one place: changing them never moves the page. */
 .cutoff .details {
   display: grid;
 }
@@ -81,36 +78,35 @@
   line-height: 1.35;
 }
 
-.lanes {
+.cutoff .lanes {
   position: relative;
 }
-.lane {
+.cutoff .lane {
   display: flex;
   align-items: center;
   box-sizing: border-box;
   min-height: 18px;
-  border-bottom: 1px solid var(--line);
 }
-.lane .score {
+.cutoff .lane .score {
   flex: none;
   width: 18px;
   font-size: 11px;
   line-height: 16px;
 }
-.lane.below .score {
+.cutoff .lane.below .score {
   color: var(--muted);
 }
-.lane .cells {
+.cutoff .cells {
   display: flex;
   flex: 1;
   flex-wrap: wrap;
 }
-.lane .tag {
+.cutoff .tag {
   display: none;
   color: var(--acc-text);
   font-size: 11px;
 }
-.cell {
+.cutoff .cell {
   display: grid;
   width: 44px;
   height: 44px;
@@ -120,7 +116,7 @@
   cursor: pointer;
   place-items: center;
 }
-.cell i {
+.cutoff .cell i {
   display: grid;
   box-sizing: border-box;
   width: 24px;
@@ -131,24 +127,24 @@
   font-style: normal;
   place-items: center;
 }
-.cell.relevant i {
+.cutoff .cell.relevant i {
   background: var(--ink);
   color: var(--bg);
 }
-.cell.miss i::before {
+.cutoff .cell.miss i::before {
   content: '✕';
 }
-.cell.relevant.miss i {
+.cutoff .cell.relevant.miss i {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--onacc);
 }
-.cell[aria-pressed='true'] i,
-.cell:active i {
+.cutoff .cell[aria-pressed='true'] i,
+.cutoff .cell:active i {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
-.lanes .cut {
+.cutoff .cut {
   position: absolute;
   top: 0;
   right: 0;
@@ -158,13 +154,48 @@
   pointer-events: none;
 }
 
+/* Narrow: a column and not a grid, so that the slider stays at the end of the screen while the rest goes by. One row per score. */
 @container (max-width: 959.98px) {
-  .cutoff.reading .story {
-    visibility: hidden;
+  .cutoff {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
-  .cutoff.reading .detail.on {
-    visibility: visible;
+  .cutoff .story {
+    min-height: 3lh;
+    font-size: 17px;
+    line-height: 1.25;
   }
+  .cutoff .control {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+    padding-top: 2px;
+    background: var(--card);
+  }
+  .cutoff .detail h2 {
+    margin: 0 0 2px;
+    font-size: 18px;
+  }
+  .cutoff .lane {
+    min-height: 16px;
+  }
+  .cutoff .cells {
+    display: grid;
+    /* The longest lane has twelve. */
+    grid-template-columns: repeat(12, minmax(0, 44px));
+  }
+  .cutoff .cell {
+    width: auto;
+    height: 32px;
+  }
+  .cutoff .cell i {
+    width: 21px;
+    height: 21px;
+  }
+}
+.cutoff .detail.on {
+  visibility: visible;
 }
 @container (min-width: 960px) {
   .cutoff {
@@ -228,10 +259,6 @@
     align-content: start;
     margin-top: 8px;
     padding-top: 14px;
-    border-top: 1px solid var(--line);
-  }
-  .cutoff .detail.on {
-    visibility: visible;
   }
   .cutoff .detail h2 {
     margin: 4px 0 8px;
@@ -242,17 +269,17 @@
     font-size: 15px;
     line-height: 1.55;
   }
-  .lane {
+  .cutoff .lane {
     min-height: 33px;
   }
-  .lane .score {
+  .cutoff .lane .score {
     width: 30px;
     font-size: 12px;
   }
-  .lane .tag {
+  .cutoff .tag {
     display: block;
   }
-  .cell {
+  .cutoff .cell {
     width: 28px;
     height: 32px;
   }
@@ -264,7 +291,7 @@
   gap: 10px;
 }
 @media (hover: hover) {
-  .cell:hover i {
+  .cutoff .cell:hover i {
     outline: 1px solid var(--accent);
     outline-offset: 1px;
   }
@@ -278,7 +305,7 @@
   .cutoff.cutoff > * {
     grid-area: auto;
   }
-  .cutoff #cut-now,
+  .cutoff .control,
   .cutoff .cut {
     display: none;
   }
@@ -289,5 +316,10 @@
   .cutoff .detail {
     grid-area: auto;
     visibility: visible;
+  }
+}
+@media print {
+  .cutoff .control {
+    position: static;
   }
 }

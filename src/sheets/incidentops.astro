@@ -62,28 +62,28 @@ fed by: test-reports,
   <Fragment slot="note">FastAPI · CLI · MCP server, one service behind all three.</Fragment>
 
   <Fragment slot="bento">
-    <Tile label="LLM CALLS IN CI" span={1} tall>
-      <span class="mono big">{llmCalls}</span>
-      <span class="mono note">every test and CI job runs offline; agent evals run by hand</span>
-    </Tile>
-    <Tile label="TESTS" span={1} half>
-      <span class="mono big">{tests}</span>
-    </Tile>
-    <Tile label="COVERAGE" span={1} half tone="surface">
-      <span class="mono big">{coverage}</span>
-      <span class="mono note">domain + application</span>
-    </Tile>
-    <Tile label="PROMPT-INJECTION CASES HELD · CI" span={2} tone="accent">
-      <span class="mono big">
+    <Tile label={`Prompt-${project.data.figure!.label} · CI`} place="figure" toy={project.id}>
+      <span class="big halo">
         {held} / {cases}
       </span>
+    </Tile>
+    <Tile label="LLM calls in CI" place="stat">
+      <span class="big">{llmCalls}</span>
+      <span class="note">every test and CI job runs offline; agent evals run by hand</span>
+    </Tile>
+    <Tile label="Tests" place="half">
+      <span class="big">{tests}</span>
+    </Tile>
+    <Tile label="Coverage" place="half">
+      <span class="big">{coverage}</span>
+      <span class="note">domain + application</span>
     </Tile>
 
     <Triage />
     <Shield />
 
     <Pipeline {profile} {...data.pipeline} />
-    <Tile label="AGENT VS. RULES · MANUAL EVALS" span={2}>
+    <Tile label="Agent vs. rules · manual evals" span={2}>
       <ul class="mono evals">
         {evals.map(({ name, ...by }) => (
           <li>
@@ -100,13 +100,13 @@ fed by: test-reports,
           </li>
         ))}
       </ul>
-      <span class="mono note foot">
+      <span class="note foot">
         golden sets of {reports.length} and {dedup.cases} cases · Gemini via MLflow · LLM judge vs.
         humans: κ {judge.kappa}, not trusted yet
       </span>
     </Tile>
 
-    <Tile label="HEXAGONAL · BOUNDARIES ENFORCED BY RUFF" span={3}>
+    <Tile label="Hexagonal · boundaries enforced by Ruff" span={3}>
       <ol class="layers">
         {layers.map(({ name, text }, i) => (
           <li>
@@ -116,11 +116,9 @@ fed by: test-reports,
           </li>
         ))}
       </ol>
-      <span class="mono note foot">
-        REST ↔ CLI ↔ MCP parity · OpenAPI contract pinned by a test
-      </span>
+      <span class="note foot">REST ↔ CLI ↔ MCP parity · OpenAPI contract pinned by a test</span>
     </Tile>
-    <Tile label={`DECISIONS · ${decisions.length} ADRs`} span={3}>
+    <Tile label={`Decisions · ${decisions.length} ADRs`} span={3}>
       <span slot="aside">docs/adr/</span>
       <ol class="mono decisions">
         {decisions.map((title, i) => (

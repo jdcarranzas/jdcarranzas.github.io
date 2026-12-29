@@ -1,12 +1,12 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import BeatTheFilter from '../components/BeatTheFilter.astro';
 import Contract from '../components/Contract.astro';
 import Cutoff from '../components/Cutoff.astro';
 import Durations from '../components/Durations.astro';
 import Gates from '../components/Gates.astro';
 import Pipeline from '../components/Pipeline.astro';
 import Stack from '../components/Stack.astro';
-import Survival from '../components/Survival.astro';
 import SystemMap from '../components/SystemMap.astro';
 import Table from '../components/Table.astro';
 import Tile from '../components/Tile.astro';
@@ -58,22 +58,22 @@ const contract = `{ "schema": "portfolio-metrics/v1",
   <Fragment slot="note">Built on BLEND360's AI upskilling curriculum.</Fragment>
 
   <Fragment slot="bento">
-    <Tile label="F1" span={1} tall>
-      <span class="mono big">{f1}</span>
-      <span class="mono note">filter vs golden set</span>
+    <Tile label="F1" place="figure" toy={project.id}>
+      <span class="big halo">{f1}</span>
+      <span class="note">filter vs golden set</span>
     </Tile>
-    <Tile label="TESTS" span={1} half>
-      <span class="mono big">{tests}</span>
+    <Tile label="LLM calls in tests" place="stat">
+      <span class="big">{llmCalls}</span>
     </Tile>
-    <Tile label="COVERAGE" span={1} half tone="accent">
-      <span class="mono big">{coverage}</span>
+    <Tile label="Tests" place="half">
+      <span class="big">{tests}</span>
     </Tile>
-    <Tile label="LLM CALLS IN TESTS" span={2} tone="surface">
-      <span class="mono big">{llmCalls}</span>
+    <Tile label="Coverage" place="half">
+      <span class="big">{coverage}</span>
     </Tile>
 
     <SystemMap
-      label="THE SYSTEM, OPENED UP · FOLLOW A NEWSLETTER, THEN BREAK SOMETHING"
+      label="The system, opened up · follow a newsletter, then break something"
       map={data.map}
       note="paths follow the code · speed is illustrative · no model is called here"
     />
@@ -82,21 +82,21 @@ const contract = `{ "schema": "portfolio-metrics/v1",
     <Pipeline {profile} {...data.pipeline} />
     <Durations {...data.durations} />
 
-    <Tile label="WHAT ONE RUN SPENDS" span={3}>
+    <Tile label="What one run spends" span={3}>
       <Table
         columns={['step', 'model calls', 'if it fails']}
         rows={data.spends}
         widths={[30, 34, 36]}
       />
-      <span class="mono note foot">
+      <span class="note foot">
         roughly 30,000 to 40,000 tokens per run, estimated · under one US cent with {golden.model}
       </span>
     </Tile>
-    <Survival />
+    <BeatTheFilter />
 
-    <Stack names={stack} />
-    <Gates {profile} {gates} />
-    <Contract text={contract} />
+    <Stack names={stack} span={1.5} />
+    <Gates {profile} {gates} span={1.5} />
+    <Contract text={contract} span={3} />
   </Fragment>
 
   <Fragment slot="s01">

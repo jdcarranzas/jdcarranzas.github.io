@@ -14,17 +14,21 @@ export const scores = (engine: Engine) => ({
   team: reports.filter((one) => one[engine].team === one.expected.team).length,
 });
 
-/** Where every report lies: its lane, its place in the lane, and its place in the ten of them. */
+/** Where every report lies: its lane, and its place in the lane. */
 export function filed(engine: Engine) {
   const lane = reports.map((one) => laneOf(one[engine].severity));
-  return lane.map((mine, i) => {
-    const slot = lane.slice(0, i).filter((other) => other === mine).length;
-    return { lane: mine, slot, row: slot + lane.filter((other) => other < mine).length };
-  });
+  return lane.map((mine, i) => ({
+    lane: mine,
+    slot: lane.slice(0, i).filter((other) => other === mine).length,
+  }));
 }
-/** How many reports lie above each lane. */
-export const above = (engine: Engine) =>
-  lanes.map((_, i) => filed(engine).filter(({ lane }) => lane < i).length);
+/** On phones, with two reports per row: how many rows lie above each lane, and above the end. */
+export function rowsAbove(engine: Engine) {
+  const above = [0];
+  for (const i of lanes.keys())
+    above.push(above[i]! + Math.ceil(filed(engine).filter(({ lane }) => lane === i).length / 2));
+  return above;
+}
 
 export const evals = [
   ...(['severity', 'team'] as const).map((part) => ({

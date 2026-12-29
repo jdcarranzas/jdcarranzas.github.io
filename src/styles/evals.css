@@ -53,6 +53,9 @@
   min-height: 48px;
   margin-bottom: 8px;
 }
+.evals .totals dl {
+  display: contents;
+}
 .evals .totals dt {
   color: var(--muted);
 }
@@ -258,7 +261,6 @@
     margin: 16px 0 0;
     padding: 16px 0 0;
     border: 0;
-    border-top: 1px solid var(--line);
     font-size: 15px;
     line-height: 1.55;
   }
@@ -325,7 +327,6 @@
     margin: 0 0 8px;
     padding: 8px 0;
     border: 0;
-    border-top: 1px solid var(--line);
   }
 }
 /* The longest text takes one line more. */

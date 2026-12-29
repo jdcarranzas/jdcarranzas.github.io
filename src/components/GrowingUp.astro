@@ -22,7 +22,7 @@ const rows = [...rules, ...services];
 const ticks = [0, 3, 7, 14, 16, 18, 20];
 ---
 
-<Tile label="INSIDE “RULES” · ONE CHILD GROWS UP" span={6} live>
+<Tile label="Inside “rules” · one child grows up" place="left">
   <Controls slot="aside">
     {stops.map(({ name, day }) => (
       <button
@@ -83,7 +83,7 @@ const ticks = [0, 3, 7, 14, 16, 18, 20];
       </span>
     </div>
   </div>
-  <div class="mono note foot">
+  <div class="note foot">
     <span>
       same eight rules as the app, catalog {catalog} · overdue means past the age window, not that
       it wasn't done
@@ -190,11 +190,11 @@ const ticks = [0, 3, 7, 14, 16, 18, 20];
 
 <style>
   .story {
-    min-height: 4lh;
+    min-height: 3lh;
     max-width: 860px;
     margin: 0;
     font-size: 16px;
-    line-height: 1.3;
+    line-height: 1.25;
   }
   ul {
     margin: 0;
@@ -209,8 +209,7 @@ const ticks = [0, 3, 7, 14, 16, 18, 20];
     line-height: 18px;
   }
   li.row {
-    padding-block: 4px;
-    border-top: 1px solid var(--line);
+    padding-block: 1px;
   }
   .track {
     position: relative;
@@ -289,8 +288,7 @@ const ticks = [0, 3, 7, 14, 16, 18, 20];
     position: sticky;
     z-index: 1;
     bottom: 0;
-    padding-top: 6px;
-    border-top: 1px solid var(--line);
+    padding-top: 2px;
     background: var(--card);
   }
   .age > :global(*) {
@@ -313,10 +311,29 @@ const ticks = [0, 3, 7, 14, 16, 18, 20];
     gap: 10px;
   }
 
+  /* Narrow: ages, text, rules and slider on one screen. */
+  @container (max-width: 959.98px) {
+    :global(.controls:has(> #life-play)) {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+    }
+    .stop {
+      min-width: 0;
+      padding: 0;
+      font-size: 11px;
+    }
+    #sex,
+    #life-play {
+      grid-column: span 3;
+    }
+  }
   @container (min-width: 960px) {
     .story {
       min-height: 2lh;
       font-size: 22px;
+      line-height: 1.3;
     }
     .row {
       grid-template-columns: 250px minmax(0, 1fr) 76px;

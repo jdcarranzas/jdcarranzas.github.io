@@ -1,6 +1,17 @@
 import { expect, test } from 'vitest';
 import data from '../../src/data/ai-news-agent.json';
-import { SCORES, cases, fate, figures, keeps, storyAt } from '../../src/lib/cutoff';
+import {
+  SCORES,
+  cases,
+  fate,
+  figures,
+  keeps,
+  result,
+  right,
+  round,
+  storyAt,
+  tally,
+} from '../../src/lib/cutoff';
 
 test('the golden set has 30 headlines, 16 of them relevant', () => {
   expect(cases).toHaveLength(30);
@@ -38,4 +49,22 @@ test('each headline says what happens to it', () => {
   expect(fate(cases[6]!, 8)).toBe('Labelled relevant, and with this cutoff it is lost.');
   expect(fate(cases[1]!, 6)).toBe('Labelled not relevant, and with this cutoff it is left out.');
   expect(fate(cases[12]!, 6)).toBe('With this cutoff it is lost.');
+});
+
+test('the filter gets 7 of the 8 headlines of the game right, and 29 of the 30', () => {
+  expect(new Set(round.map(({ title }) => title)).size).toBe(8);
+  expect(round.filter((one) => right(one, 6))).toHaveLength(7);
+  expect(cases.filter((one) => right(one, 6))).toHaveLength(29);
+  expect(result([]).note).toContain('Over all 30, it gets 29 right');
+});
+
+test.each([
+  [8, 'you beat the filter'],
+  [7, 'it’s a tie'],
+  [6, 'the filter wins'],
+  [0, 'the filter wins'],
+])('with %i right, %s', (hits, count) => {
+  const mine = round.map((_, i) => i < hits);
+  expect(result(mine)).toMatchObject({ count, title: `You ${hits}, the filter 7` });
+  expect(tally('you', mine)).toBe(`you: ${hits} right of 8`);
 });

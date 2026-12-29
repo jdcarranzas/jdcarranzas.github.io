@@ -1,5 +1,16 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
+/** The only controls under 44 × 44 px, and never under 24 × 24: they let a whole toy fit on one screen (tanda 04). */
+export const SMALL = [
+  // The stations of the system map, and the button that breaks each one.
+  '.system-map .stop [data-piece]',
+  '.system-map .stop .break',
+  // Its pause.
+  '#map-play',
+  // The headlines of the cutoff of AI News Agent.
+  '#cutoff .cell',
+].join();
+
 export const scroll = (page: Page) => page.evaluate(() => scrollY);
 /** Leaves the top of a control right under the header. */
 export const toTop = (one: Locator) =>

@@ -14,10 +14,12 @@ const color = (page: Page, selector: string, property: string) =>
 
 test('the index marks the section in view and leads to each one', async ({ page, isMobile }) => {
   await page.goto(THESIS);
-  const index = page.locator(isMobile ? '.story details' : '.story aside');
-  if (isMobile) await expect(index.getByRole('link').first()).toBeHidden();
+  const index = page.locator('.story details');
+  // On wide screens the titles are at the left of the text, and there is no index.
+  if (!isMobile) return expect(index).toBeHidden();
+  await expect(index.getByRole('link').first()).toBeHidden();
   for (const section of ['Architecture', 'What I’d do differently']) {
-    if (isMobile) await index.locator('summary').click();
+    await index.locator('summary').click();
     await index.getByRole('link', { name: section }).click();
     await expect(page.getByRole('heading', { name: section })).toBeInViewport({ ratio: 1 });
     await expect(index.locator('[aria-current]')).toHaveCount(1);
@@ -87,7 +89,7 @@ test('the drawings follow the theme and the width', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(THESIS);
   const matches = async () => {
-    const accent = await color(page, '.tile.accent', 'background-color');
+    const accent = await color(page, '.tile.figure', 'background-color');
     expect(await color(page, '#series path.sessions', 'stroke')).toBe(accent);
     expect(await color(page, '#shares path.sessions', 'fill')).toBe(accent);
     return accent;
@@ -102,6 +104,38 @@ test('the drawings follow the theme and the width', async ({ page }) => {
   const plot = (await page.locator('#series').boundingBox())!;
   const lines = (await page.locator('#series svg').boundingBox())!;
   expect(lines.width).toBeCloseTo(plot.width - 92, 0);
+});
+
+test('every list of terms is well formed, and no text is dimmed in the system maps', async ({
+  page,
+}) => {
+  for (const route of routes.filter((path) => /^\/projects\/.+/.test(path))) {
+    await page.goto(route);
+    const wrong = await page
+      .locator('dl > *')
+      .evaluateAll((all) =>
+        all
+          .filter(
+            (e) =>
+              !e.matches('dt, dd') && !(e.querySelector(':scope > dt') && e.querySelector('dd')),
+          )
+          .map((e) => e.outerHTML),
+      );
+    expect(wrong, route).toEqual([]);
+    for (const small of await page.locator('.system-map .piece small').all())
+      await expect(small).toHaveCSS('opacity', '1');
+  }
+});
+
+test('printed, no panel covers another one', async ({ page }) => {
+  await page.emulateMedia({ media: 'print' });
+  for (const route of routes.filter((path) => /^\/projects\/.+/.test(path))) {
+    await page.goto(route);
+    const [figure, stat] = await Promise.all(
+      ['.tile.figure', '.tile.stat'].map((panel) => page.locator(panel).boundingBox()),
+    );
+    expect(figure!.y + figure!.height, route).toBeLessThanOrEqual(stat!.y);
+  }
 });
 
 test('figures fit in their tiles at every width', async ({ page, isMobile }) => {

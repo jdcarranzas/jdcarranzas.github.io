@@ -5,7 +5,7 @@
     "notes": "Taken from the canvas of 2026-12-24, version 1798091361-7def. Synthetic data; page names translated from Spanish. The map follows the code at 3b65dbc; pipeline and durations: last run on main, 3066817, and the last 100 runs. In map: box is left, top, width and height on the 664 x 404 px drawing, and cell is the row and side on phones. The network has its own source."
   },
   "regression": {
-    "differences": 0,
+    "matching": 4,
     "journeys": 4,
     "measured": "17 Dec 2026"
   },

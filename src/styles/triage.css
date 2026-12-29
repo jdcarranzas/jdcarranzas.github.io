@@ -1,8 +1,8 @@
 /* The inbox of Triage.astro. Both engines are in the page: `data-engine` says which one is seen.
-   Narrow: the lanes one under the other, so ten cards always take the same height. Wide: four columns. */
+   Narrow: the lanes one under the other, with two cards per row, and always as tall. Wide: four columns. */
 .triage {
-  --head: 22px;
-  --pitch: 50px;
+  --head: 24px;
+  --pitch: 82px;
   display: grid;
   gap: 8px;
 }
@@ -57,7 +57,7 @@
 }
 .triage .inbox {
   position: relative;
-  height: calc(4 * var(--head) + 10 * var(--pitch));
+  height: calc(4 * var(--head) + var(--rows) * var(--pitch));
 }
 .triage .lane {
   position: absolute;
@@ -71,7 +71,6 @@
 .triage .lane > div {
   display: flex;
   justify-content: space-between;
-  border-bottom: 1px solid var(--line);
 }
 .triage .lane p {
   display: none;
@@ -85,15 +84,19 @@
 .triage .report {
   display: grid;
   position: absolute;
-  top: calc((var(--in-lane) + 1) * var(--head) + var(--row) * var(--pitch));
-  right: 0;
-  left: 0;
-  grid-template-rows: 14px 1fr;
-  grid-template-columns: minmax(0, 1fr) 98px;
-  column-gap: 8px;
+  --column: mod(var(--slot), 2);
+  top: calc(
+    (var(--in-lane) + 1) * var(--head) + (var(--row) + (var(--slot) - var(--column)) / 2) *
+      var(--pitch)
+  );
+  left: calc(var(--column) * (50% + 3px));
+  grid-template-rows: minmax(0, 1fr) 14px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
   box-sizing: border-box;
-  height: calc(var(--pitch) - 3px);
-  padding: 1px 6px;
+  width: calc(50% - 3px);
+  height: calc(var(--pitch) - 6px);
+  padding: 7px 8px;
   overflow: hidden;
   border: 1px solid var(--line);
   background: var(--bg);
@@ -112,17 +115,20 @@
 .triage .report.moves {
   border-left: 3px solid var(--accent);
 }
-.triage .summary {
-  grid-row: 1 / -1;
-  align-self: center;
-}
 .triage :is(.id, .filed) {
-  grid-column: 2;
   color: var(--muted);
   font-size: 11px;
 }
-.triage .team {
-  display: block;
+/* Only on wide screens. */
+.triage .id {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.triage .filed {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-family: var(--sans);
   white-space: nowrap;
 }
 .triage .expected {
@@ -192,17 +198,6 @@
     padding: 0 10px;
     border-left: 1px solid var(--line);
   }
-  .triage .lane::after {
-    content: '';
-    position: absolute;
-    top: 104px;
-    right: 10px;
-    left: 10px;
-    border-bottom: 1px solid var(--line);
-  }
-  .triage .lane > div {
-    border: 0;
-  }
   .triage .lane p {
     display: block;
     margin-top: 6px;
@@ -211,17 +206,19 @@
   }
   .triage .report {
     top: calc(116px + var(--slot) * 82px);
-    right: auto;
     left: calc(var(--in-lane) * 25% + 10px);
     grid-template-rows: 14px minmax(0, 1fr) 14px;
     grid-template-columns: auto auto;
+    gap: 0;
     width: calc(25% - 24px);
     height: 74px;
     padding: 6px 9px;
     line-height: 16px;
   }
   .triage .id {
+    position: static;
     grid-area: 1 / 1;
+    clip-path: none;
     line-height: 14px;
   }
   .triage .summary {
@@ -229,6 +226,7 @@
   }
   .triage .filed {
     display: contents;
+    font-family: var(--mono);
     line-height: 14px;
   }
   .triage .team {

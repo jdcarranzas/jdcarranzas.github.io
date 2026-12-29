@@ -44,7 +44,6 @@
 .shield .outcome {
   grid-row: 2;
   padding-top: 8px;
-  border-top: 1px solid var(--line);
 }
 .shield .on > * {
   visibility: visible;
@@ -207,7 +206,6 @@
   .shield .outcome {
     grid-area: 1 / 2;
     padding: 0 0 0 20px;
-    border-top: 0;
     border-left: 1px solid var(--line);
   }
   .shield .incoming > p {
@@ -224,7 +222,6 @@
   .shield .outcome dl {
     gap: 4px;
     padding-top: 10px;
-    border-top: 1px solid var(--line);
   }
   .shield .outcome p {
     font-size: 14px;

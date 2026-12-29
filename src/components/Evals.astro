@@ -18,7 +18,7 @@ const about = {
 };
 ---
 
-<Tile label="THE EVALS · CAN WE MERGE WHAT THE AI WRITES?" span={6} live>
+<Tile label="The evals · can we merge what the AI writes?" span={6}>
   <Controls slot="aside">
     <button type="button" class="mono act" id="grade">
       run the graders
@@ -48,38 +48,40 @@ const about = {
           <span>{name}</span>
         ))}
       </div>
-      <dl class="totals">
+      <div class="totals">
         <div class="totals-title">defects caught</div>
-        {graders.map(([grader, name], i) => {
-          const { caught, falseAlarms } = tally(grader);
-          return (
-            <div>
-              <dt>
-                <span class="key" aria-hidden="true">
-                  {graders.map((_, j) => (
-                    <i class:list={{ on: i === j }} />
-                  ))}
-                </span>
-                {name}
-              </dt>
-              <dd>
-                <span class="question">?</span>
-                <span class="answer">
-                  <span>
-                    {caught} of {planted}
+        <dl>
+          {graders.map(([grader, name], i) => {
+            const { caught, falseAlarms } = tally(grader);
+            return (
+              <div>
+                <dt>
+                  <span class="key" aria-hidden="true">
+                    {graders.map((_, j) => (
+                      <i class:list={{ on: i === j }} />
+                    ))}
                   </span>
-                  {falseAlarms > 0 && (
-                    <>
-                      <span class="separator">{' · '}</span>
-                      <span>{falseAlarms} false alarm</span>
-                    </>
-                  )}
-                </span>
-              </dd>
-            </div>
-          );
-        })}
-      </dl>
+                  {name}
+                </dt>
+                <dd>
+                  <span class="question">?</span>
+                  <span class="answer">
+                    <span>
+                      {caught} of {planted}
+                    </span>
+                    {falseAlarms > 0 && (
+                      <>
+                        <span class="separator">{' · '}</span>
+                        <span>{falseAlarms} false alarm</span>
+                      </>
+                    )}
+                  </span>
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      </div>
       <ul>
         {patches.map((patch, i) => (
           <li class:list={{ picked: i + 1 === opened, planted: patch.planted }}>
@@ -100,7 +102,7 @@ const about = {
             </button>
             <div class="detail" id={`patch-${i + 1}`}>
               <div class="what">
-                <span class="mono note">
+                <span class="note">
                   patch {i + 1}
                   <span class="answer">
                     {patch.planted ? ' · planted defect' : ' · solved by an AI agent'}
@@ -110,7 +112,7 @@ const about = {
                 <p>{patch.what}</p>
               </div>
               <div class="scores">
-                <span class="mono note">judge's scores, 1 to 5</span>
+                <span class="note">judge's scores, 1 to 5</span>
                 <dl>
                   {criteria.map((criterion, j) => (
                     <div
@@ -129,7 +131,7 @@ const about = {
       </ul>
     </div>
   </div>
-  <span class="mono note">✓ approved · ✕ rejected · a dot: not graded</span>
+  <span class="note">✓ approved · ✕ rejected · a dot: not graded</span>
   <dl class="about">
     {Object.entries(about).map(([name, text]) => (
       <div>
@@ -138,7 +140,7 @@ const about = {
       </div>
     ))}
   </dl>
-  <span class="mono note foot">
+  <span class="note foot">
     recorded on 12 and 13 Dec 2026 · patches by claude-sonnet-5-5, judge gemini-3.5-flash-lite ·
     judge and person agreed on 6 of {data.judge.cases}, kappa {data.judge.kappa} · texts translated
     from Spanish
@@ -218,7 +220,6 @@ const about = {
     display: grid;
     gap: 14px 20px;
     padding-top: 14px;
-    border-top: 1px solid var(--line);
     line-height: 1.45;
   }
   .about dt {

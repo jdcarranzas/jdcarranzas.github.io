@@ -1,0 +1,294 @@
+---
+import { golden } from '../data/ai-news-agent.json';
+import { USED, round, tally } from '../lib/cutoff';
+import Tile from './Tile.astro';
+
+const first = round[0]!;
+---
+
+<Tile label="Beat the filter" span={3} rows={3}>
+  <div class="beat" id="beat" data-state="ask">
+    <p class="serif ask">You are the filter now. Does this story belong in an AI newsletter?</p>
+    <div class="headline blk">
+      <span id="beat-count">headline 1 of {round.length}</span>
+      <h2 class="serif" id="beat-title">
+        {first.title}
+      </h2>
+      <dl>
+        <div>
+          <dt>you</dt>
+          <dd id="beat-you"></dd>
+        </div>
+        <div>
+          <dt id="beat-score">the filter</dt>
+          <dd id="beat-filter"></dd>
+        </div>
+      </dl>
+    </div>
+    <div class="answers">
+      <button type="button" class="btn" id="beat-out">
+        Leave it out
+      </button>
+      <button type="button" class="btn solid" id="beat-in">
+        Let it in
+      </button>
+    </div>
+    <p class="lesson" id="beat-note"></p>
+    <div class="tallies">
+      {['you', 'the filter'].map((name) => (
+        <div>
+          <span aria-hidden="true">{name}</span>
+          <span class="tally" role="img" aria-label={tally(name, [])}>
+            {round.map(() => (
+              <i />
+            ))}
+          </span>
+        </div>
+      ))}
+    </div>
+    <span class="unseen" role="status" id="beat-said"></span>
+  </div>
+  <span class="note foot">
+    filled: right · ✕: wrong · answers labelled by hand · filter recorded with {golden.model} on{' '}
+    {golden.recorded}, cutoff {USED}
+  </span>
+</Tile>
+
+<script>
+  import { USED, cases, keeps, result, right, round, tally } from '../lib/cutoff';
+
+  const get = (id: string) => document.getElementById(`beat-${id}`)!;
+  const game = document.getElementById('beat')!;
+  const tallies = [...game.querySelectorAll('.tally')];
+  const [out, into] = [get('out'), get('in')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const filter = round.map((one) => right(one, USED));
+
+  let turn = 0;
+  let state: 'ask' | 'answered' | 'done' = 'ask';
+  /** Whether each answer was right. */
+  let mine: boolean[] = [];
+
+  function render() {
+    game.dataset['state'] = state;
+    [mine, filter.slice(0, mine.length)].forEach((answers, i) => {
+      tallies[i]!.ariaLabel = tally(i ? 'the filter' : 'you', answers);
+      [...tallies[i]!.children].forEach((cell, j) => {
+        cell.className = answers[j] === undefined ? '' : answers[j] ? 'hit' : 'wrong';
+      });
+    });
+    out.hidden = state === 'answered';
+    out.textContent = state === 'done' ? 'Play again' : 'Leave it out';
+    const last = turn === round.length - 1;
+    into.textContent = {
+      ask: 'Let it in',
+      answered: last ? 'See who won' : 'Next headline',
+      done: `See all ${cases.length}`,
+    }[state];
+    const said = state === 'done' ? renderEnd() : renderTurn();
+    get('said').textContent = said;
+  }
+  function renderEnd() {
+    const { count, title, note } = result(mine);
+    get('count').textContent = count;
+    get('title').textContent = title;
+    get('note').textContent = note;
+    return `${title}: ${count}. ${note}`;
+  }
+  function renderTurn() {
+    const one = round[turn]!;
+    const count = `headline ${turn + 1} of ${round.length}`;
+    get('count').textContent = count;
+    get('title').textContent = one.title;
+    if (state === 'ask') {
+      get('note').textContent = '';
+      return `${count}: ${one.title}`;
+    }
+    const kept = keeps(one, USED);
+    const ok = mine[turn]!;
+    get('you').textContent = `${ok === one.relevant ? 'in' : 'out'} ${ok ? '✓' : '✕'}`;
+    get('score').textContent = `the filter, scored ${one.score}`;
+    get('filter').textContent = `${kept ? 'in' : 'out'} ${filter[turn] ? '✓' : '✕'}`;
+    get('note').textContent = one.why;
+    const says = (right: boolean) => (right ? 'right' : 'wrong');
+    return `You were ${says(ok)}. The filter scored it ${one.score}, ${kept ? 'let it in' : 'left it out'}, and was ${says(filter[turn]!)}. ${one.why}`;
+  }
+  function go(next: typeof state) {
+    state = next;
+    render();
+    if (state !== 'answered' && !reduced.matches)
+      get('title').animate(
+        [
+          { opacity: 0, transform: 'translateX(48px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' },
+      );
+  }
+  function answer(kept: boolean) {
+    mine.push(kept === round[turn]!.relevant);
+    const focused = document.activeElement === out;
+    go('answered');
+    // The button that was pressed is gone.
+    if (focused) into.focus({ preventScroll: true });
+  }
+
+  out.addEventListener('click', () => {
+    if (state === 'ask') return answer(false);
+    turn = 0;
+    mine = [];
+    go('ask');
+  });
+  into.addEventListener('click', () => {
+    if (state === 'ask') answer(true);
+    else if (state === 'done')
+      document
+        .getElementById('cutoff')!
+        .scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
+    else if (turn === round.length - 1) go('done');
+    else {
+      turn++;
+      go('ask');
+    }
+  });
+</script>
+
+<style>
+  .beat {
+    display: grid;
+    flex: 1;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .beat :is(p, dl, dd, h2) {
+    margin: 0;
+  }
+  .ask {
+    font-size: 20px;
+    line-height: 1.3;
+  }
+  .headline {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    box-sizing: border-box;
+    min-height: 284px;
+    margin-right: calc(-1 * var(--gutter));
+    padding: 24px var(--gutter) 20px 30px;
+    overflow: hidden;
+    border-top-left-radius: 48px;
+  }
+  #beat-count,
+  dt {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  h2 {
+    font-size: 30px;
+    line-height: 1.1;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 12px;
+    visibility: hidden;
+  }
+  [data-state='answered'] dl {
+    visibility: visible;
+  }
+  dd {
+    min-height: 28px;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 28px;
+  }
+  .answers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .answers button {
+    justify-content: center;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .answers button:not(.solid) {
+    background: transparent;
+    color: var(--ink);
+  }
+  .answers [hidden] {
+    display: none;
+  }
+  .answers [hidden] + button {
+    grid-column: 1 / -1;
+  }
+  /* The longest note, so that nothing below it moves. */
+  .lesson {
+    min-height: 4lh;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .tallies {
+    display: grid;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .tallies > div {
+    display: grid;
+    grid-template-columns: 68px minmax(0, 1fr);
+    align-items: center;
+  }
+  .tally {
+    display: flex;
+    gap: 5px;
+  }
+  .tally i {
+    display: grid;
+    flex: 1;
+    box-sizing: border-box;
+    height: 22px;
+    border: 1px solid var(--muted);
+    font-size: 12px;
+    font-style: normal;
+    place-items: center;
+  }
+  .tally :global(.hit) {
+    border-color: var(--ink);
+    background: var(--ink);
+  }
+  .tally :global(.wrong) {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--onacc);
+  }
+  .tally :global(.wrong)::before {
+    content: '✕';
+  }
+  @container (min-width: 480px) {
+    .headline {
+      padding-left: 44px;
+      border-top-left-radius: 72px;
+    }
+    h2 {
+      font-size: 40px;
+      line-height: 1.05;
+    }
+    .ask {
+      font-size: 24px;
+      line-height: 1.2;
+    }
+    .lesson {
+      min-height: 3lh;
+    }
+  }
+  /* There is no game without it. */
+  @media (scripting: none) {
+    :global(.tile:has(> .beat)) {
+      display: none;
+    }
+  }
+</style>

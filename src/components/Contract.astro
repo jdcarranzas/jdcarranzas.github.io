@@ -3,10 +3,11 @@ import Tile from './Tile.astro';
 
 interface Props {
   text: string;
+  span?: 1.5 | 2 | 3;
 }
 ---
 
-<Tile label="CONTRACT · portfolio-metrics.json" span={2}>
+<Tile label="Contract · portfolio-metrics.json" span={Astro.props.span ?? 2}>
   <pre class="mono note">{Astro.props.text}</pre>
 </Tile>
 
