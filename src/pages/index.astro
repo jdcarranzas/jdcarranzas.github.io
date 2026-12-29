@@ -6,9 +6,8 @@ import Timeline from '../components/Timeline.astro';
 import Base from '../layouts/Base.astro';
 import { getProjects } from '../lib/content';
 import { PROFILE } from '../lib/profile';
+import { person } from '../lib/schema';
 
-const description =
-  'I build ML and AI systems end to end, and measure them before trusting them — Bayesian models, agent pipelines, platforms that survive a GameDay or a demo. Every decision leaves a trail: ADRs, evals, handoffs.';
 const pillars = [
   {
     title: 'Agents I can measure',
@@ -26,7 +25,7 @@ const pillars = [
 const featured = (await getProjects()).filter(({ data }) => data.card);
 ---
 
-<Base title="Juan David Carranza-Sánchez" description={description}>
+<Base title={PROFILE.name} description={PROFILE.intro} schema={person}>
   <section class="hero">
     <Shape />
     <h1 class="title">
@@ -34,7 +33,7 @@ const featured = (await getProjects()).filter(({ data }) => data.card);
       measured with <span class="key">patience</span>, <br />
       tested till it <span class="key">breaks</span>.
     </h1>
-    <p class="intro">{description}</p>
+    <p class="intro">{PROFILE.intro}</p>
     <div class="actions">
       {PROFILE.cv && (
         <a class="btn solid" href={PROFILE.cv}>
@@ -52,7 +51,7 @@ const featured = (await getProjects()).filter(({ data }) => data.card);
     </div>
     <div class="panel inv">
       <DotLogo />
-      <p class="name">Juan David Carranza-Sánchez</p>
+      <p class="name">{PROFILE.name}</p>
       {PROFILE.status && <p>{PROFILE.status}</p>}
       <p>Bogotá, Colombia</p>
     </div>

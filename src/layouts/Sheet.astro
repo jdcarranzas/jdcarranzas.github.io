@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import Featured from '../components/Featured.astro';
 import { getSheets } from '../lib/content';
 import { PILLARS } from '../lib/projects';
+import { projectSchemaOf } from '../lib/schema';
 import Base from './Base.astro';
 
 /** Page of a project. Slots: `lead`, `note`, `bento` (tiles), and `s01` to `s06`, the sections. */
@@ -26,7 +27,11 @@ const sections = await Promise.all(
 const others = (await getSheets()).filter((project) => project.id !== id);
 ---
 
-<Base title={`${data.title} · Juan David Carranza-Sánchez`} description={data.description}>
+<Base
+  title={`${data.title} · Juan David Carranza-Sánchez`}
+  description={data.description}
+  schema={projectSchemaOf(id, data)}
+>
   <div class="bento">
     <div class="intro">
       <span class="kind">

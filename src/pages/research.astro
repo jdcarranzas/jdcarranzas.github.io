@@ -4,6 +4,7 @@ import Coverage from '../components/Coverage.astro';
 import { leash } from '../data/bayesian-cointegrated-panels.json';
 import Shape from '../components/Shape.astro';
 import Base from '../layouts/Base.astro';
+import { article } from '../lib/schema';
 
 const channels = leash.settle
   .map((weeks, i) => ({ name: `channel ${i + 1}`, weeks }))
@@ -13,6 +14,7 @@ const channels = leash.settle
 <Base
   title="Research · Juan David Carranza-Sánchez"
   description="Start with a guess and let the data change your mind: Bayesian statistics to try by hand, and the paper behind it."
+  schema={article}
 >
   <div class="mast">
     <Shape kind="bell" />

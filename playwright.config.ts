@@ -12,7 +12,7 @@ export default defineConfig({
   workers: Math.max(4, Math.floor(cpus().length / 2)),
   use: { baseURL: 'http://localhost:8080' },
   projects: [
-    { name: 'content', testMatch: 'content.spec.ts' },
+    { name: 'content', testMatch: ['content.spec.ts', 'launch.spec.ts'] },
     ...['Desktop Chrome', 'Desktop Safari'].map((name) => ({
       name,
       testMatch: [
