@@ -50,6 +50,11 @@ _on suffix command:
     server=$(docker run --rm -d {{ image }}{{ suffix }}); trap 'docker stop "$server" > /dev/null' EXIT; \
     docker run --rm --ipc=host --network "container:$server" {{ image }}-browsers{{ suffix }} sh -c '{{ command }}'
 
+# Draw public/social.png again, after a change to its text or to the colors
+social:
+    docker build --quiet --target browsers --tag {{ image }}-browsers . > /dev/null
+    docker run --rm --ipc=host -v '{{ root }}/public:/app/public' {{ image }}-browsers node scripts/social-image.mjs
+
 private-names:
     bash scripts/private-names.sh
 

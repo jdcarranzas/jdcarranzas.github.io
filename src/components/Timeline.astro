@@ -4,13 +4,15 @@ import '../styles/timeline.css';
 import TimelineList from './TimelineList.astro';
 import {
   END,
+  LAST_YEAR,
   START,
+  companions,
+  companionsAt,
+  headingFor,
   lineOf,
   mainAt,
   milestones,
   monthOf,
-  studies,
-  studiesAt,
 } from '../lib/timeline';
 
 // The chart, the detail and the row of milestones need JavaScript. Without it, and on paper, there is a list.
@@ -22,14 +24,14 @@ function mask(logo: string) {
 }
 
 const main = mainAt(END);
-const now = studiesAt(END);
+const now = companionsAt(END);
 ---
 
 <div class="travel">
   <canvas
     tabindex={0}
     role="slider"
-    aria-label="Career timeline, 2015 to 2026"
+    aria-label={`Career timeline, ${START} to ${LAST_YEAR}`}
     aria-valuemin={START}
     aria-valuemax={END}
     aria-valuenow={END}
@@ -57,20 +59,20 @@ const now = studiesAt(END);
       ))}
     </div>
     <div class:list={['studying', { on: now.length }]}>
-      <h4 class="note">Studying at the same time</h4>
+      <h4 class="note">{headingFor(main)}</h4>
       <div class="stack">
-        {studies.map((study) => (
+        {companions.map((one) => (
           <div
-            class:list={['study', { on: now.includes(study) }]}
-            style={`--line-of:${lineOf(study) + 1}`}
+            class:list={['study', { on: now.includes(one) }]}
+            style={`--line-of:${lineOf(one) + 1}`}
           >
             <span class="slot">
-              <i class={`logo ${study.logo}`} style={mask(study.logo)} />
+              <i class={`logo ${one.logo}`} style={mask(one.logo)} />
             </span>
             <div>
-              <span class="name">{study.title}</span>
+              <span class="name">{one.title}</span>
               <span class="note">
-                {study.place} · <span class="dates">{study.when}</span>
+                {one.place} · <span class="dates">{one.when}</span>
               </span>
             </div>
           </div>
@@ -88,13 +90,15 @@ const now = studiesAt(END);
     QUARTER,
     START,
     clamp,
+    companions,
+    companionsAt,
     dateOf,
+    headingFor,
     mainAt,
     milestones,
     monthOf,
     nearest,
-    studies,
-    studiesAt,
+    type Milestone,
   } from '../lib/timeline';
   import { dateAt, drawChart, type Chart } from '../lib/timeline-chart';
 
@@ -104,37 +108,42 @@ const now = studiesAt(END);
   const articles = [...travel.querySelectorAll('article')];
   const rows = [...travel.querySelectorAll('.study')];
   const studying = travel.querySelector('.studying')!;
+  const heading = studying.querySelector('h4')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const chart: Chart = { context: canvas.getContext('2d')!, width: 0, height: 0, density: 1 };
 
   let date = END;
   let target = END;
+  /** Traveling the dates forgets it. */
+  let chosen: Milestone | undefined;
   let frame = 0;
   let last = 0;
   let fadeEnd = 0;
 
   function show() {
-    const main = mainAt(date);
+    const main = mainAt(date, chosen);
     const index = milestones.indexOf(main);
-    const now = studiesAt(date);
+    const now = companionsAt(date, main);
     articles.forEach((article, i) => article.classList.toggle('on', i === index));
     buttons.forEach((button, i) => {
       button.toggleAttribute('data-ahead', i > index);
       if (i === index) button.setAttribute('aria-current', 'true');
       else button.removeAttribute('aria-current');
     });
-    rows.forEach((row, i) => row.classList.toggle('on', now.includes(studies[i]!)));
+    rows.forEach((row, i) => row.classList.toggle('on', now.includes(companions[i]!)));
     studying.classList.toggle('on', now.length > 0);
+    // An empty one is fading out: it keeps its text.
+    if (now.length) heading.textContent = headingFor(main);
   }
 
   /** Where it is going, not where the animation is: a screen reader hears it once. */
   function say() {
-    const main = mainAt(target);
-    const also = studiesAt(target).map(({ title }) => title);
+    const main = mainAt(target, chosen);
+    const also = companionsAt(target, main).map(({ title }) => title);
     canvas.ariaValueNow = target.toFixed(2);
     canvas.ariaValueText =
       `${monthOf(target)}: ${main.title}, ${main.place}` +
-      (also.length ? `. Studying at the same time: ${also.join(', ')}` : '');
+      (also.length ? `. ${headingFor(main)}: ${also.join(', ')}` : '');
   }
 
   function tick(time: number) {
@@ -152,11 +161,14 @@ const now = studiesAt(END);
   function wake() {
     frame ||= requestAnimationFrame(tick);
   }
-  function seek(to: number) {
+  function seek(to: number, milestone?: Milestone) {
+    chosen = milestone;
     target = clamp(to);
     say();
     wake();
   }
+
+  const choose = (milestone: Milestone) => seek(dateOf(milestone), milestone);
 
   const at = (event: PointerEvent) =>
     dateAt(event.clientX - canvas.getBoundingClientRect().left, chart.width);
@@ -177,7 +189,8 @@ const now = studiesAt(END);
       // The squares of the milestones are small: a tap on their row goes to the nearest one.
       const onSquares = canvas.getBoundingClientRect().bottom - event.clientY < 44;
       const touched = event.pointerType !== 'mouse' && onSquares;
-      seek(touched ? dateOf(nearest(at(event))) : at(event));
+      if (touched) choose(nearest(at(event)));
+      else seek(at(event));
     }
     finger = null;
   });
@@ -199,7 +212,7 @@ const now = studiesAt(END);
   });
 
   buttons.forEach((button, i) => {
-    const go = () => seek(dateOf(milestones[i]!));
+    const go = () => choose(milestones[i]!);
     button.addEventListener('click', go);
     button.addEventListener('pointerenter', ({ pointerType }) => {
       if (pointerType === 'mouse') go();

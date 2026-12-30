@@ -65,7 +65,7 @@
       "place": "Blend360",
       "description": "Marketing measurement: Bayesian media mix models with PyMC-Marketing on Databricks, multi-touch attribution, and graph analysis of customer journeys, plus AI agents on Snowflake Cortex that flag weekly changes.",
       "from": 2025.8,
-      "to": 2026.97,
+      "to": null,
       "logo": "blend",
       "tone": "surface"
     }

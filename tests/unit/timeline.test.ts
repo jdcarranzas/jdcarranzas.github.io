@@ -1,8 +1,9 @@
 import { existsSync, statSync } from 'node:fs';
-import { expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import {
   END,
   START,
+  companionsAt,
   dateOf,
   jobs,
   lineOf,
@@ -11,9 +12,13 @@ import {
   monthOf,
   nearest,
   studies,
-  studiesAt,
 } from '../../src/lib/timeline';
 import { dateAt, yearsFor } from '../../src/lib/timeline-chart';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.resetModules();
+});
 
 test('7 milestones in order and 11 studies, each with its dates and its logo', () => {
   expect(milestones).toHaveLength(7);
@@ -40,7 +45,7 @@ test.each([
   [2026.75, 'Senior Data Scientist', ['Software Architecture', 'DevOps']],
 ])('in %d, the job is the main panel and the studies go below', (date, title, below) => {
   expect(mainAt(date).title).toBe(title);
-  const now = studiesAt(date);
+  const now = companionsAt(date);
   expect(now).toHaveLength(below.length);
   now.forEach((study, i) => expect(study.title).toContain(below[i]));
 });
@@ -53,25 +58,53 @@ test('Kinesso starts in November 2020', () => {
   expect(mainAt(2020.83).place).toBe('Kinesso');
 });
 
-test('two studies at the same time never share a line, and there are never three', () => {
+test('two companions at the same time never share a line, and there are never three', () => {
   for (let date = START; date <= END; date += 0.01) {
-    const lines = studiesAt(date).map(lineOf);
-    expect(new Set(lines).size, String(date)).toBe(lines.length);
+    for (const chosen of [undefined, ...milestones]) {
+      const lines = companionsAt(date, mainAt(date, chosen)).map(lineOf);
+      expect(new Set(lines).size, `${date}, ${chosen?.title}`).toBe(lines.length);
+    }
   }
 });
 
-test('choosing a milestone shows it; the M.Sc. shows below the job of that time', () => {
+test('choosing a milestone shows it, and the M.Sc. has the job of that time below', () => {
   for (const milestone of milestones) {
-    const date = dateOf(milestone);
-    const shown = [mainAt(date), ...studiesAt(date)].map(({ title }) => title);
-    expect(shown).toContain(milestone.title);
+    expect(mainAt(dateOf(milestone), milestone)).toBe(milestone);
     expect(nearest(milestone.from)).toBe(milestone);
   }
+  const masters = milestones.find(({ title }) => title === 'M.Sc. Statistics')!;
+  const date = dateOf(masters);
+  expect(companionsAt(date, masters).map(({ title }) => title)).toEqual([
+    'Senior Data Analyst',
+    'Diploma · Machine Learning and Data Science',
+  ]);
+  // Traveling to the same date, the job is still first; and a degree that ended gives way.
+  expect(mainAt(date).title).toBe('Senior Data Analyst');
+  expect(mainAt(2026, masters).title).toBe('Senior Data Scientist');
+});
+
+test.each([
+  ['2026-12-31T23:59:59Z', 2026.95, 'Dec 2026', 2],
+  ['2027-01-01T00:00:00Z', 2027.03, 'Jan 2027', 0],
+  ['2027-12-31T23:59:59Z', 2027.95, 'Dec 2027', 0],
+])('built on %s, it ends that month, in the current job', async (built, end, month, studying) => {
+  vi.stubGlobal('BUILD_DATE', built);
+  vi.resetModules();
+  const line = await import('../../src/lib/timeline');
+  const chart = await import('../../src/lib/timeline-chart');
+  expect(line.END).toBe(end);
+  expect(line.monthOf(line.END)).toBe(month);
+  expect(line.mainAt(line.END).title).toBe('Senior Data Scientist');
+  expect(line.companionsAt(line.END)).toHaveLength(studying);
+  const year = Math.floor(end);
+  expect(chart.dateAt(900, 320)).toBe(end);
+  expect(chart.yearsFor(1200)).toEqual(Array.from({ length: year - 2014 }, (_, i) => year - i));
+  expect(chart.yearsFor(320)[0]).toBe(year);
 });
 
 test('the ends of the chart are the ends of the dates, and the years do not overlap', () => {
   expect(dateAt(-50, 320)).toBe(START);
   expect(dateAt(900, 320)).toBe(END);
-  expect(yearsFor(1200)).toHaveLength(12);
-  expect(yearsFor(320)).toEqual([2026, 2024, 2022, 2020, 2018, 2016]);
+  const years = yearsFor(320);
+  years.slice(1).forEach((year, i) => expect(years[i]! - year).toBeGreaterThanOrEqual(2));
 });

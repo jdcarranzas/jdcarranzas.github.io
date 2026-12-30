@@ -1,0 +1,22 @@
+# Links to other sites, once a week and apart from ci: a site that is down is not an error of a pull request.
+# GitHub sends an email when a scheduled run fails.
+name: links
+on:
+  schedule:
+    - cron: '17 12 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - id: pages
+        run: |
+          pages=$(curl -sSf https://jdcarranzas.github.io/sitemap.xml | grep -oP '(?<=<loc>)[^<]+' | xargs)
+          echo "urls=$pages" >> "$GITHUB_OUTPUT"
+      # The publisher of the paper answers 403 to programs, and LinkedIn 999: only a browser can check those two.
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --no-progress --accept 200..=299,403,429,999 ${{ steps.pages.outputs.urls }}
+          fail: true

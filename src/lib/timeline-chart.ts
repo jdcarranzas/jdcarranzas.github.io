@@ -1,5 +1,6 @@
 import {
   END,
+  LAST_YEAR,
   START,
   activeAt,
   clamp,
@@ -12,6 +13,7 @@ import {
 } from './timeline';
 
 const PAD = 18;
+const YEARS = LAST_YEAR + 1 - START;
 /** The board draws 240 px; a phone has less. */
 const FULL = 240;
 const FONT = '"JetBrains Mono Variable", ui-monospace, monospace';
@@ -24,16 +26,15 @@ export interface Chart {
 }
 type Colors = Record<'ink' | 'accent' | 'accentText' | 'muted' | 'line' | 'surface' | 'bg', string>;
 
-const xOf = (date: number, width: number) =>
-  PAD + ((date - START) / (2027 - START)) * (width - 2 * PAD);
+const xOf = (date: number, width: number) => PAD + ((date - START) / YEARS) * (width - 2 * PAD);
 export const dateAt = (x: number, width: number) =>
-  clamp(START + ((x - PAD) / (width - 2 * PAD)) * (2027 - START));
+  clamp(START + ((x - PAD) / (width - 2 * PAD)) * YEARS);
 
 /** As many years as fit: the last one is always there. */
 export const yearsFor = (width: number) => {
-  const every = Math.ceil(34 / ((width - 2 * PAD) / 12));
-  return Array.from({ length: 12 }, (_, i) => 2026 - i).filter(
-    (year) => (2026 - year) % every === 0,
+  const every = Math.ceil(34 / ((width - 2 * PAD) / YEARS));
+  return Array.from({ length: YEARS }, (_, i) => LAST_YEAR - i).filter(
+    (year) => (LAST_YEAR - year) % every === 0,
   );
 };
 

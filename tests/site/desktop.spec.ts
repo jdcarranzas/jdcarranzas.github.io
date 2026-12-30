@@ -6,6 +6,8 @@ const transform = (page: Page, selector: string) =>
   page.locator(selector).evaluate((e) => getComputedStyle(e).transform);
 
 test('the pages use the whole width, and their panels touch the edge', async ({ page }) => {
+  // It opens twelve pages.
+  test.setTimeout(30_000);
   for (const width of [960, 1025, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     for (const route of ['/', '/projects/']) {
